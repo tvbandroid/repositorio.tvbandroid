@@ -1156,7 +1156,7 @@ See the changelog. Enjoy!</news>
     </extension>
 </addon>
 
-<addon id="plugin.video.darkvio" name="[B][COLOR blue]DARK[/COLOR]vio[/B]" version="3.4.6" provider-name="DaRkToWeR">
+<addon id="plugin.video.darkvio" name="[B][COLOR blue]DARK[/COLOR]vio[/B]" version="3.5.2" provider-name="DaRkToWeR">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
     <import addon="script.module.inputstreamhelper" />

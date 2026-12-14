@@ -11,7 +11,7 @@
   "categories": ["movie", "tvshow", "torrent"],
   "language": ["cast"],
 
-  "clusters": ["onlyone", "torrents"],
+  "clusters": ["onlyone", "torrents", "imdbpls"],
 
   "notes": "Canal con enlaces Torrent exclusivamente. Películas y Series."
 }

@@ -70,7 +70,8 @@ def get_video_url(page_url, url_referer=''):
             if "FHD" in qlty: qlty = "1080p"
             elif "HD" in qlty and not "Full" in qlty: qlty = "720p"
             else:
-                if "1080p" in qlty: qlty = "1080p"
+                if "2160p" in qlty: qlty = "2160p"
+                elif "1080p" in qlty: qlty = "1080p"
                 elif "720p" in qlty: qlty = "720p"
                 elif "540p" in qlty: qlty = "540p"
                 elif "480p" in qlty: qlty = "480p"

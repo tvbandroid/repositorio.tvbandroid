@@ -912,63 +912,221 @@ See the changelog. Enjoy!</news>
         <assets><icon>icon.png</icon></assets> </extension>
 </addon>
 
-<addon id="plugin.video.alfa" name="Alfa" version="3.12.3" provider-name="Alfa Addon">
-  <requires>
-    <import addon="script.module.requests"/>
-    <import addon="script.module.beautifulsoup4" version="4.5.3"/>
-    <import addon="script.module.html5lib" version="0.999.0"/>
-    <import addon="script.module.js2py"/>
-    <import addon="script.module.pyaes"/>
-    <import addon="script.module.rijndael"/>
-    <import addon="script.module.brotlipython"/>
-    <import addon="script.module.requests-toolbelt"/>
-    <import addon="script.module.futures"/>
-    <import addon="script.alfa-update-helper" optional="true"/>
-    <import addon="script.module.pyqrcode" optional="true"/>
-  </requires>
-  <extension point="xbmc.python.pluginsource" library="default.py">
-    <provides>video</provides>
-  </extension>
-  <extension point="xbmc.addon.metadata">
-    <summary lang="ca">Navega amb Kodi per pàgines web.</summary>
-    <summary lang="en">Browse web pages using Kodi</summary>
-    <summary lang="es">Navega con Kodi por páginas web.</summary>
-    <summary lang="it">Sfoglia le pagine web con Kodi.</summary>
-    <summary lang="pt">Navegue por páginas da web com Kodi.</summary>
-    <description lang="ca">Navega amb Kodi per pàgines web per veure els vídeos de manera fàcil.</description>
-    <description lang="en">Browse web pages using Kodi to easily watch their video content.</description>
-    <description lang="es">Navega con Kodi por páginas web para ver sus videos de manera fácil.</description>
-    <description lang="it">Sfoglia le pagine web con Kodi per guardare facilmente i tuoi video.</description>
-    <description lang="pt">Navegue pelas páginas da web com Kodi para assistir seus vídeos
+<addon id="plugin.video.alfa" name="Alfa" version="3.12.4" provider-name="Alfa Addon">
+	<requires>
+		<import addon="script.module.requests"></import>
+		<import addon="script.module.beautifulsoup4" version="4.5.3"></import>
+		<import addon="script.module.html5lib" version="0.999.0"></import>
+		<import addon="script.module.js2py"></import>
+		<import addon="script.module.pyaes"></import>
+		<import addon="script.module.rijndael"></import>
+		<import addon="script.module.brotlipython"></import>
+		<import addon="script.module.requests-toolbelt"></import>
+		<import addon="script.module.futures"></import>
+		<import addon="script.alfa-update-helper" optional="true"></import>
+		<import addon="script.module.pyqrcode" optional="true"></import>
+	</requires>
+	<extension point="xbmc.python.pluginsource" library="default.py">
+		<provides>video</provides>
+	</extension>
+	<extension point="xbmc.addon.metadata">
+		<summary lang="ca">Navega amb Kodi per pàgines web.</summary>
+		<summary lang="en">Browse web pages using Kodi</summary>
+		<summary lang="es">Navega con Kodi por páginas web.</summary>
+		<summary lang="it">Sfoglia le pagine web con Kodi.</summary>
+		<summary lang="pt">Navegue por páginas da web com Kodi.</summary>
+		<description lang="ca">Navega amb Kodi per pàgines web per veure els vídeos de manera fàcil.</description>
+		<description lang="en">Browse web pages using Kodi to easily watch their video content.</description>
+		<description lang="es">Navega con Kodi por páginas web para ver sus videos de manera fácil.</description>
+		<description lang="it">Sfoglia le pagine web con Kodi per guardare facilmente i tuoi video.</description>
+		<description lang="pt">Navegue pelas páginas da web com Kodi para assistir seus vídeos
             facilmente.</description>
-    <disclaimer lang="ca">[COLOR red]Els propietaris i distribuïdors d'aquest complemento no
+		<disclaimer lang="ca">[COLOR red]Els propietaris i distribuïdors d'aquest complemento no
             proveeixen ni distribueixen cap contingut mostrat pel complemento ni tenen affiliación
             alguna amb els proveïdors de l'contingut.[/COLOR]</disclaimer>
-    <disclaimer lang="en">[COLOR red]The owners and submitters to this addon do not host or
+		<disclaimer lang="en">[COLOR red]The owners and submitters to this addon do not host or
             distribute any of the content displayed by these addons nor do they have any affiliation
             with the content providers.[/COLOR]</disclaimer>
-    <disclaimer lang="es">[COLOR red]Los propietarios y distribuidores de este addon no proveen
+		<disclaimer lang="es">[COLOR red]Los propietarios y distribuidores de este addon no proveen
             ni distribuyen ningún contenido mostrado por el addon ni tienen affiliación alguna con
             los proveedores del contenido.[/COLOR]</disclaimer>
-    <disclaimer lang="it">[COLOR red]I proprietari e i distributori di questo addon aggiuntivo
+		<disclaimer lang="it">[COLOR red]I proprietari e i distributori di questo addon aggiuntivo
             non forniscono o distribuiscono alcun contenuto visualizzato dal addon aggiuntivo né
             hanno alcuna affiliazione con i fornitori di contenuti.[/COLOR]</disclaimer>
-    <disclaimer lang="pt">[COLOR red]Os proprietários e distribuidores deste addon não fornecem
+		<disclaimer lang="pt">[COLOR red]Os proprietários e distribuidores deste addon não fornecem
             ou distribuem qualquer conteúdo exibido pelo addon nem têm qualquer afiliação com os
             provedores de conteúdo.[/COLOR]</disclaimer>
-    <platform>all</platform>
-    <license>GNU GPL v3</license>
-    <source>https://github.com/alfa-addon/addon</source>
-    <assets>
-      <icon>resources/icon.png</icon>
-      <fanart>resources/fanart.jpg</fanart>
-      <screenshot>resources/media/screenshots/1.jpg</screenshot>
-      <screenshot>resources/media/screenshots/2.jpg</screenshot>
-      <screenshot>resources/media/screenshots/3.jpg</screenshot>
-      <screenshot>resources/media/screenshots/4.jpg</screenshot>
-    </assets>
-  </extension>
-  <extension point="xbmc.service" library="videolibrary_service.py" start="login|startup"/>
+		<platform>all</platform>
+		<license>GNU GPL v3</license>
+		<source>https://github.com/alfa-addon/addon</source>
+		<assets>
+			<icon>resources/icon.png</icon>
+			<fanart>resources/fanart_navidad.png</fanart>
+			<screenshot>resources/media/screenshots/1.jpg</screenshot>
+			<screenshot>resources/media/screenshots/2.jpg</screenshot>
+			<screenshot>resources/media/screenshots/3.jpg</screenshot>
+			<screenshot>resources/media/screenshots/4.jpg</screenshot>
+		</assets>
+	</extension>
+	<extension point="xbmc.service" library="videolibrary_service.py" start="login|startup"></extension>
+</addon>
+
+<addon
+	id="plugin.video.atresdaily" version="5.0.0" name="[B][COLOR orange]Atres[COLOR aqua]Daily[/COLOR][/B]" provider-name="EspaKodi">
+<requires>
+    <import addon="xbmc.python" version="3.0.0" />
+    <import addon="script.module.requests" />
+    <import addon="script.module.resolveurl" optional="true" />
+  </requires>
+	<extension point="xbmc.python.pluginsource" library="default.py">
+		<provides>video</provides>
+	</extension>
+
+	<extension point="xbmc.service" library="service.py" />
+	<extension point="xbmc.addon.metadata">
+        <platform>all</platform>
+		<summary lang="es">Cliente no oficial de A3Player</summary>
+		<description lang="es">Explora el contenido de A3Player con la potencia de AtresDaily. Búsquedas inteligentes y programación en directo.</description>
+		<disclaimer>Este addon no aloja contenido. Solo actúa como cliente web.</disclaimer>
+		<license>GPL-2.0-or-later</license>
+		<news>v5.0.0
+
+LISTAS DE CANALES
+- "Añadir IPTV M3U" pasa a ser "Añadir lista de canales", con nueve formas de añadirlos: enlace, desde el móvil o el PC (también subiendo el archivo), archivo del dispositivo, portapapeles, canal de Telegram o web, enlaces AceStream, Canales AceStream, servidor Xtream y listas públicas.
+- "Canales AceStream" añade los mismos canales en directo que Canales de EKHorus, con banderas, buscador y carpetas por categoría, país e idioma, y por grupos cuando vienen agrupados de origen.
+- Las listas se abren por grupos, con búsqueda, lo que se emite ahora (sacado de la guía de la propia lista si trae una) y favoritos. Entienden listas M3U completas (cabeceras, DRM y guía), JSON, texto y webs de canales, también las que esconden los enlaces en botones.
+- Con dos listas o más aparece "Buscar en mis listas", que busca un canal en todas a la vez.
+- Listas de Wiseplay (W3U) completas, con sus grupos y subgrupos, las listas que enlazan, su guía, la radio y las cabeceras de cada canal.
+- Las listas públicas traen la TDT española, los canales gratuitos de Samsung TV Plus, LG Channels, Rakuten TV, Pluto TV y Plex en España, radio de España por géneros y en español por países, con una carpeta de las más escuchadas, y canales de todo el mundo.
+- Cada lista tiene su menú contextual para actualizarla, renombrarla, subirla o bajarla, ver su información, borrarla o llevarla a la sección TV de Kodi con IPTV Simple, sin tocar las listas que ya tengas allí.
+- Grabar un canal o una emisora desde su menú contextual, también en TDT Channels España: media hora, una, dos o tres horas, hasta que lo pares o hasta que acabe el programa si se ve lo que emiten ahora. Se guarda en la carpeta de descargas y se para desde el mismo menú o desde Mis Descargas.
+- Las listas se actualizan solas y entran en la copia de seguridad. Si la fuente falla o cancelas la actualización, se enseña la última copia buena.
+- Guía de las listas de canales, que sale la primera vez y está también en EspaKodi e Información.
+- Arreglado: las listas de canales de Telegram no llegaban a añadirse, los enlaces AceStream de una lista no se reproducían y los acentos de algunas listas salían mal. También suenan las emisoras de radio que llegan como lista .pls o .m3u, arrancan los canales gratuitos que no terminan en .m3u8 y los canales protegidos con DRM lo avisan, en la lista y en la TV de Kodi, en vez de quedarse en negro.
+
+
+CATÁLOGO Y DIRECTOS
+- Cuatro categorías nuevas en el catálogo, las que tenía A3Player y faltaban: Telenovelas, Snacks, Vertical y Pódcast. Los pódcast se oyen en Kodi.
+- Actualidad y Extra se llaman ahora Noticias y Premium, como en A3Player, también en la WebApp y en el Modo Cine.
+- Las categorías del catálogo van ordenadas de las que más se ven sin cuenta a las que son casi todo de pago: primero Infantil, Vertical y Pódcast, que se ven sin cuenta; después Noticias, Snacks y Cine, donde lo más visto pide sobre todo una cuenta gratuita, y al final Programas, Series, Documentales, Premium y Telenovelas. La WebApp y las filas del Modo Cine siguen el mismo orden.
+- Nuevo "Lo gratis primero", en Configuración y en la pestaña AtresDaily de los ajustes del addon. En cada página de capítulos de un programa, también en el Modo Cine, pone primero los que se ven sin cuenta, después los que piden una cuenta gratuita y al final los de pago, y en las listas de programas deja al final los marcados de pago. Viene desactivado porque, para saber qué es gratis, pregunta a A3Player por algunos capítulos de cada página. Lo que sabe lo recuerda una semana, y al volver a una página solo pregunta por los pocos capítulos que pueden haber cambiado.
+- Nuevas etiquetas en los capítulos, [Sin cuenta] y [Cuenta gratis], junto a las de pago que ya había. Salen cuando la lista de A3Player lo dice, sin preguntarle nada más, así que la mayoría de capítulos no lleva ninguna. También en el Modo Cine, donde antes no se veía ninguna, y en la WebApp. La ficha de un capítulo sin descripción ya no da por gratuito lo que no se sabe.
+- Las series con varias temporadas enseñan primero sus temporadas, y cada una muestra todos sus capítulos, de 50 en 50 con "Página Siguiente". Antes solo salían los 10 primeros.
+- Los documentales, especiales y películas de un solo episodio ya se abren. Antes salía la carpeta vacía.
+- Los programas guardados en Favoritos de AtresDaily vuelven a abrir sus capítulos. Antes daban "Error al cargar episodios".
+- "Buscar en Catálogo de A3Player" y las instantáneas recorren el catálogo entero y tardan menos, y cada programa sale una vez aunque esté en varias categorías. Antes se les escapaba la mayoría.
+- Cuando un capítulo no se puede ver, el aviso dice si hace falta una cuenta gratuita de A3Player o si es de pago, y el botón Atrás lo cierra sin abrir StreamNinja.
+- Los capítulos empiezan un par de segundos antes, porque ya no se abren dos veces, y el reproductor enseña su título en vez de "AtresDaily Video".
+- El mosaico de directos ya no enseña el canal de pago, que no se podía ver, y los nombres de los canales se leen mejor.
+- La guía de TV de Directos vuelve a tener programación cuando su fuente principal no está al día.
+- En la WebApp, las series muestran sus temporadas y todos sus capítulos, los de pago salen marcados, el catálogo suma Telenovelas, Snacks y Vertical y el buscador ve el catálogo entero sin repetir programas.
+- En el Modo Cine, "Ver todo" llega al final de cada sección, cada temporada muestra hasta 100 capítulos en vez de 10 y las películas y los documentales de un solo episodio ya se abren.
+
+
+AL ABRIR ATRESDAILY
+- Nuevo "Al abrir AtresDaily", en Configuración y en la pestaña AtresDaily de los ajustes del addon, para elegir qué se abre nada más entrar: el menú principal de siempre, el Modo Cine, el Modo Fantasía, el Catálogo o una de sus categorías, el Historial de reproducciones, Directos, En Directo A3, TDT Channels España, Buscar en internet, el Megabuscador, el Historial de Búsqueda, Mis Favoritos o Mis Descargas. Con Atrás se vuelve al menú principal.
+
+
+REPRODUCCIÓN DE DAILYMOTION
+- Cambios en Dailymotion habían roto gran parte de los enlaces, sobre todo en Android. Ahora el addon prepara el enlace de otra forma y los vídeos vuelven a reproducirse sin tocar ningún ajuste.
+- Ya no hace falta activar el "Modo Anti-Errores" para que funcione.
+- Si un método falla, el addon prueba otros automáticamente (incluido ResolveURL, si lo tienes instalado) en vez de rendirse. Antes también lo hacía pero era más propenso a fallar.
+- En Windows, Dailymotion no funcionaba si no tenías Python instalado. Ahora funciona sin necesitar nada más.
+- En Windows, los vídeos de Dailymotion empiezan un par de segundos antes si tienes yt-dlp instalado, y el aviso "Resolviendo con yt-dlp..." solo aparece cuando hace falta.
+- En Windows, la pregunta para abrir el vídeo en el navegador ya no aparece antes de haber probado a reproducirlo dentro de Kodi.
+- Corregido un fallo por el que dos intentos de reproducción podían solaparse.
+- En Android, al elegir otro vídeo mientras el anterior seguía sonando de fondo, el nuevo podía quedarse sin imagen (solo audio). Corregido.
+- Corregido el modo "YT-DLP" del Modo Anti-Errores, que no llegaba a hacer nada y se comportaba como si estuviera desactivado.
+- Corregidos los modos Básico y Extremo, que anunciaban mal el tipo de vídeo y podían bloquear el reproductor.
+- Los vídeos verticales ya no se ven con peor calidad de la necesaria.
+- Los directos de Dailymotion ahora también se reproducen.
+- Muchos vídeos que antes solo se podían reproducir en la web de Dailymotion ahora también van en Kodi.
+
+
+BÚSQUEDA DE DAILYMOTION
+- El botón "Buscar" del catálogo ordena ahora los resultados por parecido con lo que buscas, y el capítulo sale el primero. Antes a veces ni aparecía entre los 20 que se muestran.
+- "Vídeos largos primero" ya no hunde el capítulo que buscas cuando dura menos de media hora.
+- La búsqueda reconoce las palabras lleven tilde o no ("Capítulo" y "Capitulo") y ya no confunde palabras parecidas ("internados" con "internado").
+- Los clips de menos de un minuto ya no salen por delante de los vídeos largos.
+- Arreglados "Prioriza: coincidencia del título" y "Recientes primero", que no tenían ningún efecto en la búsqueda.
+- "Ocultar clips cortos" pide ya los vídeos largos a Dailymotion, así que la lista sale completa.
+- El porcentaje de coincidencia de cada resultado ya no pasa del 100%. Ahora indica qué parte de lo buscado aparece en el título.
+- Opciones nuevas: "Solo resultados con el número de capítulo buscado" y "Solo resultados con todas las palabras buscadas".
+- Todo esto se configura en los ajustes del addon (pestaña Dailymotion) o en Configuración > Orden y duración de resultados.
+
+
+RESULTADOS DE DAILYMOTION
+- El buscador de Dailymotion seguía mostrando vídeos ya eliminados, que salían en la lista y al pulsarlos no hacían nada. Ahora se ocultan.
+- También se ocultan los vídeos privados y los directos que no están emitiendo, que tampoco se podían ver.
+- Las búsquedas en las que se ocultan muchos vídeos se rellenan con más resultados para que no se queden cortas.
+- Cada una de estas opciones se puede activar o desactivar en los ajustes del addon (pestaña Dailymotion) o en Configuración > Listas de Dailymotion.
+- Cuando un vídeo no se puede ver, ahora se avisa del motivo (retirado, privado, directo sin emisión o bloqueado en tu país) en lugar de fallar en silencio. En Windows se sigue ofreciendo abrirlo en el navegador.
+
+
+TRAKT
+- Las colecciones de Trakt daban error nada más abrirlas. Ya vuelven a cargarse.
+- Las listas largas se quedaban en los primeros 100 títulos. Ahora se cargan enteras, aunque pasen de 1000.
+- Cada colección se recuerda durante un día, así que abrirla por segunda vez es inmediato.
+- Al preparar las carátulas de una lista grande aparece una barra de progreso que puedes cancelar, en vez de parecer que Kodi se ha quedado colgado.
+- Si una colección ya no existe o dejó de ser pública, ahora lo dice con esas palabras en lugar de mostrar un código de error.
+- "Actualizar nombres y datos" anunciaba un fallo cuando eras tú quien cancelaba. Corregido.
+- Nueva opción en el menú contextual de cada colección para abrirla en TMDb Helper, si lo tienes instalado. También se ofrece cuando Trakt no responde.
+- Al final de las colecciones, "¿Quieres Trakt completo? Está en TopZilla" abre TopZilla o, si no lo tienes, ofrece instalarlo.
+- La sección de Trakt no llegaba a abrirse en Kodi 19 y 20 por un problema con los acentos. Corregido.
+
+
+ESPAKODI
+- Nuevo "Descargar EspaKodi (Android y Windows)" en EspaKodi e Información. Descarga sin salir de Kodi la última versión de la app EspaKodi (de 32 o de 64 bits) y de EspaKodi LaRoja, y comprueba que el archivo llega entero. En Android se instala desde ahí mismo si usas EspaKodi.
+- También descarga el instalador de EspaKodi para Windows 10 y 11 y, en el PC, lo abre al acabar si quieres.
+- Arriba del todo lleva al Telegram de EspaKodi (t.me/espakodi), con más versiones para LibreELEC, CoreELEC, una distribución Linux y variantes de la app de Android.
+- "EspaKodi addons" se abre en una ventana nueva, con la descripción de cada addon al lado y su estado (instalado, desactivado o no instalado). Se añaden EKHorus, EKGames, Gamesek y un apartado de dependencias con youtube-dl, Elementum, InputStream Adaptive y ResolveURL.
+- Instalar un addon desde ahí ya no pregunta dos veces por activarlo, no lo instala por su cuenta si le dices a Kodi que no y avisa si le falta alguna dependencia.
+- Si la ventana nueva da problemas en tu aparato, en los ajustes del addon puedes volver a las listas de siempre.
+- Nuevo "Novedades" en EspaKodi e Información, con estas notas de cada versión separadas por apartados.
+- Todo lo nuevo desde la 4.0.0 lleva un punto verde hasta que lo abres, también los menús que lo contienen.
+
+
+EXPERIMENTAL
+- Nuevo Modo Fantasía en Experimental. Es la AtresDaily de siempre con la interfaz pasada de vueltas, llena de animaciones y efectos, para ver de lo que es capaz Kodi. El nivel de efectos, los sonidos y el contador de fotogramas se cambian en los ajustes del addon, en la pestaña Modo Fantasía.
+- El Modo Cine vuelve a abrirse al acabar un vídeo, donde estabas y sin volver a cargar nada, y también al cerrar el aviso de un capítulo que no se puede ver. Con Atrás vuelves a la fila de la que venías.
+
+
+MINIJUEGOS
+- Los separadores de los menús esconden un easter egg. Al pulsar uno te toca al azar uno de los catorce minijuegos de EKGames, que vienen dentro de AtresDaily: Snake, 2048, Tetris, Buscaminas, Memoria, Solitario, Flappy, Pong, Invaders, Burbujas, Frogger, Galaga, Asteroids y Pac-Man. Se juegan con el mando a distancia, un mando de juego, el teclado o los dedos.
+- Cada juego guarda su récord. En Configuración > Minijuegos, o en la pestaña Minijuegos de los ajustes del addon, se cambian la dificultad y los mandos en pantalla, se borran récords y se puede apagar el easter egg.
+
+
+ICONOS
+- Iconos nuevos en los botones de los menús, en blanco, azul y naranja como el logo de AtresDaily. Los que salían con el icono genérico de Kodi ya tienen el suyo.
+- Los botones de buscar en YouTube, Odysee, PeerTube y BitChute llevan el logo de cada plataforma.
+
+
+CORRECCIONES
+- Los enlaces e IDs de AceStream vuelven a abrirse desde el buscador, el escáner de webs y el historial.
+- Al abrir un enlace AceStream con StreamNinja, la rueda de espera ya no se queda encima del vídeo.
+- Si no tienes Elementum, o lo tienes desactivado, los enlaces magnet y .torrent se abren en EKHorus. Si EKHorus tampoco está, se ofrece instalarlo o activarlo.
+- Añadir a favoritos un canal de TV (TDT o lista de canales) guardaba una búsqueda en vez del canal. Corregido, y los canales que ya tenías guardados se abren bien.
+- Los favoritos añadidos desde la WebApp y los vídeos de Dailymotion guardados como favorito se abren correctamente desde "Mis Favoritos".
+- Los resultados de la Búsqueda Múltiple se reproducen al pulsarlos.
+- Si Odysee no sirve al momento un vídeo del Megabuscador o de "Buscar en Odysee", en vez del error de reproducción de Kodi sale un aviso que lo sigue intentando, y el vídeo se abre en cuanto llega. Se puede cancelar cuando quieras.
+- La guía de TV (EPG) mostraba los programas dos horas tarde y marcaba como "en emisión" el de hace dos horas.
+- Descargas: cancelar ya no deja un archivo a medias como si estuviera completo, el modo ULTRA avisa si falta algún trozo, los modos ULTRA y yt-dlp responden al momento a "Cancelar" y el modo seguro ya no guarda una página de error como si fuera el vídeo.
+- WebApp: "Detener" ahora sí para el servidor (nuevo acceso en Configuración) y cambiar el puerto o el modo red local ya no deja funcionando el servidor anterior.
+- Restaurar la configuración de Kodi con guisettings.xml ofrece ahora cerrar Kodi sin guardar, que es la única forma de que se aplique.
+- Importar y exportar favoritos y copias de seguridad funciona también con carpetas de red, y la importación descarta las entradas dañadas.
+- Al restaurar una copia eligiendo "Añadir", si no se puede fusionar ya no se sustituyen tus datos actuales.
+- Si un addon que hace falta (YouTube, Elementum, StreamNinja, Balandro...) está instalado pero desactivado, se ofrece activarlo en vez de decir que no está instalado.
+- La WebApp ya no deja que otra web abierta en el navegador cambie tus favoritos o tu historial.
+
+OTROS
+- En Configuración > Personalizar "¿Dónde buscar?" se puede añadir un addon para que solo se abra, sin buscar nada en él.
+</news>
+		<assets>
+        	<icon>icon.jpg</icon>
+        	<fanart>fanart.jpg</fanart>
+    	</assets>
+		<language>es</language>
+	</extension>
 </addon>
 
 <addon
@@ -1016,7 +1174,7 @@ See the changelog. Enjoy!</news>
 	</extension>
 </addon>
 
-<addon id="plugin.video.balandro" name="[B]Balandro[/B]" version="4.0.32" provider-name="Team Balandro">
+<addon id="plugin.video.balandro" name="[B]Balandro[/B]" version="4.0.35" provider-name="Team Balandro">
   <requires>
      <import addon="script.module.requests" optional="true"/>
   </requires>
@@ -1036,7 +1194,7 @@ See the changelog. Enjoy!</news>
       <screenshot>resources/screenshots/4.jpg</screenshot>
     </assets>
     <news>
-    [COLOR darkorange][B]Versión  [/COLOR][COLOR yellow]4.0.32[/COLOR][COLOR chartreuse]  Agosto de 2026[/B][/COLOR]
+    [COLOR darkorange][B]Versión  [/COLOR][COLOR yellow]4.0.35[/COLOR][COLOR chartreuse]  Diciembre de 2026[/B][/COLOR]
 
     [COLOR goldenrod][B]Media Centers:[/B][/COLOR]
         [COLOR tan][B]Kodi Versiones Oficiales Soportadas:[/B][/COLOR]
@@ -1156,6 +1314,31 @@ See the changelog. Enjoy!</news>
     </extension>
 </addon>
 
+<addon id="plugin.video.darksports" name="[B]Dark[COLOR red] Sports[/COLOR][/B]" version="5.0.0" provider-name="DaRkToWeR">
+    <requires>
+        <import addon="xbmc.python" version="3.0.0"/>
+        <import addon="script.module.resolveurl" version="0.0.0" optional="true"/>
+        <import addon="inputstream.adaptive" version="0.0.0" optional="true"/>
+    </requires>
+    <extension point="xbmc.python.pluginsource" library="addon.py">
+        <provides>video</provides>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+        <summary>TV, agenda deportiva y repeticiones NBA</summary>
+        <description>
+            Reproduce canales Acestream, consulta la agenda deportiva y muestra repeticiones de partidos NBA directamente en Kodi.
+            Para Acestream requiere Ace Stream Engine instalado en PC/Linux o la app Acestream o Aceserve en Android.
+            Este addon solo muestra y organiza enlaces disponibles públicamente en internet.
+            No aloja, distribuye ni es responsable del contenido enlazado.
+            El uso del addon es responsabilidad del usuario.
+        </description>
+        <platform>all</platform>
+        <assets>
+            <icon>icon.png</icon><fanart>fanart.jpg</fanart>
+        </assets>
+    </extension>
+</addon>
+
 <addon id="plugin.video.darkvio" name="[B][COLOR blue]DARK[/COLOR]vio[/B]" version="3.5.2" provider-name="DaRkToWeR">
   <requires>
     <import addon="xbmc.python" version="3.0.0" />
@@ -1176,6 +1359,29 @@ See the changelog. Enjoy!</news>
 	<fanart>fanart.jpg</fanart>
     </assets>
    </extension>
+</addon>
+
+<addon id="plugin.video.darky" name="[COLOR FFFDF0DD][B]DARKY[/B][/COLOR]" version="4.2.1" provider-name="DaRkToWeR">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0" />
+    <import addon="script.module.requests" version="2.22.0" />
+    <import addon="service.upnext" version="1.1.9+matrix.1" />
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="default.py">
+    <provides>video</provides>
+  </extension>
+  <extension point="xbmc.service" library="service.py" start="startup" />
+  <extension point="xbmc.addon.metadata">
+    <summary lang="es_ES">DARKY cedido para Acción Mutante.</summary>
+    <description lang="es_ES">Catálogo de películas y series con metadatos TMDb. Funciona con cuentas Debrid/Torbox, proveedores torrent y de streaming e integrando tu cuenta Telegram como fuente; necesita Elementum para reproducir torrents.</description>
+    <disclaimer lang="es_ES">Este producto utiliza la API de TMDb, pero no está respaldado ni certificado por TMDb. Este addon es totalmente gratuito y todo el contenido está alojado en internet.</disclaimer>
+    <platform>all</platform>
+    <license>GPL-3.0-or-later</license>
+    <assets>
+      <icon>resources/images/icon.png</icon>
+      <fanart>resources/images/fanart.jpg</fanart>
+    </assets>
+  </extension>
 </addon>
 
 <addon id="plugin.video.discoveryplus" version="1.7.5+matrix.1" name="discovery+" provider-name="Dis90">
@@ -1952,6 +2158,32 @@ provider-name="ElSupremo">
 	<news>news
 	</news>
 </extension>
+</addon>
+
+<addon id="plugin.video.nebula" name="Nebula" version="0.1.4" provider-name="Nebula">
+    <requires>
+        <import addon="xbmc.python" version="3.0.0"/>
+        <import addon="script.module.requests" version="2.22.0"/>
+        <import addon="script.module.pyaes" version="1.6.1"/>
+        <import addon="script.module.pycryptodome" optional="true"/>
+    </requires>
+    <extension point="xbmc.python.pluginsource" library="default.py">
+        <provides>video</provides>
+    </extension>
+    <extension point="xbmc.service" library="service.py"/>
+    <extension point="xbmc.addon.metadata">
+        <platform>all</platform>
+        <license>GPL-2.0-only</license>
+        <assets>
+            <icon>icon.png</icon>
+            <fanart>fanart.jpg</fanart>
+        </assets>
+        <summary lang="es_ES">Tu catálogo de Nebula en Kodi: películas y series con AllDebrid</summary>
+        <summary lang="en_GB">Your Nebula catalog in Kodi: movies and TV shows via AllDebrid</summary>
+        <description lang="es_ES">Navega por tu catálogo de Nebula con novedades, populares, géneros, décadas y sagas. Seguir viendo, Mi lista, reanudación, siguiente episodio automático y vinculación de AllDebrid con código QR, sin escribir claves.</description>
+        <description lang="en_GB">Browse your Nebula catalog by new arrivals, popularity, genre, decade and collection. Continue watching, My list, resume, automatic next episode and AllDebrid linking with a QR code.</description>
+        <news>0.1.4: resolución de enlaces mediante ID público contra el servidor de Nebula (sv7) sin exponer URLs de 1fichier en el catálogo.</news>
+    </extension>
 </addon>
 
 <addon id="plugin.video.next"

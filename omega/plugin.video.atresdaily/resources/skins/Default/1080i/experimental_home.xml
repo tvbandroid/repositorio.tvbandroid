@@ -1,0 +1,776 @@
+<?xml version="1.0" encoding="utf-8"?>
+<window type="dialog">
+    <defaultcontrol always="true">200</defaultcontrol>
+    <onload>SetProperty(focused_fanart,)</onload>
+    <controls>
+
+        <!-- Fondo dinámico -->
+        <control type="image">
+            <left>0</left><top>0</top>
+            <width>1920</width><height>1080</height>
+            <aspectratio>scale</aspectratio>
+            <fadetime>500</fadetime>
+            <texture background="true" fallback="special://home/addons/plugin.video.atresdaily/icon.jpg">$INFO[Window.Property(focused_fanart)]</texture>
+        </control>
+        <control type="image">
+            <left>0</left><top>0</top>
+            <width>1920</width><height>1080</height>
+            <texture colordiffuse="CC0a0e16">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+        </control>
+
+        <!-- Barra superior -->
+        <control type="image">
+            <left>0</left><top>0</top>
+            <width>1920</width><height>70</height>
+            <texture colordiffuse="FF000814">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+        </control>
+        <control type="label">
+            <left>60</left><top>15</top>
+            <width>700</width><height>40</height>
+            <font>font24</font>
+            <textcolor>FFFFFFFF</textcolor>
+            <label>[COLOR orange]Atres[/COLOR][COLOR aqua]Daily[/COLOR]</label>
+        </control>
+
+        <!-- Botón Buscar -->
+        <control type="button" id="900">
+            <left>1180</left><top>13</top>
+            <width>190</width><height>44</height>
+            <font>font13</font>
+            <align>center</align>
+            <textcolor>FFFFFFFF</textcolor>
+            <focusedcolor>FF000000</focusedcolor>
+            <label>[B]Buscar[/B]</label>
+            <texturefocus colordiffuse="FFff7733">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texturefocus>
+            <texturenofocus colordiffuse="55ff7733">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texturenofocus>
+            <onleft>900</onleft>
+            <onright>901</onright>
+            <onup>900</onup>
+            <ondown>200</ondown>
+        </control>
+
+        <!-- Botón cerrar (X) -->
+        <control type="button" id="901">
+            <left>1800</left><top>13</top>
+            <width>56</width><height>44</height>
+            <font>font20</font>
+            <align>center</align>
+            <textcolor>FFFFFFFF</textcolor>
+            <focusedcolor>FFFFFFFF</focusedcolor>
+            <label>[B]X[/B]</label>
+            <texturefocus colordiffuse="FFff3333">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texturefocus>
+            <texturenofocus colordiffuse="66ff5555">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texturenofocus>
+            <onleft>900</onleft>
+            <onright>901</onright>
+            <onup>901</onup>
+            <ondown>200</ondown>
+        </control>
+
+        <!-- Cargando (compartido) -->
+        <control type="label" id="500">
+            <left>0</left><top>250</top>
+            <width>1920</width><height>40</height>
+            <font>font20</font>
+            <textcolor>FFEEEEEE</textcolor>
+            <align>center</align>
+            <label>Cargando catálogo...</label>
+        </control>
+
+        <!-- Vista de inicio -->
+        <control type="group">
+            <visible>String.IsEqual(Window.Property(view),home) | String.IsEmpty(Window.Property(view))</visible>
+
+            <control type="list" id="200">
+                <left>40</left><top>85</top>
+                <width>1840</width><height>370</height>
+                <orientation>horizontal</orientation>
+                <pagecontrol>-1</pagecontrol>
+                <scrolltime tween="cubic" easing="out">350</scrolltime>
+                <onleft>200</onleft>
+                <onright>200</onright>
+                <onup>900</onup>
+                <ondown>310</ondown>
+                <itemlayout width="620" height="370">
+                    <control type="image">
+                        <left>10</left><top>10</top><width>600</width><height>350</height>
+                        <aspectratio>scale</aspectratio>
+                        <texture>$INFO[ListItem.Property(ad_image)]</texture>
+                    </control>
+                    <control type="image">
+                        <left>10</left><top>260</top><width>600</width><height>100</height>
+                        <texture colordiffuse="CC000000">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                    </control>
+                    <control type="label">
+                        <left>30</left><top>280</top><width>560</width><height>40</height>
+                        <font>font16</font><textcolor>FFFFFFFF</textcolor>
+                        <label>$INFO[ListItem.Property(ad_title)]</label>
+                    </control>
+                    <control type="label">
+                        <left>30</left><top>320</top><width>560</width><height>30</height>
+                        <font>font12</font><textcolor>FFcccccc</textcolor>
+                        <label>$INFO[ListItem.Property(ad_cat)]   $INFO[ListItem.Property(ad_badge),· ]</label>
+                    </control>
+                </itemlayout>
+                <focusedlayout width="620" height="370">
+                    <control type="image">
+                        <visible>Control.HasFocus(200)</visible>
+                        <left>4</left><top>4</top><width>612</width><height>362</height>
+                        <texture colordiffuse="FFff7733">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                    </control>
+                    <control type="image">
+                        <left>10</left><top>10</top><width>600</width><height>350</height>
+                        <aspectratio>scale</aspectratio>
+                        <texture>$INFO[ListItem.Property(ad_image)]</texture>
+                    </control>
+                    <control type="image">
+                        <left>10</left><top>260</top><width>600</width><height>100</height>
+                        <texture colordiffuse="EE000000">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                    </control>
+                    <control type="label">
+                        <visible>!Control.HasFocus(200)</visible>
+                        <left>30</left><top>280</top><width>560</width><height>40</height>
+                        <font>font16</font><textcolor>FFFFFFFF</textcolor>
+                        <label>$INFO[ListItem.Property(ad_title)]</label>
+                    </control>
+                    <control type="label">
+                        <visible>Control.HasFocus(200)</visible>
+                        <left>30</left><top>280</top><width>560</width><height>40</height>
+                        <font>font16</font><textcolor>FFff9933</textcolor>
+                        <label>$INFO[ListItem.Property(ad_title)]</label>
+                    </control>
+                    <control type="label">
+                        <left>30</left><top>320</top><width>560</width><height>30</height>
+                        <font>font12</font><textcolor>FFffcc99</textcolor>
+                        <label>$INFO[ListItem.Property(ad_cat)]   $INFO[ListItem.Property(ad_badge),· ]</label>
+                    </control>
+                </focusedlayout>
+            </control>
+
+            <control type="grouplist" id="300">
+                <left>40</left><top>475</top>
+                <width>1840</width><height>485</height>
+                <itemgap>14</itemgap>
+                <orientation>vertical</orientation>
+                <pagecontrol>-1</pagecontrol>
+                <usecontrolcoords>false</usecontrolcoords>
+                <scrolltime tween="cubic" easing="out">300</scrolltime>
+                <onup>200</onup>
+
+                <control type="group">
+                    <height>240</height>
+                    <control type="label">
+                        <left>10</left><top>0</top><width>1820</width><height>28</height>
+                        <font>font14</font><textcolor>FFffffff</textcolor>
+                        <label>[B]$INFO[Window.Property(row_label_0)][/B]</label>
+                    </control>
+                    <control type="list" id="310">
+                        <left>0</left><top>32</top><width>1840</width><height>200</height>
+                        <orientation>horizontal</orientation><pagecontrol>-1</pagecontrol>
+                        <scrolltime tween="cubic" easing="out">300</scrolltime>
+                        <onleft>310</onleft><onright>310</onright><onup>200</onup><ondown>311</ondown>
+                        <itemlayout width="340" height="200">
+                            <control type="image">
+                                <left>6</left><top>6</top><width>328</width><height>188</height>
+                                <aspectratio>scale</aspectratio>
+                                <texture>$INFO[ListItem.Property(ad_image)]</texture>
+                            </control>
+                            <control type="image">
+                                <left>6</left><top>148</top><width>328</width><height>46</height>
+                                <texture colordiffuse="CC000000">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                            </control>
+                            <control type="label">
+                                <left>14</left><top>154</top><width>312</width><height>32</height>
+                                <font>font12</font><textcolor>FFFFFFFF</textcolor>
+                                <label>$INFO[ListItem.Property(ad_title)]</label>
+                            </control>
+                        </itemlayout>
+                        <focusedlayout width="340" height="200">
+                            <control type="image">
+                                <visible>Control.HasFocus(310)</visible>
+                                <left>2</left><top>2</top><width>336</width><height>196</height>
+                                <texture colordiffuse="FFff7733">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                            </control>
+                            <control type="image">
+                                <left>6</left><top>6</top><width>328</width><height>188</height>
+                                <aspectratio>scale</aspectratio>
+                                <texture>$INFO[ListItem.Property(ad_image)]</texture>
+                            </control>
+                            <control type="image">
+                                <left>6</left><top>148</top><width>328</width><height>46</height>
+                                <texture colordiffuse="EE000000">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                            </control>
+                            <control type="label">
+                                <visible>!Control.HasFocus(310)</visible>
+                                <left>14</left><top>154</top><width>312</width><height>32</height>
+                                <font>font12</font><textcolor>FFFFFFFF</textcolor>
+                                <label>$INFO[ListItem.Property(ad_title)]</label>
+                            </control>
+                            <control type="label">
+                                <visible>Control.HasFocus(310)</visible>
+                                <left>14</left><top>154</top><width>312</width><height>32</height>
+                                <font>font12</font><textcolor>FFff9933</textcolor>
+                                <label>$INFO[ListItem.Property(ad_title)]</label>
+                            </control>
+                        </focusedlayout>
+                    </control>
+                </control>
+
+                <control type="group">
+                    <height>240</height>
+                    <control type="label">
+                        <left>10</left><top>0</top><width>1820</width><height>28</height>
+                        <font>font14</font><textcolor>FFffffff</textcolor>
+                        <label>[B]$INFO[Window.Property(row_label_1)][/B]</label>
+                    </control>
+                    <control type="list" id="311">
+                        <left>0</left><top>32</top><width>1840</width><height>200</height>
+                        <orientation>horizontal</orientation><pagecontrol>-1</pagecontrol>
+                        <scrolltime tween="cubic" easing="out">300</scrolltime>
+                        <onleft>311</onleft><onright>311</onright><onup>310</onup><ondown>312</ondown>
+                        <itemlayout width="340" height="200">
+                            <control type="image">
+                                <left>6</left><top>6</top><width>328</width><height>188</height>
+                                <aspectratio>scale</aspectratio>
+                                <texture>$INFO[ListItem.Property(ad_image)]</texture>
+                            </control>
+                            <control type="image">
+                                <left>6</left><top>148</top><width>328</width><height>46</height>
+                                <texture colordiffuse="CC000000">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                            </control>
+                            <control type="label">
+                                <left>14</left><top>154</top><width>312</width><height>32</height>
+                                <font>font12</font><textcolor>FFFFFFFF</textcolor>
+                                <label>$INFO[ListItem.Property(ad_title)]</label>
+                            </control>
+                        </itemlayout>
+                        <focusedlayout width="340" height="200">
+                            <control type="image">
+                                <visible>Control.HasFocus(311)</visible>
+                                <left>2</left><top>2</top><width>336</width><height>196</height>
+                                <texture colordiffuse="FFff7733">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                            </control>
+                            <control type="image">
+                                <left>6</left><top>6</top><width>328</width><height>188</height>
+                                <aspectratio>scale</aspectratio>
+                                <texture>$INFO[ListItem.Property(ad_image)]</texture>
+                            </control>
+                            <control type="image">
+                                <left>6</left><top>148</top><width>328</width><height>46</height>
+                                <texture colordiffuse="EE000000">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                            </control>
+                            <control type="label">
+                                <visible>!Control.HasFocus(311)</visible>
+                                <left>14</left><top>154</top><width>312</width><height>32</height>
+                                <font>font12</font><textcolor>FFFFFFFF</textcolor>
+                                <label>$INFO[ListItem.Property(ad_title)]</label>
+                            </control>
+                            <control type="label">
+                                <visible>Control.HasFocus(311)</visible>
+                                <left>14</left><top>154</top><width>312</width><height>32</height>
+                                <font>font12</font><textcolor>FFff9933</textcolor>
+                                <label>$INFO[ListItem.Property(ad_title)]</label>
+                            </control>
+                        </focusedlayout>
+                    </control>
+                </control>
+
+                <control type="group">
+                    <height>240</height>
+                    <control type="label">
+                        <left>10</left><top>0</top><width>1820</width><height>28</height>
+                        <font>font14</font><textcolor>FFffffff</textcolor>
+                        <label>[B]$INFO[Window.Property(row_label_2)][/B]</label>
+                    </control>
+                    <control type="list" id="312">
+                        <left>0</left><top>32</top><width>1840</width><height>200</height>
+                        <orientation>horizontal</orientation><pagecontrol>-1</pagecontrol>
+                        <scrolltime tween="cubic" easing="out">300</scrolltime>
+                        <onleft>312</onleft><onright>312</onright><onup>311</onup><ondown>313</ondown>
+                        <itemlayout width="340" height="200">
+                            <control type="image">
+                                <left>6</left><top>6</top><width>328</width><height>188</height>
+                                <aspectratio>scale</aspectratio>
+                                <texture>$INFO[ListItem.Property(ad_image)]</texture>
+                            </control>
+                            <control type="image">
+                                <left>6</left><top>148</top><width>328</width><height>46</height>
+                                <texture colordiffuse="CC000000">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                            </control>
+                            <control type="label">
+                                <left>14</left><top>154</top><width>312</width><height>32</height>
+                                <font>font12</font><textcolor>FFFFFFFF</textcolor>
+                                <label>$INFO[ListItem.Property(ad_title)]</label>
+                            </control>
+                        </itemlayout>
+                        <focusedlayout width="340" height="200">
+                            <control type="image">
+                                <visible>Control.HasFocus(312)</visible>
+                                <left>2</left><top>2</top><width>336</width><height>196</height>
+                                <texture colordiffuse="FFff7733">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                            </control>
+                            <control type="image">
+                                <left>6</left><top>6</top><width>328</width><height>188</height>
+                                <aspectratio>scale</aspectratio>
+                                <texture>$INFO[ListItem.Property(ad_image)]</texture>
+                            </control>
+                            <control type="image">
+                                <left>6</left><top>148</top><width>328</width><height>46</height>
+                                <texture colordiffuse="EE000000">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                            </control>
+                            <control type="label">
+                                <visible>!Control.HasFocus(312)</visible>
+                                <left>14</left><top>154</top><width>312</width><height>32</height>
+                                <font>font12</font><textcolor>FFFFFFFF</textcolor>
+                                <label>$INFO[ListItem.Property(ad_title)]</label>
+                            </control>
+                            <control type="label">
+                                <visible>Control.HasFocus(312)</visible>
+                                <left>14</left><top>154</top><width>312</width><height>32</height>
+                                <font>font12</font><textcolor>FFff9933</textcolor>
+                                <label>$INFO[ListItem.Property(ad_title)]</label>
+                            </control>
+                        </focusedlayout>
+                    </control>
+                </control>
+
+                <control type="group">
+                    <height>240</height>
+                    <control type="label">
+                        <left>10</left><top>0</top><width>1820</width><height>28</height>
+                        <font>font14</font><textcolor>FFffffff</textcolor>
+                        <label>[B]$INFO[Window.Property(row_label_3)][/B]</label>
+                    </control>
+                    <control type="list" id="313">
+                        <left>0</left><top>32</top><width>1840</width><height>200</height>
+                        <orientation>horizontal</orientation><pagecontrol>-1</pagecontrol>
+                        <scrolltime tween="cubic" easing="out">300</scrolltime>
+                        <onleft>313</onleft><onright>313</onright><onup>312</onup><ondown>314</ondown>
+                        <itemlayout width="340" height="200">
+                            <control type="image">
+                                <left>6</left><top>6</top><width>328</width><height>188</height>
+                                <aspectratio>scale</aspectratio>
+                                <texture>$INFO[ListItem.Property(ad_image)]</texture>
+                            </control>
+                            <control type="image">
+                                <left>6</left><top>148</top><width>328</width><height>46</height>
+                                <texture colordiffuse="CC000000">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                            </control>
+                            <control type="label">
+                                <left>14</left><top>154</top><width>312</width><height>32</height>
+                                <font>font12</font><textcolor>FFFFFFFF</textcolor>
+                                <label>$INFO[ListItem.Property(ad_title)]</label>
+                            </control>
+                        </itemlayout>
+                        <focusedlayout width="340" height="200">
+                            <control type="image">
+                                <visible>Control.HasFocus(313)</visible>
+                                <left>2</left><top>2</top><width>336</width><height>196</height>
+                                <texture colordiffuse="FFff7733">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                            </control>
+                            <control type="image">
+                                <left>6</left><top>6</top><width>328</width><height>188</height>
+                                <aspectratio>scale</aspectratio>
+                                <texture>$INFO[ListItem.Property(ad_image)]</texture>
+                            </control>
+                            <control type="image">
+                                <left>6</left><top>148</top><width>328</width><height>46</height>
+                                <texture colordiffuse="EE000000">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                            </control>
+                            <control type="label">
+                                <visible>!Control.HasFocus(313)</visible>
+                                <left>14</left><top>154</top><width>312</width><height>32</height>
+                                <font>font12</font><textcolor>FFFFFFFF</textcolor>
+                                <label>$INFO[ListItem.Property(ad_title)]</label>
+                            </control>
+                            <control type="label">
+                                <visible>Control.HasFocus(313)</visible>
+                                <left>14</left><top>154</top><width>312</width><height>32</height>
+                                <font>font12</font><textcolor>FFff9933</textcolor>
+                                <label>$INFO[ListItem.Property(ad_title)]</label>
+                            </control>
+                        </focusedlayout>
+                    </control>
+                </control>
+
+                <control type="group">
+                    <height>240</height>
+                    <control type="label">
+                        <left>10</left><top>0</top><width>1820</width><height>28</height>
+                        <font>font14</font><textcolor>FFffffff</textcolor>
+                        <label>[B]$INFO[Window.Property(row_label_4)][/B]</label>
+                    </control>
+                    <control type="list" id="314">
+                        <left>0</left><top>32</top><width>1840</width><height>200</height>
+                        <orientation>horizontal</orientation><pagecontrol>-1</pagecontrol>
+                        <scrolltime tween="cubic" easing="out">300</scrolltime>
+                        <onleft>314</onleft><onright>314</onright><onup>313</onup><ondown>315</ondown>
+                        <itemlayout width="340" height="200">
+                            <control type="image">
+                                <left>6</left><top>6</top><width>328</width><height>188</height>
+                                <aspectratio>scale</aspectratio>
+                                <texture>$INFO[ListItem.Property(ad_image)]</texture>
+                            </control>
+                            <control type="image">
+                                <left>6</left><top>148</top><width>328</width><height>46</height>
+                                <texture colordiffuse="CC000000">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                            </control>
+                            <control type="label">
+                                <left>14</left><top>154</top><width>312</width><height>32</height>
+                                <font>font12</font><textcolor>FFFFFFFF</textcolor>
+                                <label>$INFO[ListItem.Property(ad_title)]</label>
+                            </control>
+                        </itemlayout>
+                        <focusedlayout width="340" height="200">
+                            <control type="image">
+                                <visible>Control.HasFocus(314)</visible>
+                                <left>2</left><top>2</top><width>336</width><height>196</height>
+                                <texture colordiffuse="FFff7733">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                            </control>
+                            <control type="image">
+                                <left>6</left><top>6</top><width>328</width><height>188</height>
+                                <aspectratio>scale</aspectratio>
+                                <texture>$INFO[ListItem.Property(ad_image)]</texture>
+                            </control>
+                            <control type="image">
+                                <left>6</left><top>148</top><width>328</width><height>46</height>
+                                <texture colordiffuse="EE000000">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                            </control>
+                            <control type="label">
+                                <visible>!Control.HasFocus(314)</visible>
+                                <left>14</left><top>154</top><width>312</width><height>32</height>
+                                <font>font12</font><textcolor>FFFFFFFF</textcolor>
+                                <label>$INFO[ListItem.Property(ad_title)]</label>
+                            </control>
+                            <control type="label">
+                                <visible>Control.HasFocus(314)</visible>
+                                <left>14</left><top>154</top><width>312</width><height>32</height>
+                                <font>font12</font><textcolor>FFff9933</textcolor>
+                                <label>$INFO[ListItem.Property(ad_title)]</label>
+                            </control>
+                        </focusedlayout>
+                    </control>
+                </control>
+
+                <control type="group">
+                    <height>240</height>
+                    <control type="label">
+                        <left>10</left><top>0</top><width>1820</width><height>28</height>
+                        <font>font14</font><textcolor>FFffffff</textcolor>
+                        <label>[B]$INFO[Window.Property(row_label_5)][/B]</label>
+                    </control>
+                    <control type="list" id="315">
+                        <left>0</left><top>32</top><width>1840</width><height>200</height>
+                        <orientation>horizontal</orientation><pagecontrol>-1</pagecontrol>
+                        <scrolltime tween="cubic" easing="out">300</scrolltime>
+                        <onleft>315</onleft><onright>315</onright><onup>314</onup><ondown>316</ondown>
+                        <itemlayout width="340" height="200">
+                            <control type="image">
+                                <left>6</left><top>6</top><width>328</width><height>188</height>
+                                <aspectratio>scale</aspectratio>
+                                <texture>$INFO[ListItem.Property(ad_image)]</texture>
+                            </control>
+                            <control type="image">
+                                <left>6</left><top>148</top><width>328</width><height>46</height>
+                                <texture colordiffuse="CC000000">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                            </control>
+                            <control type="label">
+                                <left>14</left><top>154</top><width>312</width><height>32</height>
+                                <font>font12</font><textcolor>FFFFFFFF</textcolor>
+                                <label>$INFO[ListItem.Property(ad_title)]</label>
+                            </control>
+                        </itemlayout>
+                        <focusedlayout width="340" height="200">
+                            <control type="image">
+                                <visible>Control.HasFocus(315)</visible>
+                                <left>2</left><top>2</top><width>336</width><height>196</height>
+                                <texture colordiffuse="FFff7733">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                            </control>
+                            <control type="image">
+                                <left>6</left><top>6</top><width>328</width><height>188</height>
+                                <aspectratio>scale</aspectratio>
+                                <texture>$INFO[ListItem.Property(ad_image)]</texture>
+                            </control>
+                            <control type="image">
+                                <left>6</left><top>148</top><width>328</width><height>46</height>
+                                <texture colordiffuse="EE000000">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                            </control>
+                            <control type="label">
+                                <visible>!Control.HasFocus(315)</visible>
+                                <left>14</left><top>154</top><width>312</width><height>32</height>
+                                <font>font12</font><textcolor>FFFFFFFF</textcolor>
+                                <label>$INFO[ListItem.Property(ad_title)]</label>
+                            </control>
+                            <control type="label">
+                                <visible>Control.HasFocus(315)</visible>
+                                <left>14</left><top>154</top><width>312</width><height>32</height>
+                                <font>font12</font><textcolor>FFff9933</textcolor>
+                                <label>$INFO[ListItem.Property(ad_title)]</label>
+                            </control>
+                        </focusedlayout>
+                    </control>
+                </control>
+
+                <control type="group">
+                    <height>240</height>
+                    <control type="label">
+                        <left>10</left><top>0</top><width>1820</width><height>28</height>
+                        <font>font14</font><textcolor>FFffffff</textcolor>
+                        <label>[B]$INFO[Window.Property(row_label_6)][/B]</label>
+                    </control>
+                    <control type="list" id="316">
+                        <left>0</left><top>32</top><width>1840</width><height>200</height>
+                        <orientation>horizontal</orientation><pagecontrol>-1</pagecontrol>
+                        <scrolltime tween="cubic" easing="out">300</scrolltime>
+                        <onleft>316</onleft><onright>316</onright><onup>315</onup><ondown>316</ondown>
+                        <itemlayout width="340" height="200">
+                            <control type="image">
+                                <left>6</left><top>6</top><width>328</width><height>188</height>
+                                <aspectratio>scale</aspectratio>
+                                <texture>$INFO[ListItem.Property(ad_image)]</texture>
+                            </control>
+                            <control type="image">
+                                <left>6</left><top>148</top><width>328</width><height>46</height>
+                                <texture colordiffuse="CC000000">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                            </control>
+                            <control type="label">
+                                <left>14</left><top>154</top><width>312</width><height>32</height>
+                                <font>font12</font><textcolor>FFFFFFFF</textcolor>
+                                <label>$INFO[ListItem.Property(ad_title)]</label>
+                            </control>
+                        </itemlayout>
+                        <focusedlayout width="340" height="200">
+                            <control type="image">
+                                <visible>Control.HasFocus(316)</visible>
+                                <left>2</left><top>2</top><width>336</width><height>196</height>
+                                <texture colordiffuse="FFff7733">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                            </control>
+                            <control type="image">
+                                <left>6</left><top>6</top><width>328</width><height>188</height>
+                                <aspectratio>scale</aspectratio>
+                                <texture>$INFO[ListItem.Property(ad_image)]</texture>
+                            </control>
+                            <control type="image">
+                                <left>6</left><top>148</top><width>328</width><height>46</height>
+                                <texture colordiffuse="EE000000">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                            </control>
+                            <control type="label">
+                                <visible>!Control.HasFocus(316)</visible>
+                                <left>14</left><top>154</top><width>312</width><height>32</height>
+                                <font>font12</font><textcolor>FFFFFFFF</textcolor>
+                                <label>$INFO[ListItem.Property(ad_title)]</label>
+                            </control>
+                            <control type="label">
+                                <visible>Control.HasFocus(316)</visible>
+                                <left>14</left><top>154</top><width>312</width><height>32</height>
+                                <font>font12</font><textcolor>FFff9933</textcolor>
+                                <label>$INFO[ListItem.Property(ad_title)]</label>
+                            </control>
+                        </focusedlayout>
+                    </control>
+                </control>
+
+            </control>
+        </control>
+
+        <!-- Vista de rejilla (Ver todo) -->
+        <control type="group">
+            <visible>String.IsEqual(Window.Property(view),grid)</visible>
+            <control type="label">
+                <left>50</left><top>82</top><width>1820</width><height>40</height>
+                <font>font20</font><textcolor>FFff9933</textcolor>
+                <label>[B]$INFO[Window.Property(grid_title)][/B]</label>
+            </control>
+            <control type="panel" id="600">
+                <left>40</left><top>132</top><width>1860</width><height>820</height>
+                <orientation>vertical</orientation>
+                <pagecontrol>-1</pagecontrol>
+                <scrolltime tween="cubic" easing="out">300</scrolltime>
+                <onleft>600</onleft><onright>600</onright><onup>600</onup><ondown>600</ondown>
+                <itemlayout width="364" height="205">
+                    <control type="image">
+                        <left>6</left><top>6</top><width>352</width><height>193</height>
+                        <aspectratio>scale</aspectratio>
+                        <texture>$INFO[ListItem.Property(ad_image)]</texture>
+                    </control>
+                    <control type="image">
+                        <left>6</left><top>153</top><width>352</width><height>46</height>
+                        <texture colordiffuse="CC000000">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                    </control>
+                    <control type="label">
+                        <left>14</left><top>159</top><width>336</width><height>32</height>
+                        <font>font12</font><textcolor>FFFFFFFF</textcolor>
+                        <label>$INFO[ListItem.Property(ad_title)]</label>
+                    </control>
+                </itemlayout>
+                <focusedlayout width="364" height="205">
+                    <control type="image">
+                        <visible>Control.HasFocus(600)</visible>
+                        <left>2</left><top>2</top><width>360</width><height>201</height>
+                        <texture colordiffuse="FFff7733">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                    </control>
+                    <control type="image">
+                        <left>6</left><top>6</top><width>352</width><height>193</height>
+                        <aspectratio>scale</aspectratio>
+                        <texture>$INFO[ListItem.Property(ad_image)]</texture>
+                    </control>
+                    <control type="image">
+                        <left>6</left><top>153</top><width>352</width><height>46</height>
+                        <texture colordiffuse="EE000000">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                    </control>
+                    <control type="label">
+                        <visible>!Control.HasFocus(600)</visible>
+                        <left>14</left><top>159</top><width>336</width><height>32</height>
+                        <font>font12</font><textcolor>FFFFFFFF</textcolor>
+                        <label>$INFO[ListItem.Property(ad_title)]</label>
+                    </control>
+                    <control type="label">
+                        <visible>Control.HasFocus(600)</visible>
+                        <left>14</left><top>159</top><width>336</width><height>32</height>
+                        <font>font12</font><textcolor>FFff9933</textcolor>
+                        <label>$INFO[ListItem.Property(ad_title)]</label>
+                    </control>
+                </focusedlayout>
+            </control>
+        </control>
+
+        <!-- Vista de detalle (episodios) -->
+        <control type="group">
+            <visible>String.IsEqual(Window.Property(view),detail)</visible>
+            <control type="label">
+                <left>50</left><top>82</top><width>1820</width><height>38</height>
+                <font>font20</font><textcolor>FFff9933</textcolor>
+                <label>[B]$INFO[Window.Property(detail_title)][/B]</label>
+            </control>
+
+            <control type="list" id="700">
+                <visible>String.IsEqual(Window.Property(seasons_visible),1)</visible>
+                <left>40</left><top>128</top><width>1840</width><height>56</height>
+                <orientation>horizontal</orientation><pagecontrol>-1</pagecontrol>
+                <scrolltime tween="cubic" easing="out">250</scrolltime>
+                <onleft>700</onleft><onright>700</onright><onup>700</onup><ondown>710</ondown>
+                <itemlayout width="240" height="56">
+                    <control type="image">
+                        <left>4</left><top>4</top><width>232</width><height>48</height>
+                        <texture colordiffuse="55ffffff">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                    </control>
+                    <control type="label">
+                        <left>4</left><top>4</top><width>232</width><height>48</height>
+                        <font>font13</font><align>center</align><aligny>center</aligny>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <label>$INFO[ListItem.Property(ad_title)]</label>
+                    </control>
+                </itemlayout>
+                <focusedlayout width="240" height="56">
+                    <control type="image">
+                        <visible>Control.HasFocus(700)</visible>
+                        <left>4</left><top>4</top><width>232</width><height>48</height>
+                        <texture colordiffuse="FFff7733">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                    </control>
+                    <control type="image">
+                        <visible>!Control.HasFocus(700)</visible>
+                        <left>4</left><top>4</top><width>232</width><height>48</height>
+                        <texture colordiffuse="55ffffff">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                    </control>
+                    <control type="label">
+                        <visible>Control.HasFocus(700)</visible>
+                        <left>4</left><top>4</top><width>232</width><height>48</height>
+                        <font>font13</font><align>center</align><aligny>center</aligny>
+                        <textcolor>FF000000</textcolor>
+                        <label>$INFO[ListItem.Property(ad_title)]</label>
+                    </control>
+                    <control type="label">
+                        <visible>!Control.HasFocus(700)</visible>
+                        <left>4</left><top>4</top><width>232</width><height>48</height>
+                        <font>font13</font><align>center</align><aligny>center</aligny>
+                        <textcolor>FFFFFFFF</textcolor>
+                        <label>$INFO[ListItem.Property(ad_title)]</label>
+                    </control>
+                </focusedlayout>
+            </control>
+
+            <control type="panel" id="710">
+                <left>40</left><top>196</top><width>1860</width><height>756</height>
+                <orientation>vertical</orientation>
+                <pagecontrol>-1</pagecontrol>
+                <scrolltime tween="cubic" easing="out">300</scrolltime>
+                <onleft>710</onleft><onright>710</onright><onup>700</onup><ondown>710</ondown>
+                <itemlayout width="364" height="248">
+                    <control type="image">
+                        <left>6</left><top>6</top><width>352</width><height>198</height>
+                        <aspectratio>scale</aspectratio>
+                        <texture>$INFO[ListItem.Property(ad_image)]</texture>
+                    </control>
+                    <control type="image">
+                        <visible>!String.IsEmpty(ListItem.Property(ad_badge))</visible>
+                        <left>6</left><top>6</top><width>352</width><height>34</height>
+                        <texture colordiffuse="BB000000">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                    </control>
+                    <control type="label">
+                        <left>16</left><top>8</top><width>332</width><height>30</height>
+                        <font>font12</font><textcolor>FFdddddd</textcolor>
+                        <label>$INFO[ListItem.Property(ad_badge)]</label>
+                    </control>
+                    <control type="label">
+                        <left>10</left><top>208</top><width>344</width><height>34</height>
+                        <font>font12</font><textcolor>FFdddddd</textcolor>
+                        <label>$INFO[ListItem.Property(ad_title)]</label>
+                    </control>
+                </itemlayout>
+                <focusedlayout width="364" height="248">
+                    <control type="image">
+                        <visible>Control.HasFocus(710)</visible>
+                        <left>2</left><top>2</top><width>360</width><height>206</height>
+                        <texture colordiffuse="FFff7733">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                    </control>
+                    <control type="image">
+                        <left>6</left><top>6</top><width>352</width><height>198</height>
+                        <aspectratio>scale</aspectratio>
+                        <texture>$INFO[ListItem.Property(ad_image)]</texture>
+                    </control>
+                    <control type="image">
+                        <visible>!String.IsEmpty(ListItem.Property(ad_badge))</visible>
+                        <left>6</left><top>6</top><width>352</width><height>34</height>
+                        <texture colordiffuse="BB000000">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                    </control>
+                    <control type="label">
+                        <left>16</left><top>8</top><width>332</width><height>30</height>
+                        <font>font12</font><textcolor>FFdddddd</textcolor>
+                        <label>$INFO[ListItem.Property(ad_badge)]</label>
+                    </control>
+                    <control type="label">
+                        <visible>!Control.HasFocus(710)</visible>
+                        <left>10</left><top>208</top><width>344</width><height>34</height>
+                        <font>font12</font><textcolor>FFdddddd</textcolor>
+                        <label>$INFO[ListItem.Property(ad_title)]</label>
+                    </control>
+                    <control type="label">
+                        <visible>Control.HasFocus(710)</visible>
+                        <left>10</left><top>208</top><width>344</width><height>34</height>
+                        <font>font12</font><textcolor>FFff9933</textcolor>
+                        <label>$INFO[ListItem.Property(ad_title)]</label>
+                    </control>
+                </focusedlayout>
+            </control>
+        </control>
+
+        <!-- Barra inferior (compartida) -->
+        <control type="image">
+            <left>0</left><top>965</top>
+            <width>1920</width><height>115</height>
+            <texture colordiffuse="FF000814">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+        </control>
+        <control type="label">
+            <left>60</left><top>972</top>
+            <width>1500</width><height>32</height>
+            <font>font16</font><textcolor>FFffffff</textcolor>
+            <label>$INFO[Window.Property(focused_title)]</label>
+        </control>
+        <control type="textbox">
+            <left>60</left><top>1008</top>
+            <width>1500</width><height>62</height>
+            <font>font12</font><textcolor>FFcccccc</textcolor>
+            <label>$INFO[Window.Property(focused_plot)]</label>
+        </control>
+
+    </controls>
+</window>

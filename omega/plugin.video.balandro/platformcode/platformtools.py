@@ -36,10 +36,10 @@ color_exec  = config.get_setting('notification_exec_color', default='cyan')
 # ~ Diálogos de Kodi
 def compat(line1, line2, line3):
     message = line1
-    if line2:
-        message += '\n' + line2
-    if line3:
-        message += '\n' + line3
+
+    if line2: message += '\n' + line2
+    if line3: message += '\n' + line3
+
     return message
 
 
@@ -49,16 +49,18 @@ def dialog_ok(heading, line1, line2="", line3=""):
 
 def dialog_notification(heading, message, icon=0, time=5000, sound=None):
     if sound is None: sound = config.get_setting('notification_beep', default=True)
+
     dialog = xbmcgui.Dialog()
+
     try:
-        l_icono = xbmcgui.NOTIFICATION_INFO, xbmcgui.NOTIFICATION_WARNING, xbmcgui.NOTIFICATION_ERROR
-        dialog.notification(heading, message, l_icono[icon], time, sound)
+       l_icono = xbmcgui.NOTIFICATION_INFO, xbmcgui.NOTIFICATION_WARNING, xbmcgui.NOTIFICATION_ERROR
+       dialog.notification(heading, message, l_icono[icon], time, sound)
     except:
-        dialog_ok(heading, message)
+       dialog_ok(heading, message)
 
 
 def dialog_yesno(heading, line1, line2="", line3="", nolabel="No", yeslabel="Sí", autoclose=0, customlabel=None):
-    # ~ customlabel only on kodi 19
+    # ~ customlabel solo desde kodi 19
     dialog = xbmcgui.Dialog()
     if PY3:
         if autoclose > 0:
@@ -68,7 +70,8 @@ def dialog_yesno(heading, line1, line2="", line3="", nolabel="No", yeslabel="Sí
             return dialog.yesno(heading, compat(line1=line1, line2=line2, line3=line3), nolabel=nolabel, yeslabel=yeslabel)
     else:
         if autoclose > 0:
-            return dialog.yesno(heading, compat(line1=line1, line2=line2, line3=line3), nolabel=nolabel, yeslabel=yeslabel, autoclose=autoclose)
+            return dialog.yesno(heading, compat(line1=line1, line2=line2, line3=line3), nolabel=nolabel,
+                                yeslabel=yeslabel, autoclose=autoclose)
         else:
             return dialog.yesno(heading, compat(line1=line1, line2=line2, line3=line3), nolabel=nolabel, yeslabel=yeslabel)
 
@@ -83,12 +86,11 @@ def dialog_multiselect(heading, _list, autoclose=0, preselect=[], useDetails=Fal
 
 def dialog_progress(heading, line1, line2="", line3=""):
     dialog = xbmcgui.DialogProgress()
+
     def compat(line1, line2, line3):
         message = line1
-        if line2:
-            message += '\n' + line2
-        if line3:
-            message += '\n' + line3
+        if line2: message += '\n' + line2
+        if line3: message += '\n' + line3
         return message
 
     dialog.create(heading, compat(line1, line2, line3))
@@ -97,24 +99,25 @@ def dialog_progress(heading, line1, line2="", line3=""):
 
 def dialog_progress_bg(heading, message=""):
     try:
-        dialog = xbmcgui.DialogProgressBG()
-        dialog.create(heading, message)
-        return dialog
+       dialog = xbmcgui.DialogProgressBG()
+       dialog.create(heading, message)
+       return dialog
     except:
-        return dialog_progress(heading, message)
+       return dialog_progress(heading, message)
 
 
 def dialog_input(default="", heading="", hidden=False):
     keyboard = xbmc.Keyboard(str(default), heading, hidden)
+
     keyboard.doModal()
-    if keyboard.isConfirmed():
-        return keyboard.getText()
-    else:
-        return None
+
+    if keyboard.isConfirmed(): return keyboard.getText()
+    else: return None
 
 
 def dialog_numeric(_type, heading, default=""):
     dialog = xbmcgui.Dialog()
+
     d = dialog.numeric(_type, heading, default)
     return d
 
@@ -203,8 +206,7 @@ def render_items(itemlist, parent_item):
 
         # ~ No arrastrar plot si no es una peli/serie/temporada/episodio
         if item.plot and item.contentType not in ['movie', 'tvshow', 'season', 'episode']:
-            try:
-                item.__dict__['infoLabels'].pop('plot')
+            try: item.__dict__['infoLabels'].pop('plot')
             except: pass                
 
         # ~ Montamos el menu contextual y se suprime el tag para que no se arrastre
@@ -226,10 +228,8 @@ def render_items(itemlist, parent_item):
                     it_minimo.infoLabels['season'] = item.infoLabels['season']
                     it_minimo.infoLabels['episode'] = item.infoLabels['episode']
 
-        if item.action == 'findvideos' and item.channel == 'tracking':
-            item_url = config.build_url(it_minimo)
-        else:
-            item_url = config.build_url(item)
+        if item.action == 'findvideos' and item.channel == 'tracking': item_url = config.build_url(it_minimo)
+        else: item_url = config.build_url(item)
 
         xbmcplugin.addDirectoryItem(handle=handle, url=item_url, listitem=listitem, isFolder=item.folder)
 
@@ -237,7 +237,7 @@ def render_items(itemlist, parent_item):
     if parent_item.channel == 'mainmenu' or (parent_item.channel == 'tracking' and parent_item.action in ['mainlist', 'mainlist_listas']):
         # ~ vista con: Lista amplia, Muro de iconos
         xbmcplugin.setContent(handle, '')
-    elif parent_item.channel == 'tracking' and parent_item.action in ['mainlist_series', 'mainlist_doramas', 'mainlist_animes', 'mainlist_episodios', 'serie_temporadas', 'serie_episodios']:
+    elif parent_item.channel == 'tracking' and parent_item.action in ['mainlist_series', 'mainlist_doramas', 'mainlist_animes']:
         # ~ vista con: Lista, Cartel, Mays., Muro de información, Lista amplia, Muro, Pancarta, Fanart
         xbmcplugin.setContent(handle, 'tvshows')
     else:
@@ -250,8 +250,7 @@ def render_items(itemlist, parent_item):
     # ~ No ordenar items
     orden = xbmcplugin.SORT_METHOD_NONE
     if parent_item.channel == 'tracking':
-        if parent_item.action == 'serie_temporadas': 
-            orden = xbmcplugin.SORT_METHOD_TITLE
+        if parent_item.action == 'serie_temporadas': orden = xbmcplugin.SORT_METHOD_TITLE
 
     xbmcplugin.addSortMethod(handle=handle, sortMethod=orden)
 
@@ -300,8 +299,7 @@ def set_infolabels(listitem, item, player=False):
        if item.action not in ['findvideos', 'play'] and not item.infoLabels: return
 
     if item.infoLabels:
-        if 'mediatype' not in item.infoLabels and item.contentType != '':
-            item.infoLabels['mediatype'] = item.contentType
+        if 'mediatype' not in item.infoLabels and item.contentType != '': item.infoLabels['mediatype'] = item.contentType
 
         # ~ Descartar infoLabels no reconocidos (https://kodi.wiki/view/InfoLabels)
         nflbls = item.infoLabels.copy()
@@ -320,21 +318,19 @@ def set_infolabels(listitem, item, player=False):
         listitem.setInfo("video", nflbls)
 
     if player and not item.contentTitle:
-        if item.fulltitle:
-            listitem.setInfo("video", {"Title": item.fulltitle})
-        else:
-            listitem.setInfo("video", {"Title": item.title})
+        if item.fulltitle: listitem.setInfo("video", {"Title": item.fulltitle})
+        else: listitem.setInfo("video", {"Title": item.title})
 
-    elif not player:
-        listitem.setInfo("video", {"Title": item.title})
+    elif not player: listitem.setInfo("video", {"Title": item.title})
 
 
 def set_context_commands(item, parent_item, colores):
     """
     Función para generar los menus contextuales.
         1. Partiendo de los datos de item.context
-             a. Metodo antiguo item.context tipo str separando las opciones por "|" (ejemplo: item.context = "1|2|3")
+            a. Metodo antiguo item.context tipo str separando las opciones por "|" (ejemplo: item.context = "1|2|3")
                 (solo predefinidos)
+
             b. Metodo list: item.context es un list con las diferentes opciones del menu:
                 - Predefinidos: Se cargara una opcion predefinida con un nombre.
                     item.context = ["1","2","3"]
@@ -346,7 +342,6 @@ def set_context_commands(item, parent_item, colores):
 
         2. Añadiendo opciones segun criterios
             Se pueden añadir opciones al menu contextual a items que cumplan ciertas condiciones.
-
 
         3. Añadiendo opciones a todos los items
             Se pueden añadir opciones al menu contextual para todos los items
@@ -363,18 +358,14 @@ def set_context_commands(item, parent_item, colores):
     context_commands = []
 
     # ~ Creamos un list con las diferentes opciones incluidas en item.context
-    if type(item.context) == str:
-        context = item.context.split("|")
-    elif type(item.context) == list:
-        context = item.context
-    else:
-        context = []
+    if type(item.context) == str:context = item.context.split("|") 
+    elif type(item.context) == list: context = item.context
+    else: context = []
 
     for command in context:
         # ~ Predefinidos
         if type(command) == str:
-            if command == "no_context":
-                return []
+            if command == "no_context": return []
 
         # ~ Formato dict
         if type(command) == dict:
@@ -409,6 +400,7 @@ def set_context_commands(item, parent_item, colores):
 
                 if item.contentExtra == 'filmaffinitylists': presentar = True
                 elif item.contentExtra == 'tvseries': presentar = False
+                elif item.channel == 'actions': presentar = False
                 else:
                     if item.contentExtra not in ['3', 'adults'] and parent_item.channel not in ['tracking', 'downloads', 'tmdblists', 'filmaffinitylists']: presentar = True 
 
@@ -422,6 +414,7 @@ def set_context_commands(item, parent_item, colores):
         presentar = False
 
         if item.contentExtra == 'filmaffinitylists': presentar = True
+        elif item.channel == 'actions': presentar = False
         else:
            if parent_item.channel not in ['tmdblists', 'filmaffinitylists']: presentar = True
 
@@ -448,16 +441,19 @@ def set_context_commands(item, parent_item, colores):
             if item.channel != '' and item.action == 'findvideos' and parent_item.channel != 'downloads':
                 presentar = True
 
-                if item.channel == 'amateurtv': presentar = False
-                elif item.contentExtra == '3': presentar = False
+                if item.contentExtra == '3': presentar = False
 
                 if presentar:
                     context_commands.append( ('[B][COLOR %s]Descargar Vídeo[/COLOR][/B]' % colores['download'], config.build_RunPlugin(
                         item.clone(channel="downloads", action="save_download", from_channel=item.channel, from_action=item.action))) )
 
-    # ~ Buscar trailer
+    # ~ Buscar plslinks y tráilers
     if item.contentType in ['movie', 'tvshow']:
         if item.infoLabels['tmdb_id']:
+            # ~ 10/12/26  NO FUNCIONA y no intentarlo +
+            # ~ if config.get_setting('search_plslinks', default=True):
+            # ~     context_commands.append( ('[B][COLOR palegreen]Players Extras IMDB[/COLOR][/B]', config.build_RunPlugin(item.clone(channel="actions", action="players_extras", from_channel="actions", from_action="players_extras"))) )
+
             context_commands.append( ('[B][COLOR %s]Buscar Tráiler en TMDB[/COLOR][/B]' % colores['trailer'], config.build_RunPlugin(item.clone(channel="actions", action="search_trailers"))) )
 
         context_commands.append( ('[B][COLOR darksalmon]Buscar Tráiler en YouTube[/COLOR][/B]', config.build_RunPlugin(item.clone(channel="actions", action="search_trailers_youtube"))) )
@@ -502,7 +498,9 @@ def formatear_enlace_play(item, colorear=False, colores={}):
 # ~ Formateo de enlaces devueltos por findvideos 
 def formatear_enlaces_servidores(itemlist):
     colorear = config.get_setting('colorear_enlaces_play')
+
     colores = {}
+
     if colorear:
         colores['server'] = config.get_setting('play_server_color', default='gold')
         colores['quality'] = config.get_setting('play_quality_color', default='limegreen')
@@ -518,22 +516,21 @@ def formatear_enlaces_servidores(itemlist):
 
 def formatear_titulo_peli_serie(item, colores={}, formato={}):
     tit = item.title if item.title != '' else item.contentTitle if item.contentType == 'movie' else item.contentSerieName
-    if colores[item.contentType] == 'white':
-        titulo = tit
-    else:
-        titulo = '[COLOR %s]%s[/COLOR]' % (colores[item.contentType], tit)
+
+    if colores[item.contentType] == 'white': titulo = tit
+    else: titulo = '[COLOR %s]%s[/COLOR]' % (colores[item.contentType], tit)
 
     if formato['show_year'] > 0 and 'year' in item.infoLabels and item.infoLabels['year'] not in ['','-']:
         if formato['show_year'] == 3 or \
            (formato['show_year'] == 1 and item.contentType == 'movie') or \
            (formato['show_year'] == 2 and item.contentType == 'tvshow'):
             try:
-                titulo += ' [COLOR %s](%s)[/COLOR]' % (colores['year'], item.infoLabels['year'])
+               titulo += ' [COLOR %s](%s)[/COLOR]' % (colores['year'], item.infoLabels['year'])
             except:
-                _tit = str(titulo)
-                _anio = str(item.infoLabels['year'])
-                _anio = ' [COLOR gray](' + str(_anio) + ')[/COLOR]'
-                titulo = _tit + _anio
+               _tit = str(titulo)
+               _anio = str(item.infoLabels['year'])
+               _anio = ' [COLOR gray](' + str(_anio) + ')[/COLOR]'
+               titulo = _tit + _anio
 
     if formato['info_order'] > 0:
         if formato['info_order'] in [1,3] and item.languages:
@@ -557,6 +554,7 @@ def formatear_titulo_peli_serie(item, colores={}, formato={}):
 # ~ Formateo de títulos en listados de pelis, series, temporadas, episodios
 def formatear_titulos(itemlist):
     colores = {}
+
     colores['movie'] = config.get_setting('list_movie_color', default='white')
     colores['tvshow'] = config.get_setting('list_tvshow_color', default='white')
     colores['year'] = config.get_setting('list_year_color', default='gray')
@@ -584,9 +582,8 @@ def developer_mode_check_findvideos(itemlist, parent_item):
         # ~ Verificar servers desconocidos o no implementados
         apuntar = False
 
-        if it.server == 'desconocido':
-            # ~ El canal no ha fijado server, y la url no se ha detectado de ningún server conocido
-            apuntar = True
+        # ~ El canal no ha fijado server, y la url no se ha detectado de ningún server conocido
+        if it.server == 'desconocido': apuntar = True
         elif it.server:
             # ~ El canal ha fijado server sin verificar la url, y puede que no esté implementado
             if it.server not in checkeds:
@@ -597,10 +594,10 @@ def developer_mode_check_findvideos(itemlist, parent_item):
 
         # ~ Server Various y anulados/controlados
         if apuntar:
-            if it.server in ['dropload', 'dr0pstream', 'fastupload', 'filemoon', 'moonplayer', 'hexupload', 'hexload', 'krakenfiles', 'mvidoo', 'rutube', 'streamhub', 'streamwish', 'tubeload', 'uploadever', 'videowood', 'yandex', 'yadi.', 'desiupload', 'filelions', 'youdbox', 'yodbox', 'youdboox', 'vudeo', 'embedgram', 'embedrise', 'embedwish', 'wishembed', 'vidguard', 'vgfplay', 'v6embed', 'vgembed', 'vembed', 'vid-guard', 'strwish', 'azipcdn', 'awish', 'dwish', 'mwish', 'swish', 'lulustream', 'luluvdo', 'luluvid', 'lion', 'alions', 'dlions', 'mlions', 'turboviplay', 'emturbovid', 'tuborstb', 'stbturbo', 'turbovidhls', 'streamvid' 'upload.do', 'uploaddo', 'file-upload', 'wishfast', 'doodporn', 'vidello', 'vidroba', 'vidspeed', 'sfastwish', 'fviplions', 'moonmov', 'flaswish', 'vkspeed', 'vkspeed7', 'obeywish', 'twitch', 'vidhide', 'hxfile', 'drop', 'embedv', 'vgplayer', 'userload', 'uploadraja', 'cdnwish', 'goodstream', 'asnwish', 'flastwish', 'jodwish', 'fmoonembed', 'embedmoon', 'moonjscdn', 'rumble', 'bembed', 'javlion', 'streamruby', 'sruby', 'rubystream', 'stmruby', 'rubystm', 'rubyvid', 'rubyvidhub', 'swhoi', 'listeamed', 'go-streamer.net', 'fsdcmo', 'fdewsdc', 'peytonepre', 'ryderjet', 'smoothpre' , 'qiwi', 'swdyu', 'streamhihi', 'luluvdoo', 'lulu', 'ponmi', 'wishonly', 'streamsilk', 'playerwish', 'hlswish', 'iplayerhls', 'hlsflast', 'ghbrisk', 'cybervynx', 'streamhg', 'stbhg', 'dhcplay', 'wish', 'stblion', 'terabox', 'dhtpre', 'dramacool', 'morencius', 'l1afav', 'byseqekaho', 'bysedikamoum', 'bysevepoin', 'byseraguci', 'bysewihe', 'bysejikuar', 'bysesukior', 'byselapuix', 'bysezoxexe', 'embedplaybyse', 'bysekoze', 'byse', 'hlsflex', 'swiftplayers', 'movearnpre', 'seraphinap', 'seraphinapl', 'gradehgplus', 'tryzendm', 'hglink', 'hailindihg', 'guxhag', 'habetar', 'yuguaab', 'mivalyo', 'taylorplayer', 'xenolyzb', 'hgplaycdn', 'videoland', 'bingezove', 'dinisglows', 'dingtezuni', 'dintezuvio', 'callistanise', 'minochinos', 'earnvids', 'd00ds.site', 'davioad', 'haxloppd', 'dumbalag', 'kravaxxa', 'hgbazooka', 'cavanhabg', 'uasopt', 'hgcloud', 'vibuxer', 'hanerix', 'masukestin', 'audinifer']:
+            if it.server in ['dropload', 'dr0pstream', 'fastupload', 'filemoon', 'filemooon', 'moonplayer', 'hexupload', 'hexload', 'krakenfiles', 'mvidoo', 'rutube', 'streamhub', 'streamwish', 'tubeload', 'uploadever', 'videowood', 'yandex', 'yadi.', 'desiupload', 'filelions', 'youdbox', 'yodbox', 'youdboox', 'vudeo', 'embedgram', 'embedrise', 'embedwish', 'wishembed', 'vidguard', 'vgfplay', 'v6embed', 'vgembed', 'vembed', 'vid-guard', 'strwish', 'azipcdn', 'awish', 'dwish', 'mwish', 'swish', 'lulustream', 'luluvdo', 'luluvid', 'lion', 'alions', 'dlions', 'mlions', 'turboviplay', 'emturbovid', 'tuborstb', 'stbturbo', 'turbovidhls', 'streamvid' 'upload.do', 'uploaddo', 'file-upload', 'wishfast', 'doodporn', 'vidello', 'vidroba', 'vidspeed', 'sfastwish', 'fviplions', 'moonmov', 'flaswish', 'vkspeed', 'vkspeed7', 'obeywish', 'twitch', 'vidhide', 'hxfile', 'drop', 'embedv', 'vgplayer', 'userload', 'uploadraja', 'cdnwish', 'goodstream', 'asnwish', 'flastwish', 'jodwish', 'fmoonembed', 'embedmoon', 'moonjscdn', 'rumble', 'bembed', 'javlion', 'streamruby', 'sruby', 'rubystream', 'stmruby', 'rubystm', 'rubyvid', 'rubyvidhub', 'swhoi', 'listeamed', 'go-streamer.net', 'fsdcmo', 'fdewsdc', 'peytonepre', 'ryderjet', 'smoothpre' , 'qiwi', 'swdyu', 'streamhihi', 'luluvdoo', 'luluvido', 'lplaygo', 'lulu', 'ponmi', 'wishonly', 'streamsilk', 'playerwish', 'hlswish', 'iplayerhls', 'hlsflast', 'ghbrisk', 'cybervynx', 'streamhg', 'stbhg', 'dhcplay', 'wish', 'stblion', 'terabox', 'dhtpre', 'dramacool', 'morencius', 'l1afav', 'byseqekaho', 'bysedikamoum', 'bysevepoin', 'byseraguci', 'bysewihe', 'bysejikuar', 'bysesukior', 'byselapuix', 'bysezoxexe', 'embedplaybyse', 'bysekoze', 'bysebuho', 'bysefujedu', 'byse', 'hlsflex', 'swiftplayers', 'movearnpre', 'seraphinap', 'seraphinapl', 'gradehgplus', 'tryzendm', 'hglink', 'hailindihg', 'guxhag', 'habetar', 'yuguaab', 'mivalyo', 'taylorplayer', 'xenolyzb', 'hgplaycdn', 'videoland', 'bingezove', 'dinisglows', 'dingtezuni', 'dintezuvio', 'callistanise', 'minochinos', 'earnvids', 'd00ds.site', 'davioad', 'haxloppd', 'dumbalag', 'kravaxxa', 'hgbazooka', 'cavanhabg', 'uasopt', 'hgcloud', 'vibuxer', 'hanerix', 'masukestin', 'audinifer', 'vsembed']:
                 apuntar = False
 
-            elif it.server in ['abyss', 'allviid', 'cloudfile', 'cloudmail', 'dailyuploads', 'darkibox', 'dembed', 'downace', 'fastdrive', 'filegram', 'gostream', 'letsupload', 'liivideo', 'myupload', 'neohd', 'oneupload', 'pandafiles', 'rovideo', 'send', 'streamable', 'streamdav', 'streamgzzz', 'streamoupload', 'turbovid', 'tusfiles', 'uploadba', 'uploadflix', '1uploadflix', 'uploadhub', 'uploady', 'upvid', 'veev', 'doods', 'veoh', 'vidbob', 'vidlook', 'vidmx', 'vidnest', 'vido.', 'vidpro', 'vidstore', 'vipss', 'vkprime', 'worlduploads', 'ztreamhub' 'amdahost', 'updown', 'videa', 'asianplay', 'swiftload', 'udrop', 'vidtube',  'bigwarp', 'bgwp', 'wecima', 'asianload', 'savefiles', 'streamhls', 'vidbasic', 'vidb', 'streamup', 'strmup', 'vimeos', 'bigshare', 'streamix', 'stmix', 'vidara', 'vidsonic', 'vixeo', 'bowfile', 'gupload']:
+            elif it.server in ['abyss', 'allviid', 'cloudfile', 'cloudmail', 'dailyuploads', 'darkibox', 'dembed', 'downace', 'dzen', 'fastdrive', 'filegram', 'gostream', 'letsupload', 'liivideo', 'myupload', 'neohd', 'oneupload', 'pandafiles', 'rovideo', 'send', 'streamable', 'streamdav', 'streamgzzz', 'streamoupload', 'turbovid', 'tusfiles', 'uploadba', 'uploadflix', '1uploadflix', 'uploadhub', 'uploady', 'upvid', 'veev', 'doods', 'veoh', 'vidbob', 'vidlook', 'vidmx', 'vidnest', 'vido.', 'vidpro', 'vidstore', 'vipss', 'vkprime', 'worlduploads', 'ztreamhub' 'amdahost', 'updown', 'videa', 'asianplay', 'swiftload', 'udrop', 'vidtube',  'bigwarp', 'bgwp', 'wecima', 'asianload', 'savefiles', 'streamhls', 'vidbasic', 'vidb', 'streamup', 'strmup', 'vimeos', 'bigshare', 'streamix', 'stmix', 'vidara', 'viewdara', 'vidwara', 'vidvara', 'vidsonic', 'vixeo', 'vsonic', 'bowfile', 'gupload', 'vinovo', 'bitchute', 'vidhls']:
                 apuntar = False
 
             elif it.server in ['ddownload', 'dfiles', 'dropapk', 'fastclick', 'fileflares', 'filerice', 'fireload', 'katfile', 'megaupload', 'oload', 'pandafiles', 'rockfile', 'turbobit', 'uploadrive', 'uppit']:
@@ -623,6 +620,7 @@ def developer_mode_check_findvideos(itemlist, parent_item):
         # ~ Orden de calidad no contemplado en el canal, apuntar para añadirlo
         if it.quality_num == 0:
             txt_log_qualities += 'Calidad: %s Canal: %s Server: %s Url: %s' % (it.quality, it.channel, it.server, it.url)
+
             if parent_item.contentType == 'movie':
                 txt_log_qualities += ' Película: %s' % (parent_item.contentTitle)
             else:
@@ -699,10 +697,8 @@ def play_from_itemlist(itemlist, parent_item):
 
     if len(itemlist) == 0:
         if notification_d_ok:
-            if total_enlaces > 0:
-                 dialog_ok(config.__addon_name, 'Sin enlaces soportados')
-            else:
-                 dialog_ok(config.__addon_name, 'Sin enlaces disponibles')
+            if total_enlaces > 0: dialog_ok(config.__addon_name, 'Sin enlaces soportados')
+            else: dialog_ok(config.__addon_name, 'Sin enlaces disponibles')
         else:
             if total_enlaces > 0:
                 dialog_notification(config.__addon_name, '[B][COLOR %s]Sin enlaces soportados[/COLOR][/B]' % color_alert)
@@ -756,7 +752,19 @@ def play_from_itemlist(itemlist, parent_item):
             p_dialog.update(perc, 'Reproducción con Auto Play', '%d/%d: %s' % (i+1, num_opciones, it.title))
 
             # ~ Si el canal tiene play propio interpretar el itemlist que devuelve (Item o list)
+            if it.channel == 'actions':
+                ok_play = play_video(it, parent_item, autoplay=autoplay)
+
+                if ok_play: 
+                    logger.debug('Auto Play, resuelto %s con url %s' % (it.server, it.url))
+                    break
+                else:
+                    erroneos.append(i)
+                    logger.debug('Auto Play, falla %s con url %s' % (it.server, it.url))
+                    break
+
             canal_play = __import__('channels.' + it.channel, fromlist=[''])
+
             if hasattr(canal_play, 'play'):
                 itemlist_play = canal_play.play(it)
 
@@ -767,11 +775,9 @@ def play_from_itemlist(itemlist, parent_item):
                     it.video_urls = itemlist_play
                     ok_play = play_video(it, parent_item, autoplay=autoplay)
 
-                else:
-                    ok_play = False
+                else: ok_play = False
 
-            else:
-                ok_play = play_video(it, parent_item, autoplay=autoplay)
+            else: ok_play = play_video(it, parent_item, autoplay=autoplay)
 
             if ok_play: 
                 logger.debug('Auto Play, resuelto %s con url %s' % (it.server, it.url))
@@ -783,6 +789,7 @@ def play_from_itemlist(itemlist, parent_item):
             if xbmc.Monitor().abortRequested(): break
 
         p_dialog.close()
+
         if not ok_play:
             # ~ si se ha llegado al límite de enlaces a intentar y todavía quedan, se muestra diálogo para selección del usuario
             if esperar_seleccion:
@@ -790,8 +797,8 @@ def play_from_itemlist(itemlist, parent_item):
             else:
                 play_fake()
                 txt = 'el enlace' if len(itemlist) == 1 else 'ningún enlace'
-                if notification_d_ok:
-                    dialog_ok(config.__addon_name, 'No se pudo reproducir ' + txt)
+
+                if notification_d_ok: dialog_ok(config.__addon_name, 'No se pudo reproducir ' + txt)
                 else:
                     el_txt = ('[B][COLOR %s]No se pudo reproducir ' + txt) % color_exec
                     dialog_notification(config.__addon_name, el_txt + '[/COLOR][/B]')
@@ -799,7 +806,6 @@ def play_from_itemlist(itemlist, parent_item):
             if len(itemlist) == 1:
                 if config.get_setting('autoplay_one_link', default=True):
                     dialog_notification(config.__addon_name + ' [B][COLOR fuchsia]Auto Play[/COLOR][/B]', '[B][COLOR %s]Solo Un Servidor[/COLOR][/B]' % color_exec)
-
                 else: dialog_notification('Auto Play resuelto', it.title, time=2000, sound=False)
             else: dialog_notification('Auto Play resuelto', it.title)
 
@@ -809,11 +815,10 @@ def play_from_itemlist(itemlist, parent_item):
 
         while not xbmc.Monitor().abortRequested():
             opciones = []
+
             for i, it in enumerate(itemlist):
-                if i in erroneos:
-                    opciones.append('[I][COLOR gray]%s[/COLOR][/I]' % config.quitar_colores(it.title))
-                else:
-                    opciones.append(it.title)
+                if i in erroneos: opciones.append('[I][COLOR gray]%s[/COLOR][/I]' % config.quitar_colores(it.title))
+                else: opciones.append(it.title)
 
             seleccion = dialog_select('[COLOR fuchsia]Players[/COLOR] disponibles en [COLOR yellow]%s[/COLOR]' % itemlist[0].channel.capitalize(), opciones)
 
@@ -822,7 +827,16 @@ def play_from_itemlist(itemlist, parent_item):
                 break
             else:
                 # ~ Si el canal tiene play propio interpretar el itemlist que devuelve (Item o list)
+                if itemlist[seleccion].channel == 'actions':
+                    ok_play = play_video(itemlist[seleccion], parent_item)
+
+                    if ok_play: break
+                    else:
+                       erroneos.append(seleccion)
+                       break
+
                 canal_play = __import__('channels.' + itemlist[seleccion].channel, fromlist=[''])
+
                 if hasattr(canal_play, 'play'):
                     itemlist_play = canal_play.play(itemlist[seleccion])
 
@@ -838,19 +852,17 @@ def play_from_itemlist(itemlist, parent_item):
 
                         xbmc.sleep(500)
 
-                        if notification_d_ok:
-                            dialog_ok(config.__addon_name, itemlist_play)
+                        if notification_d_ok: dialog_ok(config.__addon_name, itemlist_play) 
                         else:
                             el_play = ('[B][COLOR %s]' + itemlist_play) % color_exec
                             dialog_notification(config.__addon_name, el_play + '[/COLOR][/B]')
                     else:
                         ok_play = False
-                        if notification_d_ok:
-                            dialog_ok(config.__addon_name, 'No se pudo reproducir')
+                        if notification_d_ok: dialog_ok(config.__addon_name, 'No se pudo reproducir')
                         else:
                             dialog_notification(config.__addon_name, '[B][COLOR %s]No se pudo reproducir[/COLOR][/B]' % color_exec)
-                else:
-                    ok_play = play_video(itemlist[seleccion], parent_item)
+
+                else: ok_play = play_video(itemlist[seleccion], parent_item) 
 
                 if ok_play: break
                 else: erroneos.append(seleccion)
@@ -882,8 +894,7 @@ def play_video(item, parent_item, autoplay=False):
 
     if not kver: kver = 0
 
-    if item.video_urls:
-        video_urls, puedes, motivo = item.video_urls, True, ""
+    if item.video_urls: video_urls, puedes, motivo = item.video_urls, True, ""
     else:
         from core import servertools
 
@@ -905,16 +916,13 @@ def play_video(item, parent_item, autoplay=False):
                     else: c_motivo = c_motivo.replace('[', '').replace(']', ' -')
 
                     motivo = '[COLOR darkorange][B]' + c_motivo + '[/B][/COLOR]'
-                else:
-                    motivo = '[COLOR orange][B]' + motivo + '[/B][/COLOR]'
+                else: motivo = '[COLOR orange][B]' + motivo + '[/B][/COLOR]'
 
-                if notification_d_ok:
-                    dialog_ok("No se puede Reproducir porque ...", motivo, item.url)
+                if notification_d_ok: dialog_ok("No se puede Reproducir porque ...", motivo, item.url)
                 else:
                    if 'Archivo inexistente' in motivo:
                        dialog_notification(config.__addon_name, '[B][COLOR fuchsia]' + 'Archivo Inexistente[/COLOR][/B]')
-                   else:
-                       dialog_ok("No se puede Reproducir porque ...", motivo, item.url)
+                   else: dialog_ok("No se puede Reproducir porque ...", motivo, item.url) 
 
         return False
 
@@ -949,8 +957,7 @@ def play_video(item, parent_item, autoplay=False):
 
         if mediaurl == '':
             if not autoplay:
-                if notification_d_ok:
-                    dialog_ok(config.__addon_name, 'Vídeo no encontrado')
+                if notification_d_ok: dialog_ok(config.__addon_name, 'Vídeo no encontrado')
                 else:
                     dialog_notification(config.__addon_name, '[B][COLOR %s]Vídeo no encontrado[/COLOR][/B]' % color_exec)
             return False
@@ -1015,7 +1022,7 @@ def play_video(item, parent_item, autoplay=False):
                 setInputstreamProp(addon_name, xlistitem, "stream_headers", headers)
 
                 if kver >= 20: setInputstreamProp(addon_name, xlistitem, "manifest_headers", headers)
-
+     
             if kver >= 20:
                 if "?" in mediaurl:
                     mediaurl, params = mediaurl.split("?", 1)
@@ -1108,6 +1115,7 @@ def get_video_seleccionado(item, seleccion, video_urls):
 
     # ~ Si no hay mediaurl es porque el vídeo no está :)
     logger.info("mediaurl=" + str(mediaurl))
+
     if mediaurl == '':
         logger.error('No video to play ;-(')
         wait_time = 0
@@ -1126,6 +1134,7 @@ def handle_wait(time_to_wait, title, text):
     espera = dialog_progress(' ' + title, "")
 
     secs = 0
+
     increment = int(100 / time_to_wait)
 
     cancelled = False
@@ -1137,6 +1146,7 @@ def handle_wait(time_to_wait, title, text):
         remaining_display = "Espera " + secs_left + " segundos para iniciar el vídeo ..."
         espera.update(percent, ' ' + text, remaining_display)
         xbmc.sleep(1000)
+
         if espera.iscanceled():
             cancelled = True
             break
@@ -1227,6 +1237,7 @@ def dialogo_busquedas_por_fallo_web(item):
 
     if item.contentType == 'movie' and item.contentExtra == 'documentary':
         busqueda = 'el documental [COLOR gold]%s[/COLOR]' % item.contentTitle
+
     if item.contentType == 'movie':
         busqueda = 'la película [COLOR gold]%s[/COLOR]' % item.contentTitle
     else:
@@ -1340,38 +1351,37 @@ def execute_sql_kodi(sql, parms_sql=None):
 
     if file_kodi_db:
         conn = None
+
         try:
-            import sqlite3
-            conn = sqlite3.connect(file_kodi_db)
-            cursor = conn.cursor()
+           import sqlite3
+           conn = sqlite3.connect(file_kodi_db)
+           cursor = conn.cursor()
 
-            logger.info("Ejecutando sql: %s" % sql)
-            if parms_sql is None:
-                cursor.execute(sql)
-            else:
-                cursor.execute(sql, parms_sql)
+           logger.info("Ejecutando sql: %s" % sql)
 
-            conn.commit()
+           if parms_sql is None: cursor.execute(sql)
+           else: cursor.execute(sql, parms_sql)
 
-            records = cursor.fetchall()
-            if sql.lower().startswith("select"):
-                nun_records = len(records)
-                if nun_records == 1 and records[0][0] is None:
-                    nun_records = 0
-                    records = []
-            else:
-                nun_records = conn.total_changes
+           conn.commit()
 
-            conn.close()
-            logger.info("Consulta ejecutada. Registros: %s" % nun_records)
+           records = cursor.fetchall()
+
+           if sql.lower().startswith("select"):
+               nun_records = len(records)
+               if nun_records == 1 and records[0][0] is None:
+                   nun_records = 0
+                   records = []
+           else: nun_records = conn.total_changes
+
+           conn.close()
+
+           logger.info("Consulta ejecutada. Registros: %s" % nun_records)
 
         except:
-            logger.error("Error al ejecutar la consulta sql")
-            if conn:
-                conn.close()
+           logger.error("Error al ejecutar la consulta sql")
+           if conn: conn.close()
 
-    else:
-        logger.debug("Base de datos no encontrada")
+    else: logger.debug("Base de datos no encontrada")
 
     return nun_records, records
 
@@ -1379,4 +1389,5 @@ def execute_sql_kodi(sql, parms_sql=None):
 # ~ Completed Ex: 19.1, Version Build Ex 19, Extension Ex 1
 def get_kodi_version():
     kodi_version = re.match("\d+\.\d+", xbmc.getInfoLabel('System.BuildVersion')).group(0)
+
     return float(kodi_version), int(kodi_version.split('.')[0]), int(kodi_version.split('.')[1]) 

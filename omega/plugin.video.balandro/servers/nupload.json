@@ -20,6 +20,10 @@
         "url": "\\1"
       },
       {
+        "pattern": "(https://nupload.my/watch/[A-z0-9\\?=]+)",
+        "url": "\\1"
+      },
+      {
         "pattern": "(https://nuuuppp.click/watch/[A-z0-9\\?=]+)",
         "url": "\\1"
       },
@@ -45,6 +49,10 @@
       },
       {
         "pattern": "(https://nuuuppp.biz/watch/[A-z0-9\\?=]+)",
+        "url": "\\1"
+      },
+      {
+        "pattern": "(https://nuuuppp.my/watch/[A-z0-9\\?=]+)",
         "url": "\\1"
       }
     ]

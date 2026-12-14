@@ -6,6 +6,8 @@ from platformcode import config, logger, platformtools
 from core.item import Item
 from core import httptools, scrapertools, tmdb, servertools
 
+from lib import serverpls
+
 
 host = 'https://www.estrenoscinesaa.com/'
 
@@ -348,6 +350,30 @@ def findvideos(item):
 
     ses = 0
 
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
+
     matches = scrapertools.find_multiple_matches(data, "(?i)<div class='pframe'><iframe.*?src=(?:'|\")([^'\"]+)")
 
     for url in matches:
@@ -403,7 +429,10 @@ def findvideos(item):
 
         servidor = servertools.corregir_servidor(srv)
 
-        if servidor == 'directo': continue
+        if srv == 'my3cloud': servidor = 'doodstream'
+
+        if servidor == 'directo':
+            if not other: continue
 
         itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, title = '', url = url,
                               language = lang, quality = 'HD' , other = 'd' + ' ' + other, age = age ))

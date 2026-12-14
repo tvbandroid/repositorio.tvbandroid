@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ff5800">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Explora y reproduce el catálogo de Atresplayer desde el navegador">
+  <title>AtresDaily</title>
+
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/img/icon-192.png">
+  <link rel="apple-touch-icon" href="/img/icon-192.png">
+
+  <link rel="stylesheet" href="/css/base.css?v=9">
+  <link rel="stylesheet" href="/css/layout.css?v=9">
+  <link rel="stylesheet" href="/css/cards.css?v=9">
+  <link rel="stylesheet" href="/css/player.css?v=9">
+  <link rel="stylesheet" href="/css/animations.css?v=9">
+  <link rel="stylesheet" href="/css/mobile.css?v=9">
+
+  <!-- hls.js incluido (copia de https://cdn.jsdelivr.net/npm/hls.js@latest/dist/hls.min.js) -->
+  <script src="/js/vendor/hls.min.js"></script>
+  <script>
+    // Si falta, desde el CDN
+    if (typeof Hls === 'undefined') {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/hls.js@latest/dist/hls.min.js';
+      document.head.appendChild(s);
+    }
+  </script>
+</head>
+<body>
+
+<!-- Cabecera -->
+<header id="app-header" role="banner">
+  <!-- Construido por app.js -->
+</header>
+
+<!-- Contenido principal -->
+<main id="app-main" role="main">
+</main>
+
+<!-- Reproductor a pantalla completa -->
+<div id="player-view" class="hidden" role="dialog" aria-modal="true" aria-label="Reproductor de vídeo">
+  <video id="video-el" playsinline></video>
+  <div class="player-controls">
+    <!-- Construido por player.js -->
+  </div>
+  <div class="player-spinner hidden">
+    <div class="spinner"></div>
+  </div>
+</div>
+
+<!-- Búsqueda -->
+<div id="search-overlay" class="hidden" role="search" aria-label="Buscar contenido">
+  <div class="search-input-wrap">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input id="search-input" type="text" placeholder="Buscar programas, series..." autocomplete="off" spellcheck="false">
+    <button id="search-close" class="search-close" aria-label="Cerrar búsqueda">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div id="search-history-list" class="search-history-list"></div>
+  <div id="search-results" class="search-results-grid"></div>
+</div>
+
+<!-- Panel lateral de la guía -->
+<aside id="epg-panel" aria-label="Guía de programación"></aside>
+
+<!-- Avisos -->
+<div id="toast-container" role="alert" aria-live="polite"></div>
+
+<!-- Aviso sin conexión -->
+<div id="offline-banner" aria-live="polite">Sin conexión. Algunas funciones pueden no estar disponibles</div>
+
+<!-- Menú lateral (solo móvil) -->
+<div id="nav-drawer" class="hidden" role="dialog" aria-modal="true" aria-label="Menú de navegación">
+  <div id="nav-drawer-backdrop"></div>
+  <nav id="nav-drawer-panel">
+    <div class="drawer-header">
+      <div class="drawer-logo">atres<span>daily</span></div>
+      <button id="nav-drawer-close" aria-label="Cerrar menú">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <button class="active" data-nav="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg>
+      Inicio
+    </button>
+    <button data-nav="catalog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Catálogo
+    </button>
+    <button data-nav="live">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6s4-4 11-4 11 4 11 4"/><path d="M5 10s3-3 7-3 7 3 7 3"/><path d="M9 14s1-1 3-1 3 1 3 1"/><circle cx="12" cy="18" r="1.2" fill="currentColor"/></svg>
+      Directos
+    </button>
+    <button data-nav="favorites">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      Mi Lista
+    </button>
+  </nav>
+</div>
+
+<!-- App -->
+<script type="module" src="/js/app.js?v=9"></script>
+
+<!-- Service Worker -->
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+</script>
+
+</body>
+</html>

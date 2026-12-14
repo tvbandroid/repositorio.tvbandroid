@@ -3,6 +3,7 @@
 # -*- Created for Alfa-addon -*-
 # -*- By the Alfa Develop Group -*-
 
+from core import urlparse as alfa_urlparse
 import sys
 PY3 = False
 if sys.version_info[0] >= 3: PY3 = True; unicode = str; unichr = chr; long = int; _dict = dict
@@ -23,10 +24,12 @@ list_servers = AlfaChannelHelper.LIST_SERVERS_A
 
 ###             NO TIENE FOTOS LA WEB
 
+
 # forced_proxy_opt = 'ProxySSL'
 
 # https://tubxporn.xxx  https://pornky.com  https://pornktube.tv  https://wwv.joysporn.sex/
 # https://www.pornky.club/ https://www.pornktube.club/  https://tubxporn.club/ https://joysporn.club/
+# https://www.tubxporn.com/  https://pornky.com/  https://joysporn.com/
 
 ########    Checking your browser
 cf_assistant = True if is_alfa_installed() else False
@@ -41,7 +44,7 @@ canonical = {
              'host_black_list': ["https://www.pornktube.club/", "https://vwv.pornktube.com/", "https://pornktube.tv", "https://wwv.pornktube.com/"], 
              # 'set_tls': True, 'set_tls_min': True, 'retries_cloudflare': 1, 'forced_proxy_ifnot_assistant': forced_proxy_opt, 'cf_assistant': False, 
              # 'CF': False, 'CF_test': False, 'alfa_s': True
-
+             
              'set_tls': True, 'set_tls_min': True, 'forced_proxy_ifnot_assistant': forced_proxy_opt, 'cf_assistant': cf_assistant, 
              'cf_assistant_ua': True, 'cf_assistant_get_source': True if cf_assistant == 'force' else False, 
              'cf_no_blacklist': True, 'cf_removeAllCookies': False if cf_assistant == 'force' else True,
@@ -94,10 +97,10 @@ AlfaChannel = DictionaryAdultChannel(host, movie_path=movie_path, tv_path=tv_pat
 def mainlist(item):
     logger.info()
     itemlist = []
-    itemlist.append(Item(channel=item.channel, title="Nuevas" , action="list_all", url=host + "upd/1/"))
-    itemlist.append(Item(channel=item.channel, title="Mas Vistas" , action="list_all", url=host + "mpop/1/"))
-    itemlist.append(Item(channel=item.channel, title="Mejor Valorada" , action="list_all", url=host + "vrat/1/"))
-    itemlist.append(Item(channel=item.channel, title="Categorias" , action="section", url=host + "pcat/", extra="Categorias"))
+    itemlist.append(Item(channel=item.channel, title="Nuevas" , action="list_all", url=alfa_urlparse.build_url(host, 'upd/1/')))
+    itemlist.append(Item(channel=item.channel, title="Mas Vistas" , action="list_all", url=alfa_urlparse.build_url(host, 'mpop/1/')))
+    itemlist.append(Item(channel=item.channel, title="Mejor Valorada" , action="list_all", url=alfa_urlparse.build_url(host, 'vrat/1/')))
+    itemlist.append(Item(channel=item.channel, title="Categorias" , action="section", url=alfa_urlparse.build_url(host, 'pcat/'), extra="Categorias"))
     itemlist.append(Item(channel=item.channel, title="Buscar", action="search"))
     return itemlist
 
@@ -130,11 +133,15 @@ def findvideos(item):
                                          verify_links=False, findvideos_proc=True, **kwargs)
 
 
+# div data-c="90f5800c91f919ec723c13e463764123;1080p;1487250;191;12114;1796226365;uHqM73WAhUcogHqOH0SyvA;d3">FULL HD 1080p</div>
+
+# https://d3.vstor.top/whlvid/1796226391/SyfDwitZCg8pUIVewY1KOw/15000/15978/15978_1080p.mp4/15978_1080p.mp4
+
 def search(item, texto, **AHkwargs):
     logger.info()
     kwargs.update(AHkwargs)
     
-    item.url = "%ss/1/?q=%s" % (host, texto.replace(" ", "+"))
+    item.url = alfa_urlparse.build_url(host, 's/1/', query=[('q', texto)])
     
     try:
         if texto:
@@ -145,7 +152,7 @@ def search(item, texto, **AHkwargs):
             return []
     
     # Se captura la excepción, para no interrumpir al buscador global si un canal falla
-    except:
+    except Exception:
         for line in sys.exc_info():
             logger.error("%s" % line)
         return []

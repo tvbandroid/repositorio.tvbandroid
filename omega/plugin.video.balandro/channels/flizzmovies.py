@@ -6,6 +6,8 @@ from platformcode import config, logger, platformtools
 from core.item import Item
 from core import httptools, scrapertools, servertools, tmdb
 
+from lib import serverpls
+
 
 host = 'https://flizzmovies.org/'
 
@@ -149,6 +151,30 @@ def findvideos(item):
 
     ses = 0
 
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
+
     # ~ Castellano
     if '>Audio Castellano<' in data or '>Castellano<':
         bloque = scrapertools.find_single_match(data, '>Audio Castellano<(.*?)</div></div>')
@@ -163,14 +189,13 @@ def findvideos(item):
 
             if srv == 'abyss': continue
             elif srv == 'krakenfiles': continue
-            elif srv == 'rpmvid': continue
 
             url = item.url + '?id=' + _id + '&num=' + _num
 
             other = srv.capitalize()
 
-            itemlist.append(Item(channel = item.channel, action = 'play', server = 'directo', title = '', url = url,
-                                 language = 'Esp', other = other ))
+            itemlist.append(Item (channel = item.channel, action = 'play', server = 'directo', title = '', url = url,
+                                  language = 'Esp', other = other ))
 
     # ~ Latino
     if '>Audio Latino<' in data or '>Latino<' in data:
@@ -186,14 +211,13 @@ def findvideos(item):
 
             if srv == 'abyss': continue
             elif srv == 'krakenfiles': continue
-            elif srv == 'rpmvid': continue
 
             url = item.url + '?id=' + _id + '&num=' + _num
 
             other = srv.capitalize()
 
-            itemlist.append(Item(channel = item.channel, action = 'play', server = 'directo', title = '', url = url,
-                                 language = 'Lat', other = other ))
+            itemlist.append(Item (channel = item.channel, action = 'play', server = 'directo', title = '', url = url,
+                                  language = 'Lat', other = other ))
 
     # ~ Subtitulado
     if '>Subtitulada<' in data or '>Audio Subtitulada<' in data:
@@ -209,16 +233,43 @@ def findvideos(item):
 
             if srv == 'abyss': continue
             elif srv == 'krakenfiles': continue
-            elif srv == 'rpmvid': continue
 
             url = item.url + '?id=' + _id + '&num=' + _num
 
             other = srv.capitalize()
 
-            itemlist.append(Item(channel = item.channel, action = 'play', server = 'directo', title = '', url = url,
-                                 language = 'Vose', other = other ))
+            itemlist.append(Item (channel = item.channel, action = 'play', server = 'directo', title = '', url = url,
+                                  language = 'Vose', other = other ))
 
-    # ~ Enlaces y Descargar no se tratan
+    # ~ Enlaces y Descargar
+    bloque = scrapertools.find_single_match(data, '>Enlaces<(.*?)</table>')
+
+    enlaces = scrapertools.find_multiple_matches(bloque, '<a href="(.*?)".*?</span></td>.*?src="https://flizzmovies.org/images/(.*?).svg"')
+
+    for url, audio in enlaces:
+        ses += 1
+
+        if 'abyss' in url: continue
+        elif 'krakenfiles' in url: continue
+
+        elif '/1fichier.' in url: continue
+        elif '/transfer.' in url: continue
+
+        elif '/multiup.' in url: continue
+  
+        servidor = servertools.get_server_from_url(url)
+
+        other = ''
+        if servidor == 'various': other = servertools.corregir_other(url)
+        elif servidor == 'zures': other = servertools.corregir_zures(url)
+
+        if 'latino' in audio: lang = 'Lat'
+        elif 'castellano' in audio: lang = 'Esp'
+        elif 'subti' in audio: lang = 'Vose'
+        else: lang = '?'
+
+        itemlist.append(Item (channel = item.channel, action = 'play', server = servidor, title = '', url = url,
+                              language = lang, other = other ))
 
     if not itemlist:
         if not ses == 0:
@@ -236,28 +287,29 @@ def play(item):
 
     url = item.url
 
-    vid_url = re.search(r'\?id\=(\d+)\&num\=(\d+)', url)
+    if not servidor:
+        vid_url = re.search(r'\?id\=(\d+)\&num\=(\d+)', url)
 
-    if vid_url:
-        item.url = item.url.replace(vid_url.group(0), '')
+        if vid_url:
+            item.url = item.url.replace(vid_url.group(0), '')
 
-        _id = vid_url.group(1)
+            _id = vid_url.group(1)
 
-        _num = vid_url.group(2)
+            _num = vid_url.group(2)
 
-        data = do_downloadpage(url, post = {'idF': _id, 'ajax': _num})
+            data = do_downloadpage(url, post = {'idF': _id, 'ajax': _num})
 
-        vid = scrapertools.find_single_match(data, '"link":"(.*?)"')
+            vid = scrapertools.find_single_match(data, '"link":"(.*?)"')
 
-        if vid:
-            vid = vid.replace('\\/', '/')
+            if vid:
+                vid = vid.replace('\\/', '/')
 
-            url = vid
+                url = vid
 
-            if '.esplay.' in url: url = ''
+                if '.esplay.' in url: url = ''
 
-            if url:
-                servidor = servertools.get_server_from_url(url)
+                if url:
+                   servidor = servertools.get_server_from_url(url)
 
     if url:
         if item.other.startswith("Sb"):

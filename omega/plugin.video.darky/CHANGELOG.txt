@@ -1,0 +1,6 @@
+Darky es un addon creado por DaRkToWeR para disfrutar del cine y series desde una interfaz ligera con acceso a cuentas Debrid/Torbox o usando los proveedores de Peerflix, Torrentio, COMET, DARKY y DonTorrent, también si integras tu cuenta de Telegram podrás ver como fuente el contenido que corresponda a tus grupos en los que estés o contenido propio y proveedores de streaming. Se puede añadir tu cuenta Debrid/Torbox configurando en stremio-addons Peerflix y Torrentio o cualquier otro addon e introducirlo como archivo manifest.json o simplemente introduciendo tu cuenta API se te activa para Torrentio y Peerflix. Puede necesitar VPN.
+
+Este addon está cedido para Acción Mutante, si lo ves en otro lugar o grupo, es porque alguien lo ha sacado de allí.
+
+
+                            A disfrutar de Darky…!!

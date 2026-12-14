@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<window type="dialog">
+    <defaultcontrol always="true">10</defaultcontrol>
+    <controls>
+
+        <!-- Fanart de fondo -->
+        <control type="image">
+            <left>0</left><top>0</top>
+            <width>1920</width><height>1080</height>
+            <aspectratio>stretch</aspectratio>
+            <texture>special://home/addons/plugin.video.atresdaily/fanart.jpg</texture>
+        </control>
+
+        <!-- Velo oscuro sobre el fanart para mantener el contraste del texto -->
+        <control type="image">
+            <left>0</left><top>0</top>
+            <width>1920</width><height>1080</height>
+            <texture colordiffuse="A6000000">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+        </control>
+
+        <!-- Panel principal -->
+        <control type="image">
+            <left>500</left><top>350</top>
+            <width>920</width><height>380</height>
+            <texture colordiffuse="F0111922">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+        </control>
+
+        <!-- Barra de titulo -->
+        <control type="image">
+            <left>500</left><top>350</top>
+            <width>920</width><height>40</height>
+            <texture colordiffuse="FF1a3a6c">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+        </control>
+
+        <!-- Titulo -->
+        <control type="label">
+            <left>540</left><top>358</top>
+            <width>840</width><height>28</height>
+            <font>font16</font>
+            <textcolor>FFFFFFFF</textcolor>
+            <align>center</align>
+            <label>Aviso Legal y Terminos de Uso</label>
+        </control>
+
+        <!-- Texto legal (autoscroll via Python) -->
+        <control type="textbox" id="1">
+            <left>515</left><top>392</top>
+            <width>890</width><height>290</height>
+            <font>font13</font>
+            <textcolor>FFE0E0E0</textcolor>
+            <scrolltime>400</scrolltime>
+            <ondown>10</ondown>
+        </control>
+
+        <!-- Separador -->
+        <control type="image">
+            <left>500</left><top>684</top>
+            <width>920</width><height>2</height>
+            <texture colordiffuse="FF1a3a6c">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+        </control>
+
+        <!-- Boton continuar -->
+        <control type="button" id="10">
+            <left>720</left><top>688</top>
+            <width>480</width><height>36</height>
+            <font>font13</font>
+            <label>OK</label>
+            <align>center</align>
+            <textcolor>FFFFFFFF</textcolor>
+            <focusedcolor>FF3090FF</focusedcolor>
+            <texturefocus colordiffuse="FF1a4a8c">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texturefocus>
+            <texturenofocus colordiffuse="FF1a3a6c">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texturenofocus>
+            <onup>1</onup>
+        </control>
+
+    </controls>
+</window>

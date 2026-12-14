@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window type="dialog" id="12001">
+  <defaultcontrol always="true">203</defaultcontrol>
+  <controls>
+    <control type="image" id="1">
+      <left>0</left><top>0</top><width>1920</width><height>1080</height>
+      <texture>special://home/addons/plugin.video.darky/resources/images/fanart.jpg</texture><aspectratio>scale</aspectratio>
+    </control>
+<control type="image" id="3">
+      <left>0</left><top>0</top><width>1920</width><height>132</height>
+      <texture>special://home/addons/plugin.video.darky/resources/images/nav_bar.png</texture><aspectratio>stretch</aspectratio>
+    </control>
+    <control type="image" id="4">
+      <left>74</left><top>18</top><width>350</width><height>96</height>
+      <texture>special://home/addons/plugin.video.darky/resources/images/logo.png</texture><aspectratio>keep</aspectratio>
+    </control>
+    <control type="image" id="2">
+      <left>0</left><top>0</top><width>1920</width><height>1080</height>
+      <texture>special://home/addons/plugin.video.darky/resources/images/hero_overlay.png</texture><aspectratio>stretch</aspectratio>
+    </control>
+    <!-- Fanart TMDb en primer plano; Python controla su visibilidad al cargarlo. -->
+    <control type="image" id="6">
+      <left>0</left><top>0</top><width>1920</width><height>1080</height>
+      <texture>special://home/addons/plugin.video.darky/resources/images/fanart.jpg</texture><aspectratio>scale</aspectratio>
+    </control>
+    
+    <control type="image" id="5">
+      <left>110</left><top>235</top><width>370</width><height>555</height>
+      <texture></texture><aspectratio>scale</aspectratio>
+    </control>
+    <control type="label" id="20">
+      <left>545</left><top>220</top><width>1240</width><height>92</height>
+      <font>font36_title</font><textcolor>FFFFD700</textcolor><shadowcolor>DD000000</shadowcolor><label>Ficha del título</label><scroll>true</scroll>
+    </control>
+    <control type="label" id="21">
+      <left>550</left><top>318</top><width>1220</width><height>46</height>
+      <font>font22</font><textcolor>FFF0F1F4</textcolor><label>Película • Año • Valoración</label>
+    </control>
+    <control type="label" id="23">
+      <left>550</left><top>370</top><width>1200</width><height>44</height>
+      <font>font18</font><textcolor>FFB9C4D5</textcolor><label></label>
+    </control>
+    <control type="label" id="22">
+      <left>550</left><top>425</top><width>1200</width><height>220</height>
+      <font>font18_title</font><textcolor>FFFFFFFF</textcolor><shadowcolor>DD000000</shadowcolor><label></label>
+      <align>left</align><aligny>top</aligny><wrapmultiline>true</wrapmultiline>
+    </control>
+    <control type="button" id="201">
+      <left>550</left><top>660</top><width>315</width><height>76</height>
+      <label>+  AÑADIR A MI LISTA</label><font>font20</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FF101522</focusedcolor>
+      
+      <onleft>201</onleft><onright>202</onright><ondown>300</ondown>
+      <texturefocus>special://home/addons/plugin.video.darky/resources/images/chip_focus.png</texturefocus>
+      <texturenofocus>special://home/addons/plugin.video.darky/resources/images/chip_idle.png</texturenofocus>
+    </control>
+    <control type="button" id="202">
+      <left>880</left><top>660</top><width>330</width><height>76</height>
+      <label>▶  BUSCAR FUENTES</label><font>font20</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FF101522</focusedcolor>
+      
+      <onleft>201</onleft><onright>203</onright><ondown>300</ondown>
+      <texturefocus>special://home/addons/plugin.video.darky/resources/images/chip_focus.png</texturefocus>
+      <texturenofocus>special://home/addons/plugin.video.darky/resources/images/chip_idle.png</texturenofocus>
+    </control>
+    <control type="button" id="203">
+      <left>1230</left><top>660</top><width>180</width><height>76</height>
+      <label>VOLVER</label><font>font20</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FF101522</focusedcolor>
+      
+      <onleft>202</onleft><onright>203</onright><ondown>300</ondown>
+      <texturefocus>special://home/addons/plugin.video.darky/resources/images/chip_focus.png</texturefocus>
+      <texturenofocus>special://home/addons/plugin.video.darky/resources/images/chip_idle.png</texturenofocus>
+    </control>
+    <control type="label" id="30">
+      <left>550</left><top>770</top><width>1000</width><height>40</height>
+      <font>font22</font><textcolor>FFFFFFFF</textcolor><label>TEMPORADAS</label>
+    </control>
+    <control type="label" id="31">
+      <left>550</left><top>815</top><width>1220</width><height>38</height>
+      <font>font16</font><textcolor>FFD6DCE5</textcolor><label></label>
+    </control>
+    <control type="panel" id="300">
+      <left>550</left><top>860</top><width>1240</width><height>170</height>
+      <orientation>vertical</orientation><scrolltime>180</scrolltime>
+      <onup>201</onup><ondown>300</ondown>
+      <itemlayout width="1200" height="62">
+        <control type="image"><left>0</left><top>2</top><width>1160</width><height>58</height><texture colordiffuse="CC182033">white.png</texture></control>
+        <control type="label"><left>24</left><top>4</top><width>1120</width><height>54</height><font>font18</font><textcolor>FFFFFFFF</textcolor><label>$INFO[ListItem.Label]</label></control>
+      </itemlayout>
+      <focusedlayout width="1200" height="62">
+        <control type="image"><left>0</left><top>0</top><width>1160</width><height>60</height><texture colordiffuse="FFF1F3F8">white.png</texture></control>
+        <control type="label"><left>24</left><top>4</top><width>1120</width><height>54</height><font>font18</font><textcolor>FF101522</textcolor><label>$INFO[ListItem.Label]</label></control>
+      </focusedlayout>
+    </control>
+  </controls>
+</window>

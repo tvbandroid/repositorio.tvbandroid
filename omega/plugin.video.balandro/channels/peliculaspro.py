@@ -6,6 +6,8 @@ from platformcode import config, logger, platformtools
 from core.item import Item
 from core import httptools, scrapertools, servertools, tmdb
 
+from lib import serverpls
+
 
 host = 'https://pelispro.net/'
 
@@ -285,6 +287,9 @@ def temporadas(item):
 
         title = 'Temporada ' + nro_tempo
 
+        if nro_tempo == '0' or nro_tempo == '00':
+            if config.get_setting('channels_especiales', default=True): continue
+
         if len(temporadas) == 1:
             if config.get_setting('channels_seasons', default=True):
                 platformtools.dialog_notification(item.contentSerieName.replace('&#038;', '&').replace('&#8217;', "'"), 'solo [COLOR tan]' + title + '[/COLOR]')
@@ -391,7 +396,33 @@ def findvideos(item):
 
     ses = 0
 
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
+
     for opt, url in matches:
+        if not url: continue
+
         ses += 1
 
         srv, lang = scrapertools.find_single_match(data, 'href="#options-' + str(opt)+ '">.*?<span class="server">(.*?)-(.*?)</span>')
@@ -486,6 +517,8 @@ def findvideos(item):
     matches = scrapertools.find_multiple_matches(bloque, '<span class="num">.*?</span>(.*?)</td>.*?<td>(.*?)</td>.*?<span>(.*?)</span>.*?href="(.*?)"')
 
     for srv, lang, qlty, url in matches:
+        if not url: continue
+
         ses += 1
 
         srv = srv.lower().strip()
@@ -497,6 +530,7 @@ def findvideos(item):
         elif srv == 'drop': continue
         elif srv == 'bit': continue
         elif srv == 'g2tji-my': continue
+        elif srv == 'transfer': continue
 
         idioma = IDIOMAS.get(lang, lang)
 
@@ -540,7 +574,7 @@ def play(item):
     url = item.url
 
     if url.startswith(host_player):
-        if '/?trhide=' in url or '/?trdownload=' in url:
+        if '/?trhide=' in url or '/?trdownload=' in url or '/?trembed=' in url:
             headers = {'Referer': item.url}
 
             hay_proxies = False
@@ -559,7 +593,7 @@ def play(item):
 
             url = scrapertools.find_single_match(data, '<iframe.*?src="(.*?)"')
 
-            if '/?trhide=' in url or '/?trdownload=' in url:
+            if '/?trhide=' in url or '/?trdownload=' in url or '/?trembed=' in url:
                 hay_proxies = False
                 if config.get_setting('channel_peliculaspro_proxies', default=''): hay_proxies = True
 

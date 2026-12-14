@@ -1,0 +1,211 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Darky 0.2.1\n"
+"Report-Msgid-Bugs-To: Darky\n"
+"POT-Creation-Date: 2026-11-29 16:00+0100\n"
+"PO-Revision-Date: 2026-11-29 16:00+0100\n"
+"Language-Team: Darky\n"
+"Language: es_ES\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "#30000"
+msgid "TMDb"
+msgstr "TMDb"
+
+msgctxt "#30001"
+msgid "The Movie Database (TMDb)"
+msgstr "The Movie Database (TMDb)"
+
+msgctxt "#30002"
+msgid "TMDb API Key v3 (optional)"
+msgstr "Credencial TMDb integrada"
+
+msgctxt "#30003"
+msgid "Enter your own TMDb v3 API key. It takes priority over the Read Access Token."
+msgstr "Darky incorpora una API Key v3; no necesitas introducir ninguna clave."
+
+msgctxt "#30004"
+msgid "TMDb API Read Access Token (optional)"
+msgstr "TMDb API Read Access Token (opcional)"
+
+msgctxt "#30005"
+msgid "Alternative to the v3 API key. Sent as a Bearer token."
+msgstr "Alternativa a la API Key v3. Se envía como token Bearer."
+
+msgctxt "#30006"
+msgid "Catalog language"
+msgstr "Idioma del catálogo"
+
+msgctxt "#30007"
+msgid "TMDb language code, for example es-ES."
+msgstr "Código de idioma de TMDb; por ejemplo, es-ES."
+
+msgctxt "#30008"
+msgid "Region"
+msgstr "Región"
+
+msgctxt "#30009"
+msgid "Two-letter region code, for example ES."
+msgstr "Código de región de dos letras; por ejemplo, ES."
+
+msgctxt "#30010"
+msgid "Interface"
+msgstr "Interfaz"
+
+msgctxt "#30011"
+msgid "Show TMDb attribution notice"
+msgstr "Mostrar aviso de atribución de TMDb"
+
+msgctxt "#30012"
+msgid "Show the required TMDb attribution notice in the add-on."
+msgstr "Mostrar el aviso de atribución de TMDb dentro del addon."
+
+msgctxt "#30020"
+msgid "Debrid services"
+msgstr "Servicios Debrid"
+
+msgctxt "#30021"
+msgid "Optional account credentials"
+msgstr "Credenciales de las cuentas (opcionales)"
+
+msgctxt "#30022"
+msgid "Real-Debrid token"
+msgstr "Token de Real-Debrid"
+
+msgctxt "#30023"
+msgid "Paste your Real-Debrid API token."
+msgstr "Introduce tu token de API de Real-Debrid."
+
+msgctxt "#30024"
+msgid "TorBox API Key"
+msgstr "API Key de TorBox"
+
+msgctxt "#30025"
+msgid "Paste your TorBox API key."
+msgstr "Introduce tu API Key de TorBox."
+
+msgctxt "#30026"
+msgid "AllDebrid API Key"
+msgstr "API Key de AllDebrid"
+
+msgctxt "#30027"
+msgid "Paste your AllDebrid API key."
+msgstr "Introduce tu API Key de AllDebrid."
+
+msgctxt "#30030"
+msgid "Source providers"
+msgstr "Proveedores de fuentes"
+
+msgctxt "#30031"
+msgid "Available providers"
+msgstr "Proveedores disponibles"
+
+msgctxt "#30032"
+msgid "Enable Torrentio"
+msgstr "Activar Torrentio"
+
+msgctxt "#30033"
+msgid "Stremio provider endpoint; Debrid is optional."
+msgstr "Activa o desactiva el proveedor. No necesitas Debrid para recibir torrents."
+
+msgctxt "#30034"
+msgid "Enable Peerflix"
+msgstr "Activar Peerflix"
+
+msgctxt "#30035"
+msgid "Stremio provider endpoint; Debrid is optional."
+msgstr "Activa o desactiva el proveedor. No necesitas Debrid para recibir torrents."
+
+
+
+msgctxt "#30038"
+msgid "Peerflix endpoint"
+msgstr "Dirección de Peerflix"
+
+msgctxt "#30039"
+msgid "Stremio add-on base URL. No Debrid account is required for torrent sources."
+msgstr "Dirección base del addon Stremio. No requiere cuenta Debrid para fuentes torrent."
+
+msgctxt "#30040"
+msgid "Torrentio endpoint"
+msgstr "Dirección de Torrentio"
+
+msgctxt "#30041"
+msgid "Stremio add-on base URL."
+msgstr "Dirección base del addon Stremio."
+
+
+
+msgctxt "#30046"
+msgid "Add custom add-on"
+msgstr "Agregar complemento personalizado"
+
+msgctxt "#30047"
+msgid "Remove custom add-on"
+msgstr "Quitar complemento personalizado"
+
+msgctxt "#30048"
+msgid "Choose a custom add-on to remove"
+msgstr "Selecciona el complemento personalizado y pulsa Eliminar o Cancelar"
+
+msgctxt "#30052"
+msgid "Add custom add-on"
+msgstr "Añadir complemento Stremio (manifest.json)"
+
+msgctxt "#30053"
+msgid "Remove custom add-on"
+msgstr "Eliminar complemento personalizado"
+
+msgctxt "#30054"
+msgid "Choose a custom add-on to remove"
+msgstr "Selecciona el complemento personalizado y pulsa Eliminar o Cancelar"
+
+msgctxt "#30055"
+msgid "Custom add-ons"
+msgstr "Complementos personalizados"
+
+msgctxt "#30056"
+msgid "Enter a complete Stremio manifest.json URL. API keys may be included in the URL path or query."
+msgstr "Pega la URL completa del manifest.json. Si necesita API, incluye el token en la URL. Debe ofrecer stream para películas/series y admitir IDs IMDb (tt...). Solo se mostrarán fuentes identificadas como Castellano o Español de España; se descartará el español latino y el idioma no identificado."
+
+msgctxt "#30060"
+msgid "Telegram"
+msgstr "Telegram"
+
+msgctxt "#30061"
+msgid "Telegram account"
+msgstr "Cuenta de Telegram"
+
+msgctxt "#30062"
+msgid "Search sources on Telegram"
+msgstr "Buscar fuentes en Telegram"
+
+msgctxt "#30063"
+msgid "Adds video files from your Telegram account to the available sources."
+msgstr "Añade archivos de vídeo de tu cuenta de Telegram a las fuentes disponibles."
+
+msgctxt "#30064"
+msgid "Connect Telegram account"
+msgstr "Conectar cuenta de Telegram"
+
+msgctxt "#30065"
+msgid "Log in with your phone number, code, and verification password if enabled."
+msgstr "Inicia sesión con tu número, código y contraseña de verificación si la tienes."
+
+msgctxt "#30066"
+msgid "Disconnect Telegram account"
+msgstr "Desconectar cuenta de Telegram"
+
+msgctxt "#30067"
+msgid "Logs out the saved session on this device."
+msgstr "Cierra la sesión guardada en este dispositivo."
+
+msgctxt "#30057"
+msgid "Configure Debrid API for Torrentio and Peerflix"
+msgstr "Configurar API Debrid (Torrentio + Peerflix)"
+
+msgctxt "#30058"
+msgid "Choose Real-Debrid, TorBox or AllDebrid and enter its API key."
+msgstr "Selecciona Real-Debrid, TorBox o AllDebrid e introduce la API para generar los manifiestos JSON configurados de Torrentio y Peerflix."

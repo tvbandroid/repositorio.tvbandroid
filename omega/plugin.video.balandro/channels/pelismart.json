@@ -11,7 +11,7 @@
   "categories": ["movie", "tvshow"],
   "language": ["cast", "lat", "vose"],
 
-  "clusters": ["onlyone", "current", "stars", "directors", "kids", "docs", "vos"],
+  "clusters": ["current", "onlyone", "imdbpls", "stars", "directors", "kids", "docs", "vos"],
 
   "notes": "Películas por géneros, año. También Series"
 }

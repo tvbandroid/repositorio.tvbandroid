@@ -6,12 +6,75 @@ from platformcode import config, logger, platformtools
 from core.item import Item
 from core import httptools, scrapertools, servertools, tmdb
 
+from lib import serverpls
+
 
 host = 'https://www3.seriesmetro.net/'
 
 
-def do_downloadpage(url, post=None, headers=None, raise_weberror=True):
-    data = httptools.downloadpage(url, post=post, headers=headers, raise_weberror=raise_weberror).data
+def item_configurar_proxies(item):
+    color_list_proxies = config.get_setting('channels_list_proxies_color', default='red')
+
+    color_avis = config.get_setting('notification_avis_color', default='yellow')
+    color_exec = config.get_setting('notification_exec_color', default='cyan')
+
+    context = []
+
+    tit = '[COLOR %s]Información proxies[/COLOR]' % color_avis
+    context.append({'title': tit, 'channel': 'helper', 'action': 'show_help_proxies'})
+
+    if config.get_setting('channel_seriesmetron_proxies', default=''):
+        tit = '[COLOR %s][B]Quitar los proxies del canal[/B][/COLOR]' % color_list_proxies
+        context.append({'title': tit, 'channel': item.channel, 'action': 'quitar_proxies'})
+
+    tit = '[COLOR %s]Ajustes categoría proxies[/COLOR]' % color_exec
+    context.append({'title': tit, 'channel': 'actions', 'action': 'open_settings'})
+
+    plot = 'Es posible que para poder utilizar este canal necesites configurar algún proxy, ya que no es accesible desde algunos países/operadoras.'
+    plot += '[CR]Si desde un navegador web no te funciona el sitio ' + host + ' necesitarás un proxy.'
+    return item.clone( title = '[B]Configurar proxies a usar ...[/B]', action = 'configurar_proxies', folder=False, context=context, plot=plot, text_color='red' )
+
+def quitar_proxies(item):
+    from modules import submnuctext
+    submnuctext._quitar_proxies(item)
+    return True
+
+def configurar_proxies(item):
+    from core import proxytools
+    return proxytools.configurar_proxies_canal(item.channel, host)
+
+
+def do_downloadpage(url, post=None, headers=None):
+    hay_proxies = False
+    if config.get_setting('channel_seriesmetron_proxies', default=''): hay_proxies = True
+
+    timeout = None
+    if host in url:
+        if hay_proxies: timeout = config.get_setting('channels_repeat', default=30)
+
+    if not url.startswith(host):
+        data = httptools.downloadpage(url, post=post, headers=headers, timeout=timeout).data
+    else:
+        if hay_proxies:
+            data = httptools.downloadpage_proxy('seriesmetron', url, post=post, headers=headers, timeout=timeout).data
+        else:
+            data = httptools.downloadpage(url, post=post, headers=headers, timeout=timeout).data
+
+        if not data:
+            if not '/?s=' in url:
+                if config.get_setting('channels_re_charges', default=True): platformtools.dialog_notification('SeriesMetroN', '[COLOR cyan]Re-Intentando acceso[/COLOR]')
+
+                timeout = config.get_setting('channels_repeat', default=30)
+
+                if hay_proxies:
+                    data = httptools.downloadpage_proxy('seriesmetron', url, post=post, headers=headers, timeout=timeout).data
+                else:
+                    data = httptools.downloadpage(url, post=post, headers=headers, timeout=timeout).data
+
+    if '<title>Just a moment...</title>' in data:
+        if not '/?s=' in url:
+            platformtools.dialog_notification(config.__addon_name, '[COLOR red][B]CloudFlare[COLOR orangered] Protection[/B][/COLOR]')
+        return ''
 
     return data
 
@@ -22,6 +85,8 @@ def acciones(item):
 
     itemlist.append(item.clone( channel='submnuctext', action='_test_webs', title='Test Web del canal [COLOR yellow][B] ' + host + '[/B][/COLOR]',
                                 from_channel='seriesmetron', folder=False, text_color='chartreuse' ))
+
+    itemlist.append(item_configurar_proxies(item))
 
     itemlist.append(item.clone( channel='helper', action='show_help_prales', title='[B]Cual es su canal Principal[/B]', pral = True, text_color='turquoise' ))
 
@@ -130,8 +195,9 @@ def list_all(item):
         thumb = scrapertools.find_single_match(article, ' src="([^"]+)"')
         if thumb.startswith('//'): thumb = 'https:' + thumb
 
-        year = scrapertools.find_single_match(article, '<span class="date">(\d+)</span>')
-        if not year: year = '-'
+        year = scrapertools.find_single_match(article, '<span class="year">(.*?)</span>')
+        if year: title = title.replace('(' + year + ')', '').strip()
+        else: year = '-'
 
         plot = scrapertools.find_single_match(article, '<p><p>(.*?)</p>')
         plot = scrapertools.htmlclean(plot)
@@ -465,12 +531,36 @@ def findvideos(item):
       'Sub Español': 'Vose',
       'Sub': 'Vose',
       'VOSE': 'Vose',
-      'Ingles':'VO'
+      'Ingles':'Vo'
       }
 
     data = do_downloadpage(item.url)
 
     ses = 0
+
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
 
     options = scrapertools.find_multiple_matches(data, 'href="#options-(.*?)">.*?<span class="server">(.*?)</span>')
 
@@ -514,7 +604,7 @@ def play(item):
 
     url = url.replace('&#038;', '&')
 
-    data = do_downloadpage(url, headers={'Referer': item.ref}, raise_weberror=False)
+    data = do_downloadpage(url, headers={'Referer': item.ref})
 
     url = scrapertools.find_single_match(data, '(?i)<iframe.*?src="(.*?)"')
 
@@ -524,16 +614,16 @@ def play(item):
         url = url.replace('/cinemaupload.com/', '/embed.cload.video/')
 
     if 'embed.cload' in url:
-        data = do_downloadpage(url, headers={'Referer': host}, raise_weberror=False)
+        data = do_downloadpage(url, headers={'Referer': host})
 
         if '<div class="g-recaptcha"' in data or 'Solo los humanos pueden ver' in data:
             headers = {'Referer': host, 'User-Agent': 'Mozilla/5.0 (iPad; CPU OS 12_2 like Mac OS X)'}
-            data = do_downloadpage(url, headers=headers, raise_weberror=False)
+            data = do_downloadpage(url, headers=headers)
 
             new_url = scrapertools.find_single_match(data, '<div id="option-players".*?src="([^"]+)"')
             if new_url:
                 new_url = new_url.replace('/cinemaupload.com/', '/embed.cload.video/')
-                data = do_downloadpage(new_url, raise_weberror=False)
+                data = do_downloadpage(new_url)
 
         url = scrapertools.find_single_match(data, 'file:\s*"([^"]+)')
 

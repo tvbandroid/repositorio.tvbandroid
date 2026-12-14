@@ -249,6 +249,7 @@ def festivales_ediciones(item):
 def listas(item):
     logger.info()
     itemlist = []
+
     matches = []
 
     if not item.page: item.page = 0
@@ -341,7 +342,7 @@ def listas(item):
                 url = scrapertools.find_single_match(match, '<a href="(.*?)"')
 
                 if url:
-                    itemlist.append(item.clone( action = 'find_search', title = title, thumbnail = thumb, search_type = _search_type, name = title,                            contentTitle = title, infoLabels = {'year': '-'} )),
+                    itemlist.append(item.clone( action = 'find_search', title = title, thumbnail = thumb, search_type = _search_type, name = title, contentTitle = title, infoLabels = {'year': '-'} )),
 
             elif item.stype == 'name':
                 url = scrapertools.find_single_match(match, 'href="(.*?)"')
@@ -351,7 +352,8 @@ def listas(item):
                 if url:
                     itemlist.append(item.clone( action = 'list_lst', title=title, url=url, thumbnail=thumb, stype=item.stype, search_type=_search_type ))
             else:
-                itemlist.append(item.clone( action = 'find_search', title = title, thumbnail = thumb, search_type = _search_type, name = name,                            contentSerieName = name, infoLabels = {'year': '-'} ))
+                itemlist.append(item.clone( action = 'find_search', title = title, thumbnail = thumb, search_type = _search_type, name = name, contentSerieName = name, infoLabels = {'year': '-'} ))
+
         else:
             _search_type = 'movie'
 
@@ -373,7 +375,7 @@ def listas(item):
                 url = scrapertools.find_single_match(match, '<a href="(.*?)"')
 
                 if url:
-                    itemlist.append(item.clone( action = 'find_search', title = title, thumbnail = thumb, search_type = _search_type, name = title,                            contentTitle = title, infoLabels = {'year': '-'} ))
+                    itemlist.append(item.clone( action = 'find_search', title = title, thumbnail = thumb, search_type = _search_type, name = title, contentTitle = title, infoLabels = {'year': '-'} ))
 
             elif item.stype == 'name':
                 title =  scrapertools.find_single_match(match, 'alt="(.*?)"').strip()
@@ -386,11 +388,11 @@ def listas(item):
                     itemlist.append(item.clone( action = 'list_lst', title=title, url=url, thumbnail=thumb, stype=item.stype, search_type=_search_type ))
             else:
                 if _search_type == 'movie':
-                    itemlist.append(item.clone( action = 'find_search', title = title, thumbnail = thumb, search_type = _search_type, name = name,                            contentTitle = name, infoLabels = {'year': '-'} ))
+                    itemlist.append(item.clone( action = 'find_search', title = title, thumbnail = thumb, search_type = _search_type, name = name, contentTitle = name, infoLabels = {'year': '-'} ))
                 elif _search_type == 'tvshow':
-                    itemlist.append(item.clone( action = 'find_search', title = title, thumbnail = thumb, search_type = 'tvshow', name = name,                            contentSerieName = name, infoLabels={'year': '-'} ))
+                    itemlist.append(item.clone( action = 'find_search', title = title, thumbnail = thumb, search_type = 'tvshow', name = name, contentSerieName = name, infoLabels={'year': '-'} ))
                 else:
-                    itemlist.append(item.clone( action = 'find_search', title = title, thumbnail = thumb, search_type = _search_type, name = name,                            contentTitle = name, infoLabels = {'year': '-'} ))
+                    itemlist.append(item.clone( action = 'find_search', title = title, thumbnail = thumb, search_type = _search_type, name = name, contentTitle = name, infoLabels = {'year': '-'} ))
 
     tmdb.set_infoLabels(itemlist)
 
@@ -410,6 +412,7 @@ def listas(item):
 def list_lst(item):
     logger.info()
     itemlist = []
+ 
     matches = []
 
     if not item.page: item.page = 0
@@ -1016,9 +1019,9 @@ def list_premios_anyo(item):
 
                     else:
                         if not first_person:
-                            itemlist.append(item.clone( action = 'find_search', title = title, thumbnail = thumb, search_type = _search_type, name = name,                            contentTitle = name, infoLabels = {'year': item.anyo} ))
+                            itemlist.append(item.clone( action = 'find_search', title = title, thumbnail = thumb, search_type = _search_type, name = name, contentTitle = name, infoLabels = {'year': item.anyo} ))
                 else:
-                    itemlist.append(item.clone( action = 'find_search', title = title, thumbnail = thumb, search_type = 'tvshow', name = name,                            contentSerieName = name, infoLabels={'year': item.anyo} ))
+                    itemlist.append(item.clone( action = 'find_search', title = title, thumbnail = thumb, search_type = 'tvshow', name = name, contentSerieName = name, infoLabels={'year': item.anyo} ))
 
     tmdb.set_infoLabels(itemlist)
 
@@ -1044,7 +1047,7 @@ def list_names_anyo(item):
         if not title: title = scrapertools.find_single_match(match, 'alt="(.*?)"')
 
         if not title: continue
- 
+
         search_type = 'movie'
 
         thumb = scrapertools.find_single_match(match, 'data-srcset="(.*?).jpg')
@@ -1263,6 +1266,7 @@ def list_sel(item):
 
     matches = scrapertools.find_multiple_matches(data, '<li class="position">(.*?)</ul>')
     if not matches: matches = scrapertools.find_multiple_matches(data, '<li>(.*?)</li>')
+    if not matches: matches = scrapertools.find_multiple_matches(data, '<div class="col">(.*?)</a>')
 
     for match in matches:
         title = scrapertools.find_single_match(match, ' title="(.*?)"').strip()
@@ -1368,7 +1372,7 @@ def _oscars(item):
 def _oscars_categories(item):
     logger.info()
     itemlist = []
-    
+
     data = httptools.downloadpage(item.url).data
     data = re.sub(r'\n|\r|\t|\s{2}|&nbsp;', '', data)
 
@@ -1397,7 +1401,7 @@ def _oscars_categories(item):
 
         itemlist.append(item.clone( action = 'find_search', title = titulo, search_type = 'movie', name = title,
                                     contentTitle = title, infoLabels={'year': '-'} ))
-        
+
     tmdb.set_infoLabels(itemlist)
 
     return itemlist

@@ -6,15 +6,17 @@ from platformcode import config, logger, platformtools
 from core.item import Item
 from core import httptools, scrapertools, tmdb, servertools
 
+from lib import serverpls
+
 
 # ~ 25/1/26  la Web NO busca en series solo en peliculas
 
-host = 'https://w2.dipelis.com/'
+host = 'https://peliszz.com/'
 
 
 def do_downloadpage(url, post=None, headers=None):
     # ~ por si viene de enlaces guardados
-    ant_hosts = ['https://dipelis.com/', 'https://ww2.dipelis.com/']
+    ant_hosts = ['https://dipelis.com/', 'https://ww2.dipelis.com/' 'https://w2.dipelis.com/']
 
     for ant in ant_hosts:
         url = url.replace(ant, host)
@@ -298,6 +300,30 @@ def findvideos(item):
     matches = scrapertools.find_multiple_matches(data, '<li data-id=".*?>(.*?)<div class="server">(.*?)</div>')
 
     ses = 0
+
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
 
     if not '/episodio/' in item.url:
         for lang, url in matches:

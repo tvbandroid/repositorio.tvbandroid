@@ -292,7 +292,7 @@ def last_epis(item):
         if 'Movie' in epis:
             titulo = '[COLOR deepskyblue]Film. [/COLOR]'+ titulo.strip()
         else:
-            titulo = '[COLOR goldenrod]Epis. [/COLOR]' + str(epis) + ' ' + titulo.strip()
+            titulo = '[COLOR goldenrod]Epis. [/COLOR]' + str(season) + 'x' + str(epis) + '  ' + titulo.strip()
 
         titulo = titulo.replace('Audio', '[COLOR red]Audio[/COLOR]')
 

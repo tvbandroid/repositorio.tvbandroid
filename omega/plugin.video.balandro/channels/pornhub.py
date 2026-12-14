@@ -65,7 +65,9 @@ def canales(item):
     matches = re.compile('div class="channelsWrapper clearfix">.*?<a href="(.*?)".*?alt="(.*?)".*?src="(.*?)"').findall(data)
 
     for url, title, thumb in matches:
-        itemlist.append(item.clone( action = 'list_channels', url = url if url.startswith('http') else host[:-1] + url, title = title, thumbnail = thumb, text_color = 'violet' ))
+        if not 'http' in url: url = host[:-1] + url
+ 
+        itemlist.append(item.clone( action = 'list_channels', url=url, title=title, thumbnail=thumb, text_color = 'violet' ))
 
     if itemlist:
         next_url = scrapertools.find_single_match(data, '<li class="page_next"><a href="([^"]+)')
@@ -74,7 +76,9 @@ def canales(item):
             if '?page' in next_url or 'page=' in next_url:
                 next_url = next_url.replace('&amp;', '&')
 
-                itemlist.append(item.clone( action = 'canales', title = 'Siguientes ...', url = next_url if next_url.startswith('http') else host[:-1] + next_url, text_color = 'coral' ))
+                if not 'http' in next_url: next_url = host[:-1] + next_url
+
+                itemlist.append(item.clone( action = 'canales', title = 'Siguientes ...', url = next_url, text_color = 'coral' ))
 
     return itemlist
 
@@ -91,7 +95,9 @@ def categorias(item):
     for url, title, thumb in matches:
         if title == 'Árabe': title = 'Arabe'
 
-        itemlist.append(item.clone( action = 'list_all', url = url if url.startswith('http') else host[:-1] + url, title = title, thumbnail = thumb, text_color = 'moccasin' ))
+        if not 'http' in url: url = host[:-1] + url
+
+        itemlist.append(item.clone( action = 'list_all', url=url, title=title, thumbnail=thumb, text_color = 'moccasin' ))
 
     return sorted(itemlist, key=lambda x: x.title)
 
@@ -110,7 +116,9 @@ def pornstars(item):
     for url, thumb, title in matches:
         title = title.capitalize()
 
-        itemlist.append(item.clone( action = 'list_starvideos', url = url if url.startswith('http') else host[:-1] + url, title = title, thumbnail = thumb, text_color='orange' ))
+        if not 'http' in url: url = host[:-1] + url
+
+        itemlist.append(item.clone( action = 'list_starvideos', url=url, title=title, thumbnail=thumb, text_color='orange' ))
 
     if itemlist:
         next_url = scrapertools.find_single_match(data, '<li class="page_next"><a href="([^"]+)')
@@ -119,7 +127,9 @@ def pornstars(item):
             if '?page' in next_url or 'page=' in next_url:
                 next_url = next_url.replace('&amp;', '&')
 
-                itemlist.append(item.clone( action = 'pornstars', title = 'Siguientes ...', url = next_url if next_url.startswith('http') else host[:-1] + next_url, text_color = 'coral' ))
+                if not 'http' in next_url: next_url = host[:-1] + next_url
+
+                itemlist.append(item.clone( action = 'pornstars', title = 'Siguientes ...', url=next_url, text_color = 'coral' ))
 
     return itemlist
 
@@ -144,7 +154,9 @@ def list_all(item):
 
         title = title.replace('&ntilde;', 'ñ').replace('&Ntilde;', 'Ñ')
 
-        itemlist.append(item.clone( action = 'findvideos', url = url if url.startswith('http') else host[:-1] + url, title = title, thumbnail = thumb,
+        if not 'http' in url: url = host[:-1] + url
+
+        itemlist.append(item.clone( action = 'findvideos', url = url, title = title, thumbnail = thumb,
                                     contentType = 'movie', contentTitle = title, contentExtra='adults' ))
 
     if itemlist:
@@ -154,7 +166,9 @@ def list_all(item):
             if '?page' in next_url or 'page=' in next_url:
                 next_url = next_url.replace('&amp;', '&')
 
-                itemlist.append(item.clone( action = 'list_all', title = 'Siguientes ...', url = next_url if next_url.startswith('http') else host[:-1] + next_url, text_color = 'coral' ))
+                if not 'http' in next_url: next_url = host[:-1] + next_url
+
+                itemlist.append(item.clone( action = 'list_all', title = 'Siguientes ...', url = next_url, text_color = 'coral' ))
 
     return itemlist
 
@@ -169,7 +183,9 @@ def list_channels(item):
     matches = re.compile('<div class="phimage".*?<a href="(.*?)".*?title="(.*?)".*?src="(.*?)"').findall(data)
 
     for url, title, thumb in matches:
-        itemlist.append(item.clone( action = 'list_categories', url = url if url.startswith('http') else host[:-1] + url, title = title, thumbnail = thumb ))
+        if not 'http' in url: url = host[:-1] + url
+
+        itemlist.append(item.clone( action = 'list_categories', url = url, title = title, thumbnail = thumb ))
 
     if itemlist:
         next_url = scrapertools.find_single_match(data, '<li class="page_next"><a href="([^"]+)')
@@ -178,7 +194,9 @@ def list_channels(item):
             if '?page' in next_url or 'page=' in next_url:
                 next_url = next_url.replace('&amp;', '&')
 
-                itemlist.append(item.clone( action = 'list_channels', title = 'Siguientes ...', url = next_url if next_url.startswith('http') else host[:-1] + next_url, text_color = 'coral' ))
+                if not 'http' in next_url: next_url = host[:-1] + next_url
+
+                itemlist.append(item.clone( action = 'list_channels', title = 'Siguientes ...', url = next_url, text_color = 'coral' ))
 
     return itemlist
 
@@ -197,7 +215,9 @@ def list_categories(item):
     for url, title, thumb in matches:
         if 'premium' in title: continue
 
-        itemlist.append(item.clone( action = 'list_catvideos', url = url if url.startswith('http') else host[:-1] + url, title = title, thumbnail = thumb ))
+        if not 'http' in url: url = host[:-1] + url
+
+        itemlist.append(item.clone( action = 'list_catvideos', url = url, title = title, thumbnail = thumb ))
 
     return itemlist
 
@@ -214,7 +234,9 @@ def list_catvideos(item):
     matches = re.compile('<a href="([^"]+)" title="([^"]+)"class="[^"]+"[^<]+<imgsrc="([^"]+)"').findall(bloque)
 
     for url, title, thumb in matches:
-        itemlist.append(item.clone( action = 'findvideos', url = url if url.startswith('http') else host[:-1] + url, title = title, thumbnail = thumb,
+        if not 'http' in url: url = host[:-1] + url
+
+        itemlist.append(item.clone( action = 'findvideos', url = url, title = title, thumbnail = thumb,
                                     contentType = 'movie', contentTitle = title, contentExtra='adults' ))
 
     if itemlist:
@@ -224,7 +246,9 @@ def list_catvideos(item):
             if '?page' in next_url or 'page=' in next_url:
                 next_url = next_url.replace('&amp;', '&')
 
-                itemlist.append(item.clone( action = 'list_videos', title = 'Siguientes ...', url = next_url if next_url.startswith('http') else host[:-1] + next_url, text_color = 'coral' ))
+                if not 'http' in next_url: next_url = host[:-1] + next_url
+
+                itemlist.append(item.clone( action = 'list_videos', title = 'Siguientes ...', url = next_url, text_color = 'coral' ))
 
     return itemlist
 
@@ -239,7 +263,9 @@ def list_starvideos(item):
     matches = re.compile('<div class="phimage".*?<a href="(.*?)".*?title="(.*?)".*?src="(.*?)"').findall(data)
 
     for url, title, thumb in matches:
-        itemlist.append(item.clone( action = 'findvideos', url = url if url.startswith('http') else host[:-1] + url, title = title, thumbnail = thumb,
+        if not 'http' in url: url = host[:-1] + url
+
+        itemlist.append(item.clone( action = 'findvideos', url = url, title = title, thumbnail = thumb,
                                     contentType = 'movie', contentTitle = title, contentExtra='adults' ))
 
     if itemlist:
@@ -249,7 +275,9 @@ def list_starvideos(item):
             if '?page' in next_url or 'page=' in next_url:
                 next_url = next_url.replace('&amp;', '&')
 
-                itemlist.append(item.clone( action = 'list_starvideos', title = 'Siguientes ...', url = next_url if next_url.startswith('http') else host[:-1] + next_url, text_color = 'coral' ))
+                if not 'http' in next_url: next_url = host[:-1] + next_url
+
+                itemlist.append(item.clone( action = 'list_starvideos', title = 'Siguientes ...', url = next_url, text_color = 'coral' ))
 
     return itemlist
 
@@ -295,11 +323,7 @@ def get_video_url(page_url):
 
     data = scrapertools.find_single_match(data, '<div id="player"(.*?)</script>')
 
-    data = data.replace('" + "', '')
-
-    matches = scrapertools.find_multiple_matches(data, 'var media_\d+=([^;]+)')
-
-    if not matches: matches = scrapertools.find_multiple_matches(data, '"videoUrl":"(.*?)"')
+    matches = scrapertools.find_multiple_matches(data, '"videoUrl":"(.*?)"')
 
     for match in matches:
         match =  match.replace('\\/', '/')

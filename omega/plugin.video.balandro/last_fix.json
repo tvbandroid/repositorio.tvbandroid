@@ -1,27 +1,74 @@
 {
-    "addon_version": "4.0.32",
+    "addon_version": "4.0.35",
     "files": {
         "channels": [
             "allpeliculasse",
-            "daftsex",
-            "doramaexpress",
+            "cinecalidad",
+            "cinecalidadla",
+            "cinecalidadlol",
+            "cinecalidadrs",
+            "cinemitas",
+            "cuevana2",
+            "cuevana3pro",
+            "cuevanamx",
+            "cuevanavip",
+            "divxtotal",
+            "dontorrents",
+            "doramasflix",
+            "doramasflixin",
+            "doramasflixio",
+            "doramasmp4cyou",
+            "doramasorg",
+            "doramasyt",
+            "doramedplaylat",
+            "elitetorrent",
             "elitetorrentnz",
-            "genteclic",
-            "pelis182",
-            "redtube",
-            "repelishd",
-            "sexu",
-            "tiodonghua"
+            "entrepeliculasyseries",
+            "estrenoscinesaa",
+            "flizzmovies",
+            "gatotv",
+            "grantorrent",
+            "hdcinema",
+            "jkanime",
+            "lamovie",
+            "latanime",
+            "megaserie",
+            "mejortorrentapp",
+            "mitorrent",
+            "pasateatorrent",
+            "pelisflix",
+            "pelispanda",
+            "pelisplushdlat",
+            "retroflix",
+            "retrotv",
+            "seriesgato",
+            "seriesmetron",
+            "seriespapayato",
+            "subtorrents",
+            "veranime",
+            "verpelis",
+            "vision",
+            "vivatorrents"
         ],
         "core": [
-            "servertools"
+            "httptools",
+            "requeststools",
+            "servertools",
+            "tmdb"
+        ],
+        "lib": [
+            "serverpls"
         ],
         "modules": [
             "actions",
-            "domains",
             "generos",
+            "groups",
             "helper",
-            "submnuctext"
+            "mainmenu",
+            "novelty",
+            "submnuctext",
+            "submnuteam",
+            "tmdblists"
         ],
         "platformcode": [
             "platformtools"
@@ -30,18 +77,18 @@
             "settings"
         ],
         "root dir": [
-            "default",
             "dominios",
             "version"
         ],
         "servers": [
-            "dailymotion",
+            "mp4upload",
+            "nupload",
+            "supervideo",
             "various",
-            "videoapp",
-            "vidmoly",
+            "voe",
             "zures"
         ]
     },
-    "fix_version": 1,
-    "hash": "a022b68d4aeba1fd50fe2b66d8e53a11"
+    "fix_version": 4,
+    "hash": "b786183b36a5e018a0b7bca65f17babd"
 }

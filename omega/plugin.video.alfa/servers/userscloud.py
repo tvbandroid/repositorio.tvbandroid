@@ -5,11 +5,15 @@ from core import scrapertools
 from platformcode import logger, config
 import requests
 
+kwargs = {'set_tls': True, 'set_tls_min': True, 'retries_cloudflare': 0, 'ignore_response_code': True, 
+          'timeout': 5, 'cf_assistant': False}
+
+
 def test_video_exists(page_url):
     logger.info("(page_url='%s')" % page_url)
-    global data
-
-    data = httptools.downloadpage(page_url) #requests.get(page_url)
+    global data, response
+    response = httptools.downloadpage(page_url, **kwargs)
+    data = response.data
     if not data.sucess or "Not Found" in data.data or "File was deleted" in data.data or "is no longer available" in data.data:
         return False, "[Userscloud] El fichero no existe o ha sido borrado"
     return True, ""

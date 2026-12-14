@@ -5,7 +5,7 @@ from core.item import Item
 from core import httptools, scrapertools, servertools, tmdb
 
 
-# ~ links_genres_series host = 'https://cinedeantes2.weebly.com'
+# ~ links_genres_series 'https://cinedeantes2.weebly.com'
 
 host = 'https://seriestvdeantes'
 
@@ -23,27 +23,32 @@ def mainlist_series(item):
 
     # ~ itemlist.append(item.clone( title = 'Buscar serie ...', action = 'search', search_type = 'tvshow', text_color = 'hotpink' ))
 
-    itemlist.append(item.clone( channel='youtubetrailers', action='search', title= '[B][COLOR yellow]Buscar[/COLOR] Youtube[/B] ...', thumbnail=config.get_thumb('youtube'), text_color='darksalmon', search_special = 'youtube', search_type = 'all' ))
+    if not item.only_tubes:
+        itemlist.append(item.clone( channel='youtubetrailers', action='search', title= '[COLOR yellow]Buscar[/COLOR] Youtube ...', thumbnail=config.get_thumb('youtube'), text_color='darksalmon', search_special = 'youtube', search_type = 'all' ))
 
-    itemlist.append(item.clone( title = 'Series de [COLOR hotpink]Ciencia Ficción[/COLOR]', action = 'menu_series', url = host + '-02.weebly.com' ))
+        itemlist.append(item.clone( title = '[B]Catálogos Series:[/B]', folder=False, text_color='hotpink' ))
 
-    itemlist.append(item.clone( title = 'Series de [COLOR hotpink]Comedias[/COLOR]', action = 'menu_series', url = host + '-05.weebly.com' ))
+        itemlist.append(item.clone( title = ' - [COLOR hotpink]Ciencia Ficción[/COLOR]', action = 'menu_series', url = host + '-02.weebly.com' ))
 
-    itemlist.append(item.clone( title = 'Series de [COLOR hotpink]Dibujos Animados[/COLOR]', action = 'menu_series', url = host + '-06.weebly.com' ))
+        itemlist.append(item.clone( title = ' - [COLOR hotpink]Comedias[/COLOR]', action = 'menu_series', url = host + '-05.weebly.com' ))
 
-    itemlist.append(item.clone( title = 'Series de [COLOR hotpink]Detectives-Espionaje[/COLOR]', action = 'menu_series', url = host + '-04.weebly.com' ))
+        itemlist.append(item.clone( title = ' - [COLOR hotpink]Dibujos Animados[/COLOR]', action = 'menu_series', url = host + '-06.weebly.com' ))
 
-    itemlist.append(item.clone( title = 'Series [COLOR hotpink]Policiacas[/COLOR]', action = 'menu_series', url = host + '-03.weebly.com' ))
+        itemlist.append(item.clone( title = ' - [COLOR hotpink]Detectives-Espionaje[/COLOR]', action = 'menu_series', url = host + '-04.weebly.com' ))
 
-    itemlist.append(item.clone( title = 'Series de [COLOR hotpink]TVE, Mini Series y en Vose[/COLOR]', action = 'menu_series', url = host + '-07.weebly.com' ))
+        itemlist.append(item.clone( title = ' - [COLOR hotpink]Policiacas[/COLOR]', action = 'menu_series', url = host + '-03.weebly.com' ))
 
-    itemlist.append(item.clone( title = 'Series [COLOR hotpink]Variadas[/COLOR]', action = 'menu_series', url = host + '-08.weebly.com' ))
+        itemlist.append(item.clone( title = ' - [COLOR hotpink]TVE, Mini Series y en Vose[/COLOR]', action = 'menu_series', url = host + '-07.weebly.com' ))
 
-    itemlist.append(item.clone( title = 'Series de [COLOR hotpink]Westerns[/COLOR]', action = 'menu_series', url = host + '-01.weebly.com' ))
+        itemlist.append(item.clone( title = ' - [COLOR hotpink]Variadas[/COLOR]', action = 'menu_series', url = host + '-08.weebly.com' ))
 
-    itemlist.append(item.clone( title = '[B]YouTube[/B] [COLOR hotpink]Animación[/COLOR]', action = 'youtubes', thumbnail=config.get_thumb('youtube'), text_color = 'moccasin' ))
+        itemlist.append(item.clone( title = ' - [COLOR hotpink]Westerns[/COLOR]', action = 'menu_series', url = host + '-01.weebly.com' ))
 
-    itemlist.append(item.clone( title = '[B]YouTube[/B] [COLOR hotpink]Humor[/COLOR]', action = 'youtubes2', thumbnail=config.get_thumb('youtube'), text_color = 'moccasin' ))
+    itemlist.append(item.clone( title = '[B]Youtube:[/B]', folder=False, thumbnail=config.get_thumb('youtube'), text_color='moccasin' ))
+
+    itemlist.append(item.clone( title = ' - [COLOR hotpink]Animación[/COLOR]', action = 'youtubes', thumbnail=config.get_thumb('youtube') ))
+
+    itemlist.append(item.clone( title = ' - [COLOR hotpink]Humor[/COLOR]', action = 'youtubes2', thumbnail=config.get_thumb('youtube') ))
 
     return itemlist
 
@@ -58,7 +63,7 @@ def menu_series(item):
 
     itemlist.append(item.clone( title = 'Buscar serie ...', action = 'search', url = item.url, search_type = 'tvshow', text_color = 'hotpink' ))
 
-    itemlist.append(item.clone( channel='youtubetrailers', action='search', title= '[B][COLOR yellow]Buscar[/COLOR] Youtube[/B] ...', thumbnail=config.get_thumb('youtube'), text_color='darksalmon', search_special = 'youtube', search_type = 'all' ))
+    itemlist.append(item.clone( channel='youtubetrailers', action='search', title= '[COLOR yellow]Buscar[/COLOR] Youtube ...', thumbnail=config.get_thumb('youtube'), text_color='darksalmon', search_special = 'youtube', search_type = 'all' ))
 
     itemlist.append(item.clone( title = 'Catálogo', action = 'series', url = item.url, search_type = 'tvshow' ))
 
@@ -219,7 +224,8 @@ def list_tubes(item):
 
         url = 'https://www.youtube.com/watch?v=' + _id
 
-        itemlist.append(item.clone( action = 'findvideos', title = title, url = url, thumbnail = thumb, contentExtra='tvseries', language = 'Esp' ))
+        itemlist.append(item.clone( action = 'findvideos', title = title, url = url, thumbnail = thumb,
+                                    contentExtra='tvseries', language = 'Esp' ))
 
     return itemlist
 
@@ -326,7 +332,8 @@ def series(item):
         sort_series = sorted(sort_series, key=lambda x: x[1])
 
         for url, title, name, year in sort_series[desde:hasta]:
-            itemlist.append(item.clone( action = 'list_all', title = title, url = url, contentType = 'tvshow', contentSerieName = name, infoLabels = {'year': year} ))
+            itemlist.append(item.clone( action = 'list_all', title = title, url = url,
+                                        contentType = 'tvshow', contentSerieName = name, infoLabels = {'year': year} ))
 
         tmdb.set_infoLabels(itemlist)
 
@@ -335,7 +342,7 @@ def series(item):
                 if i > perpage:
                     if num_matches > hasta:
                         next_page = item.page + 1
-                        itemlist.append(item.clone( title = 'Siguientes ...', page = next_page, action = 'series', text_color='coral' ))
+                        itemlist.append(item.clone( title = 'Siguientes ...', page=next_page, action='series', text_color='coral' ))
 
     return itemlist
 
@@ -376,6 +383,22 @@ def list_all(item):
         if not title:
             order += 1
             title = '¿ Episodio  ' + str(order) + ' ?'
+
+            problema = ''
+            if "copyrightsRestricted" in data_thumb or "COPYRIGHTS_RESTRICTED" in data_thumb or "copyrights_rstricted" in data_thumb or "limited_access" in data_thumb or "LIMITED_ACCESS" in data_thumb:
+                problema = 'Eliminado Violación Copyright'
+            elif 'author of this video has not been found or is blocked' in data_thumb:
+                problema = 'Autor del vídeo inexistente ó bloqueado'
+            elif 'Access to this video is restricted' in data_thumb:
+                problema = 'El acceso al vídeo está Restringido'
+            elif 'src="/captcha.asd.js?v=' in data_thumb:
+                problema = 'Requiere verificación reCAPTCHA'
+            elif "notFound" in data_thumb:
+                problema = 'Archivo inexistente ó eliminado'
+            elif "The video is blocked" in data_thumb:
+                problema = 'Archivo bloqueado'
+
+            if problema: title = title + '  [COLOR red]' + problema + '[/COLOR]'
         else:
             if title.endswith(") 0") == True:
                 invertir_temp_epis = False
@@ -442,7 +465,7 @@ def alfabetico(item):
     itemlist = []
 
     for letra in '#abcdefghijklmnopqrstuvwxyz':
-        itemlist.append(item.clone ( title = letra.upper(), url = item.url, action = 'series', filtro_search = letra, text_color = 'hotpink' ))
+        itemlist.append(item.clone ( title = letra.upper(), url=item.url, action='series', filtro_search=letra, text_color = 'hotpink' ))
 
     return itemlist
 
@@ -454,7 +477,7 @@ def findvideos(item):
     servidor = servertools.get_server_from_url(item.url)
 
     if servidor:
-        itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, language = item.language, url = item.url ))
+        itemlist.append(Item( channel = item.channel, action='play', server=servidor, language=item.language, url=item.url ))
 
     return itemlist
 

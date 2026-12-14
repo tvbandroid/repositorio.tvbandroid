@@ -33,7 +33,7 @@ def categorias(item):
     for title, url in matches:
         title = title.replace('_', ' ')
 
-        itemlist.append(item.clone( action = 'list_all', title = title, url = url, text_color='cyan' ))
+        itemlist.append(item.clone( action = 'list_all', title=title, url=url, text_color='cyan' ))
 
     return itemlist
 
@@ -59,7 +59,8 @@ def list_all(item):
         title = title.replace('&#8217;', "'").replace('&#039;s', "'s").replace('&#039;', "'")
 
         itemlist.append(item.clone( action = 'findvideos', url = url, title = title, thumbnail = thumb,
-                                    contentType='movie', infoLabels={"year": '-', "plot": plot}, contentTitle=title, contentExtra='documentary' ))
+                                    contentType='movie', infoLabels={"year": '-', "plot": plot},
+                                    contentTitle=title, contentExtra='documentary' ))
 
     tmdb.set_infoLabels(itemlist)
 
@@ -68,7 +69,7 @@ def list_all(item):
 
         if next_page:
             if '/page/' in next_page:
-                itemlist.append(item.clone( title='Siguientes ...', action='list_all', url = next_page, text_color='coral' ))
+                itemlist.append(item.clone( title='Siguientes ...', action='list_all', url=next_page, text_color='coral' ))
 
     return itemlist
 
@@ -84,6 +85,8 @@ def findvideos(item):
     url = scrapertools.find_single_match(data, '<meta itemprop="embedUrl" content="(.*?)"')
     if not url: url = scrapertools.find_single_match(data, "<meta itemprop='embedUrl' content='(.*?)'")
 
+    if not url: url = scrapertools.find_single_match(data, '<iframe allow="accelerometer.*?src="(.*?)"')
+
     if url:
         i += 1
 
@@ -91,8 +94,9 @@ def findvideos(item):
 
         url = url.replace('/www.youtube-nocookie.com/', '/www.youtube.com/')
 
-        if servidor and servidor != 'directo':
-            itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=url, language = 'Vo' ))
+        if servidor != 'directo':
+            itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=url,
+                                  language = 'Vo' ))
 
     if not itemlist:
         if not i == 0:

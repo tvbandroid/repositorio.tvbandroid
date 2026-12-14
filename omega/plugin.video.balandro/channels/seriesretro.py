@@ -520,6 +520,7 @@ def findvideos(item):
         other = ''
 
         if servidor == 'lamovie': servidor = 'clipwatching'
+        elif servidor == 'dsvplay': servidor = 'doodstream'
 
         elif servidor == '0': servidor = 'directo'
         elif ' - ' in servidor: servidor = 'directo'
@@ -533,6 +534,7 @@ def findvideos(item):
         elif servidor == 'analu':
             other = servidor
             servidor = 'directo'
+
         elif servidor == 'utorrent':
             other = 'torrent'
             servidor = 'directo'
@@ -589,7 +591,8 @@ def findvideos(item):
 
         elif servidor == 'lamovie': servidor = 'clipwatching'
         elif servidor == 'utorrent': servidor = 'torrent'
-		
+        elif servidor == 'dsvplay': servidor = 'doodstream'
+
         elif '/vimeos.' in url:
             other = 'Vimeos'
             servidor = 'zures'
@@ -597,7 +600,12 @@ def findvideos(item):
         else:
             if servidor == 'various': other = servertools.corregir_other(url)
             elif servidor == 'zures': other = servertools.corregir_zures(url)
-            else: servidor = servertools.corregir_servidor(servidor)
+            else:
+                srv = servertools.corregir_servidor(servidor)
+
+                if srv == servidor:
+                    other = servertools.corregir_other(srv)
+                    if srv == other:other = servertools.corregir_zures(srv)
 
         if url.endswith('.torrent'): servidor = 'torrent'
         elif 'magnet:?' in url: servidor = 'torrent'
@@ -638,7 +646,7 @@ def puntuar_calidad(txt):
     except:
         pass
 
-    orden = ['CAMRip', 'Dual 720p', '720', 'HD 720p', 'DVDRip', 'WEBRip', 'Full HD', 'HD', 'Dual 1080p Ligero', 'Dual 1080p', 'WEB-DL 1080p', '1080', 'HD', 'WEBRip 1080p', 'WEB-DL 4k HDR', 'WEB-DL 4k DV HDR', '4K']
+    orden = ['CAMRip', 'Dual 720p', '720', '720p', 'HD 720p', 'DVDRip', 'WEBRip', 'Full HD', 'HD', 'Dual 1080p Ligero', 'Dual 1080p', 'WEB-DL 1080p', '1080', '1080p', 'HD', 'WEBRip 1080p', 'WEB-DL 4k HDR', 'WEB-DL 4k DV HDR', '4K']
     if txt not in orden: return 0
     else: return orden.index(txt) + 1
 
@@ -672,6 +680,7 @@ def play(item):
 
         if '/www.analu.xyz/' in url:
             return 'Servidor [COLOR plum]NO soportado[/COLOR]'
+
         elif '/gdriveplayer.io/' in url:
             return 'Servidor [COLOR plum]NO soportado[/COLOR]'
 
@@ -695,6 +704,9 @@ def play(item):
 
         elif '.rapidvideo.' in url or '.filefactory.' in url or '.owndrives.' in url or '/rapidcloud.' in url or '/ul.' in url or '/fileflares.' in url or '/rockfile.' in url or '/estream.' in url or '/uploadrocket.' in url or '/uploading.' in url or '/ddownload.' in url or '/uploadz.' in url or '/fikper.' in url or '/www.datafile.' in url or '/filerice.' in url or '/thevideo.' in url:
             return 'Servidor [COLOR goldenrod]No Soportado[/COLOR]'
+
+        if url.startswith('https:///s.php'):
+            return 'Link al Servidor [COLOR goldenrod]Incompleto[/COLOR]'
 
         if '/acortalink.' in url:
             host_torrent = host[:-1]
@@ -725,7 +737,7 @@ def play(item):
 
                    if not new_server == 'directo':
                        url = url_base64
- 
+
         if url.endswith('.torrent'):
             itemlist.append(item.clone( url = url, server = 'torrent' ))
             return itemlist

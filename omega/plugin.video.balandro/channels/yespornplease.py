@@ -10,11 +10,11 @@ from core import httptools, scrapertools, servertools
 host = 'https://yespornpleasexxx.com/'
 
 
-def do_downloadpage(url, post=None, headers=None, raise_weberror=True):
+def do_downloadpage(url, post=None, headers=None):
     timeout = None
     if host in url: timeout = config.get_setting('channels_repeat', default=30)
 
-    data = httptools.downloadpage(url, post=post, headers=headers, raise_weberror=raise_weberror, timeout=timeout).data
+    data = httptools.downloadpage(url, post=post, headers=headers, timeout=timeout).data
 
     if not data:
         if url.startswith(host):
@@ -23,7 +23,7 @@ def do_downloadpage(url, post=None, headers=None, raise_weberror=True):
 
                 timeout = config.get_setting('channels_repeat', default=30)
 
-                data = httptools.downloadpage(url, post=post, headers=headers, raise_weberror=raise_weberror, timeout=timeout).data
+                data = httptools.downloadpage(url, post=post, headers=headers, timeout=timeout).data
 
     return data
 
@@ -156,7 +156,8 @@ def list_all(item):
 
         titulo = "[COLOR tan]%s[/COLOR] %s" % (time, title)
 
-        itemlist.append(item.clone (action='findvideos', title=titulo, url=url, thumbnail=thumb, contentType = 'movie', contentTitle = title, contentExtra='adults') )
+        itemlist.append(item.clone (action='findvideos', title=titulo, url=url, thumbnail=thumb,
+                                    contentType = 'movie', contentTitle = title, contentExtra='adults') )
 
     if itemlist:
         next_page = scrapertools.find_single_match(data,'<link rel="next" href="(.*?)"')
@@ -184,11 +185,8 @@ def findvideos(item):
     data = do_downloadpage(item.url)
     data = re.sub(r'\n|\r|\t|\s{2}|&nbsp;', '', data)
 
-    matches0 = re.compile('<iframe.*?data-litespeed-src="(.*?)"', re.DOTALL).findall(data)
-    matches1 = re.compile('<iframe.*?src="(.*?)"', re.DOTALL).findall(data)
-    matches2 = re.compile('<source type="video/mp4".*?src="(.*?)"', re.DOTALL).findall(data)
-
-    matches = matches0 + matches1 + matches2
+    data = data.replace('src=&quot;', 'src="').replace('&quot;', '"')
+    matches = re.compile('video/mp4".*?src="(.*?)"', re.DOTALL).findall(data)
 
     for link in matches:
         if '//a.' in link: continue
@@ -205,7 +203,8 @@ def findvideos(item):
             if url:
                 url += '|Referer=%s' % item.url
 
-                itemlist.append(Item( channel = item.channel, action = 'play', server = 'directo', title = '', url = url, language = 'Vo' ))
+                itemlist.append(Item( channel = item.channel, action = 'play', server = 'directo', title = '', url = url,
+                                      language = 'Vo' ))
 
                 return itemlist
 
@@ -219,7 +218,8 @@ def findvideos(item):
             if url:
                 url += '|Referer=%s' % item.url
 
-                itemlist.append(Item( channel = item.channel, action = 'play', server = 'directo', title = '', url = url, language = 'Vo' ))
+                itemlist.append(Item( channel = item.channel, action = 'play', server = 'directo', title = '', url = url,
+                                      language = 'Vo' ))
 
                 return itemlist
 
@@ -229,7 +229,8 @@ def findvideos(item):
 
         if not 'http' in link: link = 'https:' + link
 
-        itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, title = '', url = link, language = 'Vo' ))
+        itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, title = '', url = link,
+                              language = 'Vo' ))
 
     return itemlist
 

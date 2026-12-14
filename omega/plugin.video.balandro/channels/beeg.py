@@ -33,11 +33,13 @@ def mainlist_pelis(item):
 
     # ~ itemlist.append(item.clone( title = 'Buscar vídeo ...', action = 'search', search_type = 'movie', search_video = 'adult', text_color = 'orange' ))
 
-    itemlist.append(item.clone( title = 'Catálogo', action = 'list_all', url = url_api + 'facts/tag?id=27173&limit=48&offset=0' ))
+    itemlist.append(item.clone( title = 'Catálogo', action = 'list_all', url = url_api + '/tag/videos/index?limit=48&offset=0' ))
 
-    itemlist.append(item.clone( title = 'Por canal', action = 'categorias', url = url_api + 'tag/facts/tags?get_original=true&slug=index', group = 'chan', tcat = 'prods' ))
-    itemlist.append(item.clone( title = 'Por categoría', action = 'categorias', url = url_api + 'tag/facts/tags?get_original=true&slug=index', group = 'chan', tcat = 'other' ))
-    itemlist.append(item.clone( title = 'Por estrella', action = 'categorias', url = url_api + 'tag/facts/tags?get_original=true&slug=index', group = 'star', tcat = 'human' ))
+    itemlist.append(item.clone( title = 'Por canal', action = 'categorias', url = url_api + 'tag/recommends?type=brand&slug=index', tcat = 'prods' ))
+
+    itemlist.append(item.clone( title = 'Por categoría', action = 'categorias', url = url_api + 'tag/recommends?type=other&slug=index', tcat = 'other' ))
+
+    itemlist.append(item.clone( title = 'Por estrella', action = 'categorias', url = url_api + 'tag/recommends?type=person&slug=index', tcat = 'human' ))
 
     return itemlist
 
@@ -53,9 +55,7 @@ def categorias(item):
     data = httptools.downloadpage(item.url).data
     jdata = jsontools.load(data)
 
-    if item.tcat == 'human': jdata = jdata['human']
-    elif item.tcat == 'other': jdata = jdata['other']
-    else: jdata = jdata['productions']
+    if 'error.bad_request' in str(jdata): return itemlist
 
     for tag in jdata:
         thumb = ''
@@ -76,7 +76,7 @@ def categorias(item):
 
         title = title.capitalize()
 
-        itemlist.append(item.clone( action = 'list_all', url = url, title = title, thumbnail = thumb, text_color = text_color ))
+        itemlist.append(item.clone( action = 'list_all', url=url, title=title, thumbnail=thumb, text_color=text_color ))
 
     return sorted(itemlist, key=lambda x: x.title)
 
@@ -116,7 +116,8 @@ def list_all(item):
 
         titulo = "[COLOR tan]%s[/COLOR] %s" % (time, title)
 
-        itemlist.append(item.clone( action = 'findvideos', url = url, title = titulo, thumbnail = thumb, contentType = 'movie', contentTitle = title, contentExtra='adults' ))
+        itemlist.append(item.clone( action = 'findvideos', url=url, title=titulo, thumbnail=thumb,
+                                    contentType = 'movie', contentTitle = title, contentExtra='adults' ))
 
     if itemlist:
          page = int(scrapertools.find_single_match(item.url, '&offset=([0-9]+)'))
@@ -125,7 +126,7 @@ def list_all(item):
          if next_page:
              next_page = re.sub(r"&offset=\d+", "&offset={0}".format(next_page), item.url)
 
-             itemlist.append(item.clone( title = 'Siguientes ...', url = next_page, action = 'list_all', text_color = 'coral' ))
+             itemlist.append(item.clone( title = 'Siguientes ...', url=next_page, action='list_all', text_color = 'coral' ))
 
     return itemlist
 
@@ -141,16 +142,22 @@ def findvideos(item):
 
         config.set_setting('ses_pin', True)
 
-    data = httptools.downloadpage(item.url).data
+    new_url = item.url.replace('/facts/file/', '/video/play_url/')
 
-    matches = re.compile('"fl_cdn_(\d+)": "([^"]+)"', re.DOTALL).findall(data)
+    data = httptools.downloadpage(new_url).data
 
-    for qlty, url in matches:
-        url = 'https://video.beeg.com/' + url
+    if not data: return itemlist
 
-        itemlist.append(Item( channel = item.channel, action = 'play', server = 'directo', quality = qlty, url = url, language = 'Vo' ))
+    if not 'key=' in data:
+        return itemlist
 
-    return sorted(itemlist, key=lambda it: it.quality)
+    key = data
+
+    url = 'https://video.beeg.com/' + key
+
+    itemlist.append(Item( channel = item.channel, action = 'play', server = 'directo', url = url, language = 'Vo' ))
+
+    return itemlist
 
 
 def list_search(item):
@@ -175,7 +182,7 @@ def search(item, texto):
         config.set_setting('search_last_video', texto)
 
         # ~  websocket
-        # ~ # ws_send('{"type":"search","payload":{"Search_string":"' + texto.replace(" ", "+") + '","offset":0,"limit":30}}')
+        # ~  ws_send('{"type":"search","payload":{"Search_string":"' + texto.replace(" ", "+") + '","offset":0,"limit":30}}')
         item.url =  "wss://search.externulls.com/" + texto.replace(" ", "+")
         return list_search(item)
     except:

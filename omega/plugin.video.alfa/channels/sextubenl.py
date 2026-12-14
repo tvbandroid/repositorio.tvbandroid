@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 #------------------------------------------------------------
+import re
+from core import urlparse as alfa_urlparse
 from platformcode import config, logger
 from core import scrapertools
 from core.item import Item
@@ -23,19 +25,20 @@ host = canonical['host'] or canonical['host_alt'][0]
 def mainlist(item):
     logger.info()
     itemlist = []
-    itemlist.append(Item(channel=item.channel, title="Nuevos" , action="lista", url=host + "?filter=latest"))
-    itemlist.append(Item(channel=item.channel, title="Mas vistos" , action="lista", url=host + "?filter=most-viewed"))
-    itemlist.append(Item(channel=item.channel, title="Mejor valorado" , action="lista", url=host + "?filter=popular"))
-    itemlist.append(Item(channel=item.channel, title="Mas metraje" , action="lista", url=host + "?filter=longest"))
-    itemlist.append(Item(channel=item.channel, title="Categorias" , action="categorias", url=host + "categorieen/"))
+    itemlist.append(Item(channel=item.channel, title="Nuevos" , action="lista", url=alfa_urlparse.build_url(host, query='filter=latest')))
+    itemlist.append(Item(channel=item.channel, title="Mas vistos" , action="lista", url=alfa_urlparse.build_url(host, query='filter=most-viewed')))
+    itemlist.append(Item(channel=item.channel, title="Mejor valorado" , action="lista", url=alfa_urlparse.build_url(host, query='filter=popular')))
+    itemlist.append(Item(channel=item.channel, title="Mas metraje" , action="lista", url=alfa_urlparse.build_url(host, query='filter=longest')))
+    itemlist.append(Item(channel=item.channel, title="Categorias" , action="categorias", url=alfa_urlparse.build_url(host, 'categorieen/')))
     itemlist.append(Item(channel=item.channel, title="Buscar", action="search"))
     return itemlist
 
 
 def search(item, texto):
     logger.info()
+    _url_query_texto = texto
     texto = texto.replace(" ", "+")
-    item.url = "%s?s=%s&filter=latest" % (host,texto)
+    item.url = alfa_urlparse.build_url(host, query=[('s', u'{}'.format(_url_query_texto)), ('filter', 'latest')])
     try:
         return lista(item)
     except Exception:
@@ -48,12 +51,11 @@ def search(item, texto):
 def categorias(item):
     logger.info()
     itemlist = []
-    itemlist.append(Item(channel=item.channel, title="Borsten" , action="lista", url=host + "/?s=borsten&filter=latest",
+    itemlist.append(Item(channel=item.channel, title="Borsten" , action="lista", url=alfa_urlparse.build_url(host, '/', query='s=borsten&filter=latest'),
                                 thumbnail = "https://images.sextube.nl/output/1670347e76ec08d7713496749c2a4068/poster.jpg"))
     soup = create_soup(item.url)
     matches = soup.find_all('div', class_='video-block-cat')
     for elem in matches:
-        logger.debug(elem)
         url = elem.a['href']
         title = elem.find('span', class_='title').text.strip()
         if elem.img.get("src", ""):
@@ -92,7 +94,7 @@ def lista(item):
         url = elem.find('a', class_='infos')['href']
         title = elem.find('a', class_='infos')['title']
         thumbnail = elem.img['data-src']
-        time = elem.find('span', class_='duration').text.strip()
+        time = elem.find('span', class_='duration').text.strip() if elem.find('span', class_='duration') else ''
         quality = elem.find('span', class_='is-hd')
         if quality:
             title = "[COLOR yellow]%s[/COLOR] [COLOR red]HD[/COLOR] %s" % (time,title)
@@ -115,22 +117,52 @@ def lista(item):
 def findvideos(item):
     logger.info()
     itemlist = []
-    itemlist.append(Item(channel=item.channel, action="play", title= "%s", contentTitle = item.title, url=item.url))
-    itemlist = servertools.get_servers_itemlist(itemlist, lambda i: i.title % i.server.capitalize())
-    return itemlist
+    soup = create_soup(item.url)
+    url = soup.iframe['src']
+    if "/player-x.php?q=" in url:
+        import base64
+        url = scrapertools.find_single_match(url, "q=([^']+)")
+        url_decode = base64.b64decode(url).decode('utf-8')
+        url_decode = urlparse.unquote(url_decode)
+        
+        patron = 'src="([^"]+)" label="(\d+p)"'
+        matches = scrapertools.find_multiple_matches(url_decode, patron)
+        for url, quality in matches:
+            url = url.replace("%2F", "/").replace("#038;", "")
+            url += "|Referer=%s/" % host
+            itemlist.append(['[12milf] %s' %quality, url])
+    return itemlist[::-1]
 
 
 def play(item):
     logger.info()
     itemlist = []
     soup = create_soup(item.url)
+    
+    if soup.find_all('a', href=re.compile("/actor/[A-z0-9-]+(?:/|)")):
+        pornstars = soup.find_all('a', href=re.compile("/actor/[A-z0-9-]+(?:/|)"))
+        for x, value in enumerate(pornstars):
+            pornstars[x] = value.get_text(strip=True)
+        pornstar = ' & '.join(pornstars)
+        pornstar = "[COLOR cyan] %s" %pornstar
+        lista = item.contentTitle.split('[/COLOR]')
+        if "[COLOR red]" in item.contentTitle:
+            lista.insert (2, pornstar)
+        else:
+            lista.insert (1, pornstar)
+        item.contentTitle = '[/COLOR]'.join(lista)
+    
     url = soup.iframe['src']
     if "/player-x.php?q=" in url:
         import base64
         url = scrapertools.find_single_match(url, "q=([^']+)")
-        url = base64.b64decode(url).decode('utf-8')
-        url = urlparse.unquote(url)
-        url = scrapertools.find_single_match(url, '<(?:iframe|source) src="([^"]+)"')
-    itemlist.append(Item(channel=item.channel, action="play", title= "%s", contentTitle = item.title, url=url))
-    itemlist = servertools.get_servers_itemlist(itemlist, lambda i: i.title % i.server.capitalize())
-    return itemlist
+        url_decode = base64.b64decode(url).decode('utf-8')
+        url_decode = urlparse.unquote(url_decode)
+        
+        patron = 'src="([^"]+)" label="(\d+p)"'
+        matches = scrapertools.find_multiple_matches(url_decode, patron)
+        for url, quality in matches:
+            url = url.replace("%2F", "/").replace("#038;", "")
+            url += "|Referer=%s/" % host
+            itemlist.append(['[12milf] %s' %quality, url])
+    return itemlist[::-1]

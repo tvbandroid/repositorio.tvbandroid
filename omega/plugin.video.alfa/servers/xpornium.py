@@ -5,11 +5,18 @@ from core import scrapertools
 from core import urlparse
 from platformcode import logger
 
+kwargs = {'set_tls': True, 'set_tls_min': True, 'retries_cloudflare': 0, 'ignore_response_code': True, 
+          'timeout': 5, 'cf_assistant': False}
+
 
 def test_video_exists(page_url):
     logger.info("(page_url='%s')" % page_url)
-    data = httptools.downloadpage(page_url)
-    if data.code == 404:
+    
+    global data, response
+    response = httptools.downloadpage(page_url, **kwargs)
+    data = response.data
+    # data = httptools.downloadpage(page_url)
+    if response.code == 404:
         return False, "[xpornium] El archivo no existe o  ha sido borrado"
     return True, ""
 
@@ -18,7 +25,8 @@ def test_video_exists(page_url):
 def get_video_url(page_url, premium=False, user="", password="", video_password=""):
     logger.info("url=" + page_url)
     video_urls = []
-    data = httptools.downloadpage(page_url).data
+    global data, response
+    # data = httptools.downloadpage(page_url).data
     url = scrapertools.find_single_match(data, "XPSYS\('([^']+)'")
     import base64
     url = base64.b64decode(url).decode('utf-8')

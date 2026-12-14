@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.nebula" name="Nebula" version="0.1.4" provider-name="Nebula">
+    <requires>
+        <import addon="xbmc.python" version="3.0.0"/>
+        <import addon="script.module.requests" version="2.22.0"/>
+        <import addon="script.module.pyaes" version="1.6.1"/>
+        <import addon="script.module.pycryptodome" optional="true"/>
+    </requires>
+    <extension point="xbmc.python.pluginsource" library="default.py">
+        <provides>video</provides>
+    </extension>
+    <extension point="xbmc.service" library="service.py"/>
+    <extension point="xbmc.addon.metadata">
+        <platform>all</platform>
+        <license>GPL-2.0-only</license>
+        <assets>
+            <icon>icon.png</icon>
+            <fanart>fanart.jpg</fanart>
+        </assets>
+        <summary lang="es_ES">Tu catálogo de Nebula en Kodi: películas y series con AllDebrid</summary>
+        <summary lang="en_GB">Your Nebula catalog in Kodi: movies and TV shows via AllDebrid</summary>
+        <description lang="es_ES">Navega por tu catálogo de Nebula con novedades, populares, géneros, décadas y sagas. Seguir viendo, Mi lista, reanudación, siguiente episodio automático y vinculación de AllDebrid con código QR, sin escribir claves.</description>
+        <description lang="en_GB">Browse your Nebula catalog by new arrivals, popularity, genre, decade and collection. Continue watching, My list, resume, automatic next episode and AllDebrid linking with a QR code.</description>
+        <news>0.1.4: resolución de enlaces mediante ID público contra el servidor de Nebula (sv7) sin exponer URLs de 1fichier en el catálogo.</news>
+    </extension>
+</addon>

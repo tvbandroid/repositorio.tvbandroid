@@ -60,6 +60,9 @@ def get_video_url(page_url, url_referer=''):
     if '>Contenido no encontrado<' in data:
         return 'Archivo inexistente ó eliminado'
 
+    elif '>Contenido no disponible<' in data:
+        return 'Archivo inexistente ó eliminado'
+
     url = scrapertools.find_single_match(data, '<iframe id="frame" src="(.*?)"')
 
     if url:

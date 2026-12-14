@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 #------------------------------------------------------------
+from core import urlparse as alfa_urlparse
 import re
 
 from platformcode import config, logger
@@ -19,6 +20,7 @@ list_servers = []
     # const SERVER2_URL = "https://turbovidhls.com/t/6999c3e74a0b9";
     # const SERVER3_URL = "https://hgcloud.to/e/aryz40rcfhcs";
 
+#  https://porn4days.pw/  https://321tube.com/   https://movie4days.com/
 
 canonical = {
              'channel': 'porn4days', 
@@ -37,10 +39,10 @@ def mainlist(item):
     
     autoplay.init(item.channel, list_servers, list_quality)
     
-    itemlist.append(Item(channel=item.channel, title="Nuevos" , action="lista", url=host + "newest/page1"))
-    itemlist.append(Item(channel=item.channel, title="Mas vistos" , action="lista", url=host + "popullar/page1"))
-    itemlist.append(Item(channel=item.channel, title="Canal" , action="canal", url=host + "paysitelist"))
-    itemlist.append(Item(channel=item.channel, title="Categorias" , action="categorias", url=host + "tags"))
+    itemlist.append(Item(channel=item.channel, title="Nuevos" , action="lista", url=alfa_urlparse.build_url(host, 'newest/page1')))
+    itemlist.append(Item(channel=item.channel, title="Mas vistos" , action="lista", url=alfa_urlparse.build_url(host, 'popullar/page1')))
+    itemlist.append(Item(channel=item.channel, title="Canal" , action="canal", url=alfa_urlparse.build_url(host, 'paysitelist')))
+    itemlist.append(Item(channel=item.channel, title="Categorias" , action="categorias", url=alfa_urlparse.build_url(host, 'tags')))
     itemlist.append(Item(channel=item.channel, title="Buscar", action="search"))
     
     autoplay.show_option(item.channel, itemlist)
@@ -50,8 +52,9 @@ def mainlist(item):
 
 def search(item, texto):
     logger.info()
+    _url_query_texto = texto
     texto = texto.replace(" ", "+")
-    item.url = "%ssearch/page1/?s=%s" % (host,texto)
+    item.url = alfa_urlparse.build_url(host, 'search/page1/', query=[('s', u'{}'.format(_url_query_texto))])
     try:
         return lista(item)
     except Exception:
@@ -113,7 +116,6 @@ def lista(item):
     soup = create_soup(item.url)
     matches = soup.find_all('div', class_='video-card')
     for elem in matches:
-        # logger.debug(elem)
         url = elem.a['href']
         title = elem.img['alt']
         thumbnail = elem.img['src']

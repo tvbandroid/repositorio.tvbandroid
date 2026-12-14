@@ -1,0 +1,17 @@
+{
+  "id": "zonahindi",
+  "name": "ZonaHindi",
+  "thumbnail": "zonahindi.jpg",
+
+  "active": true,
+
+  "searchable": false,
+  "search_types": ["movie"],
+
+  "categories": ["movie"],
+  "language": ["vose"],
+
+  "clusters": ["Vose", "Vo"],
+
+  "notes": "Películas Bollywood en Versión Original y/ó Subtitulada."
+}

@@ -10,7 +10,7 @@
     "patterns": [
       {
         "pattern": "(?:powvideo|povwideo|povw1deo|powv1deo|powvldeo|povvideo).(?:net|xyz|cc|com|co|me)/(?:embed-|iframe-|preview-|)([a-z0-9]+)",
-        "url": "http://powvldeo.me/iframe-\\1-954x562.html"
+        "url": "https://powvldeo.me/iframe-\\1-954x562.html"
       }
     ]
   }

@@ -3,7 +3,7 @@
   "name": "Megaup",
  
   "active": true,
-  "notes": "Alternative vía: Script.Module.ResolveUrl",
+  "notes": "Requiere Cloudflare Human Verify, Alternative vía: Script.Module.ResolveUrl",
 
   "find_videos": {
     "ignore_urls": ["http://soon.megaup.net/"],

@@ -11,7 +11,7 @@
   "categories": ["movie", "tvshow"],
   "language": ["cast", "lat", "vose"],
 
-  "clusters": ["suggested", "news", "lasts", "rankings", "languages", "kids", "docs", "vos"],
+  "clusters": ["suggested", "imdbpls", "news", "lasts", "rankings", "languages", "kids", "docs", "vos"],
 
   "notes": "Películas por géneros."
 }

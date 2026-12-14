@@ -27,6 +27,22 @@
       {
         "pattern": "https://(bigbuttshubvideos.com)/#([A-z0-9]+)",
         "url": "https://\\1/api/v1/video?id=\\2"
+      },
+      {
+        "pattern": "https://(cubeembed.rpmvid.com)/#([A-z0-9]+)",
+        "url": "https://\\1/api/v1/video?id=\\2"
+      },
+      {
+        "pattern": "https://(ytplay.rpmvid.com)/#([A-z0-9]+)",
+        "url": "https://\\1/api/v1/video?id=\\2"
+      },
+      {
+        "pattern": "https://(flizzmovies.rpmvid.com)/#([A-z0-9]+)",
+        "url": "https://\\1/api/v1/video?id=\\2"
+      },
+      {
+        "pattern": "https://(tiodonghua.playerp2p.online)/#([A-z0-9]+)",
+        "url": "https://\\1/api/v1/video?id=\\2"
       }
     ]
   }

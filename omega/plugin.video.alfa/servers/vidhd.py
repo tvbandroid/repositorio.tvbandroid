@@ -12,11 +12,15 @@ import sys
 PY3 = False
 if sys.version_info[0] >= 3: PY3 = True; unicode = str; unichr = chr; long = int
 
+kwargs = {'set_tls': True, 'set_tls_min': True, 'retries_cloudflare': 0, 'ignore_response_code': True, 
+          'timeout': 5, 'cf_assistant': False}
+
 
 def test_video_exists(page_url):
-    global data
     logger.info("(page_url='%s')" % page_url)
-    data = httptools.downloadpage(page_url).data
+    global data, response
+    response = httptools.downloadpage(page_url, **kwargs)
+    data = response.data
 
     if "File Not Found" in data or "File is no longer available" in data:
         return False, "[Vidhd] El fichero no existe o ha sido borrado"
@@ -31,7 +35,8 @@ def get_video_url(page_url, premium=False, user="", password="", video_password=
     for k in keys:
         post[k] = scrapertools.find_single_match(data, 'input type="hidden" name="%s" value="([^"]+)"' % k)
 
-    new_data = httptools.downloadpage(page_url.replace(".html", ""), post=post, headers={"referer": page_url}).data
+    response = httptools.downloadpage(page_url.replace(".html", ""), post=post, headers={"referer": page_url}, **kwargs)
+    new_data = response.data
 
     video_urls = []
 

@@ -32,7 +32,7 @@ def categorias(item):
     matches = scrapertools.find_multiple_matches(bloque, '<a href="(.*?)">(.*?)</a>')
 
     for url, title in matches:
-        itemlist.append(item.clone( action = 'list_all', title = title, url = url, text_color='cyan' ))
+        itemlist.append(item.clone( action = 'list_all', title=title, url=url, text_color='cyan' ))
 
     return itemlist
 
@@ -50,15 +50,16 @@ def list_all(item):
 
         if not title: title = scrapertools.find_single_match(match, 'rel="bookmark">(.*?)</a>')
 
-        url = scrapertools.find_single_match(match, ' href="(.*?)"')
+        url = scrapertools.find_single_match(match, 'href="(.*?)"')
 
         title = title.replace('&#8211', '')
 
-        thumb = scrapertools.find_single_match(match, ' data-src="(.*?)"')
+        thumb = scrapertools.find_single_match(match, 'src="(.*?)"')
 
         plot = scrapertools.find_single_match(match, ' <p>(.*?)</p>')
 
-        itemlist.append(item.clone( action = 'findvideos', url = url, title = title, thumbnail = thumb, infoLabels = {'year': '-', 'plot': plot},
+        itemlist.append(item.clone( action = 'findvideos', url = url, title = title, thumbnail = thumb,
+                                    infoLabels = {'year': '-', 'plot': plot},
                                     contentType='movie', contentTitle=title, contentExtra='documentary' ))
 
     tmdb.set_infoLabels(itemlist)
@@ -68,7 +69,7 @@ def list_all(item):
 
         if next_page:
             if '/page/' in next_page:
-                itemlist.append(item.clone( title='Siguientes ...', action='list_all', url = next_page, text_color='coral' ))
+                itemlist.append(item.clone( title='Siguientes ...', action='list_all', url=next_page, text_color='coral' ))
 
     return itemlist
 
@@ -81,7 +82,7 @@ def findvideos(item):
 
     i = 0
 
-    url = scrapertools.find_single_match(data, '<iframe.*?(.*?)data-src="(.*?)"')
+    url = scrapertools.find_single_match(data, '<iframe.*?(.*?)src="(.*?)"')
 
     if url:
         i += 1
@@ -91,7 +92,7 @@ def findvideos(item):
         url = servertools.normalize_url(servidor, url)
 
         if servidor and servidor != 'directo':
-            itemlist.append(Item( channel = item.channel, action = 'play', server=servidor, title = '', url = url, language = 'Esp' ))
+            itemlist.append(Item( channel = item.channel, action = 'play', server=servidor, title='', url=url, language='Esp' ))
 
     if not itemlist:
         if not i == 0:

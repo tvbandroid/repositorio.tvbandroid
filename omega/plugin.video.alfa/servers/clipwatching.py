@@ -7,11 +7,15 @@ from lib import jsunpack
 from platformcode import logger, config
 from core import urlparse
 
+kwargs = {'set_tls': True, 'set_tls_min': True, 'retries_cloudflare': 0, 'ignore_response_code': True, 
+          'timeout': 5, 'cf_assistant': False}
 
 def test_video_exists(page_url):
     logger.error("(page_url='%s')" % page_url)
-    global data
-    data = httptools.downloadpage(page_url).data
+    
+    global data, response
+    response = httptools.downloadpage(page_url, **kwargs)
+    data = response.data
     if "File Not Found" in data or "File was deleted" in data:
         return False, config.get_localized_string(70292) % "ClipWatching"
     if "Video is processing now." in data:
@@ -21,13 +25,15 @@ def test_video_exists(page_url):
 def get_video_url(page_url, user="", password="", video_password=""):
     logger.error("(page_url='%s')" % page_url)
     video_urls = []
+    global data, response
+    
     multires = False
     videos = ''
     try:
         packed = scrapertools.find_single_match(data, "text/javascript'>(eval.*?)\s*</script>")
         unpacked = jsunpack.unpack(packed)
         
-    except:
+    except Exception:
         unpacked = scrapertools.find_single_match(data,"window.hola_player.*")
     
     host = httptools.obtain_domain(page_url, scheme=True)

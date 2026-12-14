@@ -11,7 +11,7 @@
   "categories": ["movie"],
   "language": ["cast", "lat", "vose"],
 
-  "clusters": ["kids", "docs", "vos"],
+  "clusters": ["imdbpls", "kids", "docs", "vos"],
 
   "notes": "Películas por géneros."
 }

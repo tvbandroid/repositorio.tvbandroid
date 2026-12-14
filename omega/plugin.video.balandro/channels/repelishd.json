@@ -6,13 +6,13 @@
   "active": true,
 
   "searchable": true,
-  "search_types": ["movie"],
+  "search_types": ["all", "movie", "tvshow"],
 
-  "categories": ["movie"],
+  "categories": ["movie", "tvshow"],
   "language": ["cast", "lat", "vose"],
 
-  "clusters": ["current", "news", "languages", "qualityes", "countries", "years", "kids", "docs", "vos"],
+  "clusters": ["current", "imdbpls", "rankings", "years", "languages", "countries", "kids", "docs", "vos"],
 
-  "notes": "Películas por géneros. Puede requerir el uso de proxies en función del país/operadora desde el que se accede."
+  "notes": "Películas por géneros. Series por Géneros. Puede requerir el uso de proxies en función del país/operadora desde el que se accede."
 
 }

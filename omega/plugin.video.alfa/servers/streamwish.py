@@ -22,9 +22,9 @@ kwargs = {'set_tls': True, 'set_tls_min': True, 'retries_cloudflare': 5, 'ignore
 
 
 def test_video_exists(page_url):
-    global data
+    global data, response
     logger.info("(page_url='%s')" % page_url)
-    
+
     if sys.version_info >= (3,):
         from lib import alfaresolver_py3 as revolver
     else:
@@ -34,7 +34,7 @@ def test_video_exists(page_url):
         page_url, referer = page_url.split("|")
         referer = referer.replace('Referer=', '').replace('referer=', '')
         kwargs['headers'] = {'Referer': referer}
-    
+
     response = httptools.downloadpage(revolver.wishmeluck(page_url), **kwargs)
     data = response.data
     if response.code == 404: 

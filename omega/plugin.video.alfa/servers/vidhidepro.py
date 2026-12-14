@@ -3,6 +3,7 @@
 # Conector vidhide By Alfa development Group
 # --------------------------------------------------------
 
+from core import urlparse as alfa_urlparse
 import sys
 import re
 
@@ -20,6 +21,7 @@ kwargs = {'set_tls': True, 'set_tls_min': True, 'retries_cloudflare': 5, 'ignore
 
 
 def test_video_exists(page_url):
+    global data, response
     logger.info("(page_url='%s')" % page_url)
     
     if "|Referer" in page_url or "|referer" in page_url:
@@ -28,9 +30,8 @@ def test_video_exists(page_url):
         kwargs['headers'] = {'Referer': referer}
     
     # page_url = httptools.downloadpage(page_url, follow_redirects=False).headers["location"]
-    
     response = httptools.downloadpage(page_url, **kwargs)
-    global data
+    
     data = response.data
     if not response.sucess or "Not Found" in data or "File was deleted" in data \
                            or "is no longer available" in data:
@@ -44,7 +45,7 @@ def get_video_url(page_url, premium=False, user="", password="", video_password=
     
     global data
     domain = scrapertools.get_domain_from_url(page_url)
-    host = "https://%s" % domain
+    host = alfa_urlparse.urlunsplit(('https', u'{}'.format(domain), "", "", ""))
     try:
         enc_data = scrapertools.find_single_match(data, "text/javascript(?:'|\")>(eval.*?)</script>")
         dec_data = jsunpack.unpack(enc_data)

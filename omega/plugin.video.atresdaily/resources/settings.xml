@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<settings>
+    <category label="AtresDaily">
+        <setting id="inicio_destino" type="enum" label="Al abrir AtresDaily" values="Menú principal|Modo Cine|Modo Fantasía|Catálogo|Una categoría del catálogo|Historial de reproducciones|Directos|En Directo A3|TDT Channels España|Buscar en internet|Megabuscador|Historial de Búsqueda|Mis Favoritos|Mis Descargas" default="0" />
+        <setting id="inicio_categoria" type="labelenum" label="Categoría del catálogo" values="Infantil|Vertical|Pódcast|Noticias|Snacks|Cine|Programas|Series|Documentales|Premium|Telenovelas" default="Infantil" visible="eq(-1,4)" subsetting="true" />
+        <setting type="sep" />
+        <setting id="gratis_primero" type="bool" label="Catálogo y Modo Cine: lo gratis primero" default="false" />
+        <setting type="sep" />
+        <setting id="use_inputstream" type="bool" label="Motor TDT - InputStream Adaptive" default="false" />
+        <setting id="iptv_anti_errors" type="bool" label="Modo Anti-Errores IPTV" default="false" />
+        <setting id="ext_search_enabled" type="bool" label="Buscar en otros addons" default="true" />
+        <setting id="ext_search_dialog" type="bool" label="Búsqueda externa: preguntar dónde buscar" default="true" />
+        <setting id="acc_bold_enabled" type="bool" label="Accesibilidad: Negrita en menus" default="true" />
+        <setting id="acc_color_mode" type="text" label="Accesibilidad: Modo de color" default="none" />
+        <setting id="acc_strip_symbols" type="bool" label="Accesibilidad: Reemplazar simbolos" default="false" />
+        <setting id="menu_colors_enabled" type="bool" label="Accesibilidad: Colores del menú principal" default="false" />
+        <setting id="hide_vpn_nota" type="bool" label="Ocultar nota VPN en directos" default="false" />
+        <setting id="hide_vpn_info" type="bool" label="Ocultar aviso VPN en catálogo" default="false" />
+        <setting id="disable_fanart" type="bool" label="Desactivar fanart de fondo" default="false" />
+        <setting id="espakodi_lista_clasica" type="bool" label="EspaKodi: listas clásicas en vez de ventanas" default="false" />
+        <setting id="advanced_search_active" type="bool" label="Menú de Búsqueda Avanzado" default="true" />
+        <setting id="acestream_enabled" type="bool" label="Búsqueda AceStream" default="false" />
+        <setting type="sep" />
+        <setting id="open_storage_manager" type="action" label="[COLOR orange]Limpiar caché / almacenamiento[/COLOR]" action="RunPlugin(plugin://plugin.video.atresdaily/?action=storage_menu)" />
+        <setting id="open_maintenance" type="action" label="[COLOR orange]Limpieza y mantenimiento de Kodi[/COLOR]" action="RunPlugin(plugin://plugin.video.atresdaily/?action=kodi_maintenance_menu)" />
+    </category>
+    <category label="Dailymotion">
+        <setting type="lsep" label="Listas de vídeos (también en Configuración &gt; Listas de Dailymotion)" />
+        <setting id="dm_filtrar_retirados" type="bool" label="Ocultar vídeos retirados" default="true" />
+        <setting id="dm_ocultar_privados" type="bool" label="Ocultar vídeos privados" default="true" />
+        <setting id="dm_ocultar_directos_apagados" type="bool" label="Ocultar directos que no están emitiendo" default="true" />
+        <setting id="dm_rellenar_listas" type="bool" label="Rellenar las listas con más resultados" default="true" />
+        <setting type="lsep" label="Búsquedas (también en Configuración &gt; Orden y duración de resultados)" />
+        <setting id="dm_catalogo_coincidencia" type="bool" label="Botón Buscar del catálogo: ordenar por parecido con lo buscado" default="true" />
+        <setting id="catalog_long_first" type="bool" label="Botón Buscar del catálogo: vídeos largos primero" default="true" />
+        <setting id="prioritize_match_active" type="bool" label="Búsqueda manual: priorizar el parecido sobre la duración" default="false" />
+        <setting id="recent_active" type="bool" label="Búsqueda manual: recientes primero" default="false" />
+        <setting id="dm_min_duracion" type="slider" label="Búsqueda manual: duración mínima (minutos)" default="0" range="0,1,30" option="int" />
+        <setting id="dm_exigir_numero" type="bool" label="Solo resultados con el número de capítulo buscado" default="false" />
+        <setting id="dm_exigir_palabras" type="bool" label="Solo resultados con todas las palabras buscadas" default="false" />
+    </category>
+    <category label="Inicio automático">
+        <setting type="lsep" label="Addon 1" />
+        <setting id="autostart_1_enabled" type="bool" label="Activar" default="false" />
+        <setting id="autostart_1_delay" type="labelenum" label="Retardo" values="Sin espera|5 seg|10 seg|15 seg|30 seg|1 min" default="Sin espera" enable="eq(-1,true)" />
+        <setting type="sep" />
+        <setting type="lsep" label="Addon 2" />
+        <setting id="autostart_2_enabled" type="bool" label="Activar" default="false" />
+        <setting id="autostart_2_delay" type="labelenum" label="Retardo" values="Sin espera|5 seg|10 seg|15 seg|30 seg|1 min" default="Sin espera" enable="eq(-1,true)" />
+        <setting type="sep" />
+        <setting type="lsep" label="Addon 3" />
+        <setting id="autostart_3_enabled" type="bool" label="Activar" default="false" />
+        <setting id="autostart_3_delay" type="labelenum" label="Retardo" values="Sin espera|5 seg|10 seg|15 seg|30 seg|1 min" default="Sin espera" enable="eq(-1,true)" />
+        <setting type="sep" />
+        <setting type="lsep" label="Favorito 1" />
+        <setting id="autofav_1_enabled" type="bool" label="Activar" default="false" />
+        <setting id="autofav_1_delay" type="labelenum" label="Retardo" values="Sin espera|5 seg|10 seg|15 seg|30 seg|1 min" default="Sin espera" enable="eq(-1,true)" />
+        <setting type="sep" />
+        <setting type="lsep" label="Favorito 2" />
+        <setting id="autofav_2_enabled" type="bool" label="Activar" default="false" />
+        <setting id="autofav_2_delay" type="labelenum" label="Retardo" values="Sin espera|5 seg|10 seg|15 seg|30 seg|1 min" default="Sin espera" enable="eq(-1,true)" />
+        <setting type="sep" />
+        <setting type="lsep" label="Favorito 3" />
+        <setting id="autofav_3_enabled" type="bool" label="Activar" default="false" />
+        <setting id="autofav_3_delay" type="labelenum" label="Retardo" values="Sin espera|5 seg|10 seg|15 seg|30 seg|1 min" default="Sin espera" enable="eq(-1,true)" />
+    </category>
+    <category label="Modo Vintage">
+        <setting type="lsep" label="Filtro CRT (televisión antigua)" />
+        <setting id="crt_enabled" type="bool" label="Activar Modo CRT" default="false" />
+        <setting id="crt_scanlines" type="bool" label="Líneas de barrido (scanlines)" default="true" enable="eq(-1,true)" />
+        <setting id="crt_vignette" type="bool" label="Viñeta (bordes oscuros)" default="true" enable="eq(-2,true)" />
+        <setting id="crt_bezel" type="bool" label="Marco curvo del tubo" default="true" enable="eq(-3,true)" />
+        <setting id="crt_sepia" type="bool" label="Tinte cálido (sepia)" default="false" enable="eq(-4,true)" />
+        <setting id="crt_grain" type="bool" label="Grano / estática" default="true" enable="eq(-5,true)" />
+        <setting id="crt_rollbar" type="bool" label="Barra de desincronización" default="false" enable="eq(-6,true)" />
+        <setting id="crt_flicker" type="bool" label="Parpadeo de brillo" default="false" enable="eq(-7,true)" />
+    </category>
+    <category label="Modo Fantasía">
+        <setting type="lsep" label="Se abre desde Experimental &gt; Modo Fantasía" />
+        <setting id="fantasia_nivel" type="enum" label="Nivel de efectos" values="Suave|Normal|Máximo" default="1" />
+        <setting id="fantasia_sonidos" type="bool" label="Sonidos" default="true" />
+        <setting id="fantasia_fps" type="bool" label="Contador de fotogramas por segundo" default="false" />
+    </category>
+    <category label="Minijuegos">
+        <setting id="juegos_separadores" type="bool" label="Minijuego al pulsar un separador" default="true" />
+        <setting id="juegos_dificultad" type="enum" label="Dificultad" values="Normal|Difícil|Experto|Demencial" default="0" />
+        <setting id="juegos_mostrar_rendimiento" type="bool" label="Mostrar el contador de rendimiento" default="false" />
+        <setting type="lsep" label="Mandos en pantalla, para jugar con los dedos" />
+        <setting id="juegos_mandos_tactiles" type="enum" label="Cuándo se muestran" values="Automático|Siempre|Nunca" default="0" />
+        <setting id="juegos_sensibilidad_tactil" type="enum" label="Sensibilidad" values="Lenta|Normal|Rápida" default="1" enable="!eq(-1,2)" />
+        <setting id="juegos_mandos_grandes" type="bool" label="Tamaño extragrande" default="false" enable="!eq(-2,2)" />
+        <setting id="juegos_disparo_automatico" type="bool" label="Las naves disparan solas (Invaders y Galaga)" default="true" enable="!eq(-3,2)" />
+        <setting type="lsep" label="Récords" />
+        <setting id="juegos_borrar_record" type="action" label="[COLOR orange]Borrar un récord[/COLOR]" action="RunPlugin(plugin://plugin.video.atresdaily/?action=minijuegos_borrar_record)" />
+    </category>
+    <category label="Abrir URL">
+        <setting type="lsep" label="Se configura desde Catálogo &gt; Abrir URL &gt; Configuración" />
+        <!-- Receptor de URLs (móvil/PC). Gestionado por los menús del addon. -->
+        <setting id="remote_port" type="text" default="8089" visible="false" />
+        <setting id="remote_secure" type="bool" default="false" visible="false" />
+        <setting id="webremote_mode" type="text" default="Red local" visible="false" />
+        <setting id="webremote_confirm" type="bool" default="false" visible="false" />
+        <setting id="webremote_server" type="text" default="https://ntfy.sh" visible="false" />
+        <setting id="webremote_topic" type="text" default="" visible="false" />
+        <!-- Resolver Debrid. Gestionado por los menús del addon. -->
+        <setting id="debrid_enabled" type="bool" default="false" visible="false" />
+        <setting id="debrid_disclaimer_seen" type="bool" default="false" visible="false" />
+        <setting id="debrid_provider" type="text" default="AllDebrid" visible="false" />
+        <setting id="debrid_cached_only" type="bool" default="false" visible="false" />
+        <setting id="debrid_auto_cleanup" type="bool" default="false" visible="false" />
+        <setting id="debrid_auto_quality" type="bool" default="false" visible="false" />
+        <setting id="debrid_hosts_cache" type="text" default="" visible="false" />
+        <setting id="debrid_hosts_ts" type="text" default="0" visible="false" />
+        <setting id="alldebrid_token" type="text" default="" visible="false" />
+        <setting id="alldebrid_authorized" type="text" default="false" visible="false" />
+        <setting id="alldebrid_user" type="text" default="" visible="false" />
+        <setting id="realdebrid_token" type="text" default="" visible="false" />
+        <setting id="realdebrid_authorized" type="text" default="false" visible="false" />
+        <setting id="realdebrid_user" type="text" default="" visible="false" />
+        <setting id="torbox_token" type="text" default="" visible="false" />
+        <setting id="torbox_authorized" type="text" default="false" visible="false" />
+        <setting id="torbox_user" type="text" default="" visible="false" />
+        <setting id="premiumize_token" type="text" default="" visible="false" />
+        <setting id="premiumize_authorized" type="text" default="false" visible="false" />
+        <setting id="premiumize_user" type="text" default="" visible="false" />
+    </category>
+</settings>

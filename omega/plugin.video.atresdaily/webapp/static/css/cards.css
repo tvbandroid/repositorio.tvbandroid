@@ -1,0 +1,239 @@
+/* Tarjeta */
+.card {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg-card);
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.25,0.46,0.45,0.94),
+              box-shadow 0.35s ease,
+              z-index 0s 0.35s;
+  display: flex;
+  flex-direction: column;
+}
+.card:hover {
+  transform: scale(1.08);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+  z-index: 10;
+  transition: transform 0.35s cubic-bezier(0.25,0.46,0.45,0.94),
+              box-shadow 0.35s ease,
+              z-index 0s;
+}
+
+/* Tamaños */
+.card-landscape { width: 220px; }
+.card-landscape .card-img { aspect-ratio: 16/9; }
+.card-portrait  { width: 150px; }
+.card-portrait  .card-img { aspect-ratio: 2/3; }
+.card-wide      { width: 280px; }
+.card-wide      .card-img { aspect-ratio: 16/9; }
+
+/* En grid usa ancho completo del contenedor y asegura altura max-content */
+.grid,
+.live-grid,
+.search-results-grid {
+  grid-auto-rows: max-content;
+}
+.grid .card,
+.live-grid .card,
+.live-grid .live-card,
+.search-results-grid .card { width: 100%; }
+
+/* Imagen */
+.card-img {
+  width: 100%;
+  background: #1a1a1a;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  height: auto;
+}
+.card-img img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity 0.3s, filter 0.35s ease, transform 0.35s ease;
+}
+.card-img img.loading { opacity: 0; }
+.card-img img.loaded  { opacity: 1; }
+.card:hover .card-img img {
+  filter: blur(8px);
+  transform: scale(1.12);
+}
+
+/* Placeholder SVG mientras carga */
+.card-img-placeholder {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+  color: #333;
+}
+
+/* Barra de progreso (Continuar viendo) */
+.card-progress {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: rgba(255,255,255,0.2);
+}
+.card-progress-bar {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 0 2px 2px 0;
+}
+
+/* Insignia de la fuente (Atresplayer, Dailymotion) */
+.card-source-badge {
+  position: absolute;
+  top: 8px; right: 8px;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(8px);
+  color: rgba(255,255,255,0.85);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 3px 7px;
+  border-radius: 3px;
+  text-transform: uppercase;
+}
+.card-source-badge.dm { background: rgba(0,118,212,0.85); color: #fff; }
+
+/* Insignia EN DIRECTO */
+.card-live-badge {
+  position: absolute;
+  top: 8px; left: 8px;
+  background: #cc0000;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  display: flex; align-items: center; gap: 5px;
+}
+.card-live-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  animation: pulse-live 1.4s infinite;
+}
+@keyframes pulse-live {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+/* Capa al pasar el ratón */
+.card-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.97) 0%, rgba(0,0,0,0.75) 55%, rgba(0,0,0,0.2) 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease 0.3s;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 12px;
+  pointer-events: none;
+}
+.card:hover .card-overlay { opacity: 1; }
+.card-overlay-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 6px;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+}
+.card-overlay-meta {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.85);
+  margin-bottom: 10px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+}
+.card-overlay-actions {
+  display: flex;
+  gap: 6px;
+  pointer-events: all;
+}
+.card-action-btn {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,0.15);
+  border: 1.5px solid rgba(255,255,255,0.4);
+  transition: background var(--transition);
+  font-size: 0.9rem;
+}
+.card-action-btn.play-btn {
+  background: var(--text);
+  border-color: var(--text);
+  color: #000;
+}
+.card-action-btn:hover { background: rgba(255,255,255,0.3); }
+.card-action-btn.play-btn:hover { background: rgba(229,229,229,0.85); }
+.card-action-btn.fav-btn.active { color: var(--accent); border-color: var(--accent); }
+
+/* Información bajo la tarjeta, siempre visible */
+.card-info {
+  padding: 8px;
+}
+.card-info-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+.card-info-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Esqueleto de carga */
+.card-skeleton .card-img { background: transparent; }
+.skeleton-box {
+  background: linear-gradient(90deg, #1a1a1a 25%, #2a2a2a 50%, #1a1a1a 75%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: var(--radius);
+}
+@keyframes shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* Rejilla de canales en directo */
+.live-card { width: 200px; }
+.live-card .card-img { aspect-ratio: 16/9; }
+.live-card-logo {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: #111;
+}
+.live-card-logo img { width: 60%; height: 60%; object-fit: contain; filter: brightness(0.9); }
+.live-card-epg {
+  padding: 8px;
+}
+.live-epg-now {
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.live-epg-bar {
+  height: 3px;
+  background: #333;
+  border-radius: 2px;
+  margin-top: 5px;
+  overflow: hidden;
+}
+.live-epg-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+}

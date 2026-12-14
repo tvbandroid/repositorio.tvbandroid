@@ -142,15 +142,17 @@
 
         <setting id="sub_mnu_favoritos" type="bool" label="[COLOR tan]Principal, Menús y Sub-Menús[/COLOR] [COLOR plum][B]Favoritos[/B][/COLOR] de su Media Center" default="false" visible="eq(-3,true)"/>
 
-        <setting id="sub_mnu_news" type="bool" label="[COLOR tan]Principal, Menús y Sub-Menús[/COLOR] [COLOR darksalmon][B]Novedades[/B][/COLOR]" default="true" visible="eq(-4,true)"/>
+        <setting id="sub_mnu_mas_players" type="bool" label="[COLOR tan]Principal, Menús y Sub-Menús[/COLOR] [COLOR palegreen][B]Players Extras IMDB[/B][/COLOR]" default="false" visible="eq(-4,true)"/>
 
-        <setting id="sub_mnu_special" type="bool" label="[COLOR tan]Principal, Menús y Sub-Menús[/COLOR] [COLOR pink][B]Especiales[/B][/COLOR]" default="true" visible="eq(-5,true)"/>
+        <setting id="sub_mnu_news" type="bool" label="[COLOR tan]Principal, Menús y Sub-Menús[/COLOR] [COLOR darksalmon][B]Novedades[/B][/COLOR]" default="true" visible="eq(-5,true)"/>
 
-        <setting id="sub_mnu_cfg_search" type="bool" label="[COLOR tan]Sub-Menús y Buscar[/COLOR] [COLOR moccasin][B]Personalizar Búsquedas[/B][/COLOR]" default="true" visible="eq(-6,true)"/>
+        <setting id="sub_mnu_special" type="bool" label="[COLOR tan]Principal, Menús y Sub-Menús[/COLOR] [COLOR pink][B]Especiales[/B][/COLOR]" default="true" visible="eq(-6,true)"/>
 
-        <setting id="search_extra_trailers" type="bool" label="[COLOR tan]Sub-Menús y Buscar[/COLOR] [COLOR darkgoldenrod][B]Búsqueda de Tráilers[/B][/COLOR]" default="false" visible="eq(-7,true)"/>
+        <setting id="sub_mnu_cfg_search" type="bool" label="[COLOR tan]Sub-Menús y Buscar[/COLOR] [COLOR moccasin][B]Personalizar Búsquedas[/B][/COLOR]" default="true" visible="eq(-7,true)"/>
 
-        <setting id="search_extra_main" type="bool" label="[COLOR tan]Menús y Sub-Menús[/COLOR] [COLOR violet][B]Búsquedas y Listas[/B][/COLOR] (TMDB, Filmaffinity, etc.)" default="false" visible="eq(-8,true)"/>
+        <setting id="search_extra_trailers" type="bool" label="[COLOR tan]Sub-Menús y Buscar[/COLOR] [COLOR darkgoldenrod][B]Búsqueda de Tráilers[/B][/COLOR]" default="false" visible="eq(-8,true)"/>
+
+        <setting id="search_extra_main" type="bool" label="[COLOR tan]Menús y Sub-Menús[/COLOR] [COLOR violet][B]Búsquedas y Listas[/B][/COLOR] (TMDB, Filmaffinity, etc.)" default="false" visible="eq(-9,true)"/>
     </category>
 
     <category label="Canales">
@@ -188,14 +190,26 @@
         <setting label="Avisos Canales:" type="lsep"/>
 
         <setting id="pcac_opc" type="bool" label="Opciones" default="false"/>
+		
         <setting id="show_help_hdfull" type="action" label="Aviso [COLOR yellow]HdFull[/COLOR]" visible="eq(-1,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_hdfull)"/>
 
         <setting id="show_help_resto2" type="action" label="Posible Aviso en Otros [COLOR darkorange][B]Canales[/B][/COLOR]" visible="eq(-2,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_resto)"/>
 
+        <setting label="Canales con Gestión de Players Extras a través de IMDB Pls:" type="lsep"/>
+
+        <setting id="pcax_opc" type="bool" label="Opciones" default="false"/>
+        <setting id="finds_plslinks" type="bool" label="Tratar de Obtener [COLOR fuchsia][B]Players Extras[/B][/COLOR] en los Canales Previstos" default="true" visible="eq(-1,true)" />
+        <setting id="channels_plslinks" type="action" label="Qué Canales Pueden Gestionar los [COLOR fuchsia][B]Players Extras[/B][/COLOR]" visible="eq(-2,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_channels_imdbpls)"/>
+
+        <setting label="Canales con Un Único Servidor:" type="lsep"/>
+
+        <setting id="pcus_opc" type="bool" label="Opciones" default="false"/>
+        <setting id="channels_onlyone" type="action" label="Qué Canales tienen [COLOR fuchsia][B]Solo un servidor[/B][/COLOR]" visible="eq(-1,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_channels_onlyone)"/>
+
         <setting label="Presentación Canales:" type="lsep"/>
 
         <setting id="lcan_opc" type="bool" label="Opciones" default="false"/>
-        <setting id="channels_list_status" type="enum" label="Qué canales se mostrarán" values="Todos|Preferidos y Activos|Sólo Preferidos" default="0" visible="eq(-1,true)"/>
+        <setting id="channels_list_status" type="enum" label="Qué Canales se mostrarán" values="Todos|Preferidos y Activos|Sólo Preferidos" default="0" visible="eq(-1,true)"/>
         <setting id="channels_list_order" type="bool" label="Presentar los canales [COLOR gold][B]Preferidos[/B][/COLOR] al principio de las listas" default="true" visible="eq(-2,true)"/>
 
         <setting label="Personalizar Canales Preferidos:" type="lsep"/>
@@ -282,12 +296,11 @@
         <setting id="show_help_resto3" type="action" label="Aviso [COLOR red][B]CloudFlare[/COLOR][COLOR orangered] Protection[/B][/COLOR]" visible="eq(-2,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_resto)"/>
         <setting id="show_help_domains1" type="action" label="[COLOR bisque][B]Gestión Dominios[/B][/COLOR]" visible="eq(-3,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_domains)"/>
         <setting id="show_latest_domains1" type="action" label="[COLOR cyan][B]Últimos Cambios Dominios[/B][/COLOR]" visible="eq(-4,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=show_latest_domains)"/>
-        <setting id="channels_only_last_domain" type="action" label="Qué canales tiene informados con [COLOR yellowgreen][B]Último dominio Vigente[/B][/COLOR]" visible="eq(-5,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=channels_only_last_domain)"/>
+        <setting id="channels_only_last_domain" type="action" label="Qué Canales tiene informados con [COLOR yellowgreen][B]Último dominio Vigente[/B][/COLOR]" visible="eq(-5,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=channels_only_last_domain)"/>
         <setting id="manto_domains" type="action" label="[COLOR red][B]Eliminar[/B][/COLOR] los Dominios Memorizados en Todos los canales" visible="eq(-6,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=manto_domains)"/>
 
         <setting label="Canales con Gestión de Dominios:" type="lsep"/>
 
-        <setting id="opc_animeonline" type="action" label="[COLOR gold]AnimeOnline[/COLOR]" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=opciones_animeonline)"/>
         <setting id="opc_animeyt" type="action" label="[COLOR gold]AnimeYt[/COLOR]" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=opciones_animeyt)"/>
 
         <setting id="opc_cinecalidad" type="action" label="[COLOR gold]CineCalidad[/COLOR]" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=opciones_cinecalidad)"/>
@@ -299,11 +312,10 @@
         <setting id="opc_divxtotal" type="action" label="[COLOR gold]DixTotal[/COLOR]" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=opciones_divxtotal)"/>
 
 		<setting id="ac_dontorrents" type="bool" label="[COLOR gold][B]DonTorrents[/B][/COLOR]" default="false"/>
-		<setting id="ch_dontorrents_test" type="action" label=" [COLOR yellow][B]Test[/B][/COLOR] Canal" visible="eq(-1,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=test_domain_dontorrents)"/>
-        <setting id="last_domain_dontorrents" type="action" label=" [COLOR goldenrod][B]Comprobar[/B][/COLOR] el Último Dominio Vigente [COLOR dodgerblue][B] t.me/s/DonTorrent[/B][/COLOR]" visible="eq(-2,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=last_domain_dontorrents)"/>
-		<setting id="ch_dontorrents_dominio" type="action" label=" [COLOR darkorange][B]Informar ó Modificar[/B][/COLOR] el dominio" visible="eq(-3,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=manto_domain_dontorrents)"/>
-
-        <setting id="opc_dontorrentsin" type="action" label="[COLOR gold]DonTorrentsIn[/COLOR]" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=opciones_dontorrentsin)"/>
+		<setting id="ch_dontorrents_test" type="action" label=" - [COLOR yellow][B]Test[/B][/COLOR]" visible="eq(-1,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=test_domain_dontorrents)"/>
+        <setting id="oficial_domain_dontorrents" type="action" label=" - [COLOR mediumaquamarine][B]Dominio Oficial Actual [COLOR dodgerblue][B]privtr.ee/@DonTorrent[/B][/COLOR]" visible="eq(-2,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=oficial_domain_dontorrents)"/>
+        <setting id="last_domain_dontorrents" type="action" label=" - [COLOR goldenrod][B]Comprobar Dominio Vigente[/B][/COLOR]" visible="eq(-3,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=last_domain_dontorrents)"/>
+		<setting id="ch_dontorrents_dominio" type="action" label=" - [COLOR darkorange][B]Informar ó Modificar Dominio[/B][/COLOR]" visible="eq(-4,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=manto_domain_dontorrents)"/>
 
         <setting id="opc_elifilms" type="action" label="[COLOR gold]EliFilms[/COLOR]" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=opciones_elifilms)"/>
         <setting id="opc_elitetorrent" type="action" label="[COLOR gold]EliteTorrent[/COLOR]" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=opciones_elitetorrent)"/>
@@ -314,11 +326,12 @@
         <setting id="opc_grantorrent" type="action" label="[COLOR gold]GranTorrent[/COLOR]" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=opciones_grantorrent)"/>
 
 		<setting id="ac_hdfull" type="bool" label="[COLOR gold][B]HdFull[/B][/COLOR]" default="false"/>
-        <setting id="show_help1_hdfull" type="action" label=" Aviso" visible="eq(-1,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_hdfull)"/>
-		<setting id="ch_hdfull_test1" type="action" label=" [COLOR yellow][B]Test[/B][/COLOR] Canal" visible="eq(-2,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=test_domain_hdfull)"/>
-        <setting id="latest_domains_hdfull" type="action" label=" [COLOR darkgoldenrod][B]Comprobar[/B][/COLOR] el Último Dominio Vigente" visible="eq(-3,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=latest_domains_hdfull)"/>
-        <setting id="last_domain_hdfull" type="action" label=" [COLOR goldenrod][B]Asociar[/B][/COLOR] el Último Dominio Vigente [COLOR dodgerblue][B] dominioshdfull.com[/B][/COLOR]" visible="eq(-4,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=last_domain_hdfull)"/>
-		<setting id="ch_hdfull_dominio" type="action" label=" [COLOR darkorange][B]Informar ó Modificar[/B][/COLOR] el dominio" visible="eq(-5,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=manto_domain_hdfull)"/>
+        <setting id="show_help1_hdfull" type="action" label=" - [COLOR green][B]Aviso[/B][/COLOR]" visible="eq(-1,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_hdfull)"/>
+		<setting id="ch_hdfull_test1" type="action" label=" - [COLOR yellow][B]Test[/B][/COLOR]" visible="eq(-2,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=test_domain_hdfull)"/>
+        <setting id="recom_domains_hdfull" type="action" label=" - [COLOR paleturquoise][B]Dominios Recomendados[/B][/COLOR]" visible="eq(-3,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=hdfull_recomendados)"/>
+        <setting id="latest_domains_hdfull" type="action" label=" - [COLOR darkgoldenrod][B]Comprobar Dominio Vigente[/B][/COLOR]" visible="eq(-4,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=latest_domains_hdfull)"/>
+        <setting id="last_domain_hdfull" type="action" label=" - [COLOR goldenrod][B]Asociar Dominio Vigente[/B] [/COLOR][COLOR dodgerblue][B]dominioshdfull.com[/B][/COLOR]" visible="eq(-5,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=last_domain_hdfull)"/>
+		<setting id="ch_hdfull_dominio" type="action" label=" - [COLOR darkorange][B]Informar ó Modificar Dominio[/B][/COLOR]" visible="eq(-6,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=manto_domain_hdfull)"/>
 
         <setting id="opc_homecine" type="action" label="[COLOR gold]HomeCine[/COLOR]" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=opciones_homecine)"/>
 
@@ -326,6 +339,7 @@
         <setting id="opc_mitorrent" type="action" label="[COLOR gold]MiTorrent[/COLOR]" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=opciones_mitorrent)"/>
 
         <setting id="opc_peliculaspro" type="action" label="[COLOR gold]PeliculasPro[/COLOR]" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=opciones_peliculaspro)"/>
+        <setting id="opc_pelisflix" type="action" label="[COLOR gold]PelisFlix[/COLOR]" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=opciones_pelisflix)"/>
         <setting id="opc_pelisforte" type="action" label="[COLOR gold]PelisForte[/COLOR]" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=opciones_pelisforte)"/>
         <setting id="opc_pelismart" type="action" label="[COLOR gold]PelisMart[/COLOR]" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=opciones_pelismart)"/>
         <setting id="opc_pelipanda" type="action" label="[COLOR gold]PelisPanda[/COLOR]" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=opciones_pelispanda)"/>
@@ -339,8 +353,6 @@
         <setting id="opc_seriespapayato" type="action" label="[COLOR gold]SeriesPapayaTo[/COLOR]" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=opciones_seriespapayato)"/>
         <setting id="opc_srnovelas" type="action" label="[COLOR gold]SrNovelas[/COLOR]" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=opciones_srnovelas)"/>
         <setting id="opc_subtorrents" type="action" label="[COLOR gold]SubTorrents[/COLOR]" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=opciones_subtorrents)"/>
-
-        <setting id="opc_todotorrents" type="action" label="[COLOR gold]TodoTorrents[/COLOR]" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=opciones_todotorrents)"/>
     </category>
 
     <category label="Cuentas">
@@ -353,15 +365,16 @@
         <setting label="Cuenta Canal HdFull:" type="lsep"/>
 
 		<setting id="ac2_hdfull" type="bool" label="Acciones" default="false"/>
-        <setting id="show_help2_hdfull" type="action" label=" Aviso" visible="eq(-1,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_hdfull)"/>
-		<setting id="ch_hdfull_test2" type="action" label=" [COLOR yellow][B]Test[/B][/COLOR] Canal" visible="eq(-2,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=test_domain_hdfull)"/>
-        <setting id="operative_domains_hdfull" type="action" label=" [COLOR mediumaquamarine][B]Dominios Operativos Vigentes [COLOR dodgerblue] dominioshdfull.com[/B][/COLOR]" visible="eq(-3,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=operative_domains_hdfull)"/>
-        <setting id="latest_domains_hdfull1" type="action" label=" [COLOR darkgoldenrod][B]Comprobar[/B][/COLOR] el Último Dominio Vigente" visible="eq(-4,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=latest_domains_hdfull)"/>
-        <setting id="last_domain_hdfull1" type="action" label=" [COLOR goldenrod][B]Asociar[/B][/COLOR] el Último Dominio Vigente [COLOR dodgerblue][B] dominioshdfull.com[/B][/COLOR]" visible="eq(-5,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=last_domain_hdfull)"/>
-        <setting id="show_credenciales_hdfull" type="action" label=" Test [COLOR cyan][B]Login[/B][/COLOR] Credenciales" visible="eq(-6,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=submnuctext&action=_credenciales_hdfull)"/>
-        <setting id="del_credenciales_hdfull" type="action" label=" [COLOR red][B]Eliminar[/B][/COLOR] Credenciales" visible="eq(-7,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=del_datos_hdfull)"/>
-		<setting id="channel_hdfull_hdfull_username" type="text" label=" [COLOR white][B]HdFull Credencial Usuario[/B][/COLOR]" enable="eq(-8,false)" visible="eq(-8,true)" default=""/>
-		<setting id="channel_hdfull_hdfull_password" type="text" label=" [COLOR white][B]HdFull Credencial Contraseña[/B][/COLOR]" option="hidden" enable="eq(-9,false)" visible="eq(-9,true)" default=""/>
+        <setting id="show_help2_hdfull" type="action" label=" [COLOR green][B]Aviso[/B][/COLOR]" visible="eq(-1,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_hdfull)"/>
+		<setting id="ch_hdfull_test2" type="action" label=" [COLOR yellow][B]Test[/B][/COLOR]" visible="eq(-2,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=test_domain_hdfull)"/>
+        <setting id="recom_domains_hdfull1" type="action" label=" [COLOR paleturquoise][B]Dominios Recomendados[/B][/COLOR]" visible="eq(-3,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=hdfull_recomendados)"/>
+        <setting id="operative_domains_hdfull" type="action" label=" [COLOR mediumaquamarine][B]Dominios Operativos Vigentes [COLOR dodgerblue]dominioshdfull.com[/B][/COLOR]" visible="eq(-4,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=operative_domains_hdfull)"/>
+        <setting id="latest_domains_hdfull1" type="action" label=" [COLOR darkgoldenrod][B]Comprobar Dominio Vigente[/B][/COLOR]" visible="eq(-5,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=latest_domains_hdfull)"/>
+        <setting id="last_domain_hdfull1" type="action" label=" [COLOR goldenrod][B]Asociar Dominio Vigente[/B][/COLOR] [COLOR dodgerblue][B]dominioshdfull.com[/B][/COLOR]" visible="eq(-6,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=last_domain_hdfull)"/>
+        <setting id="show_credenciales_hdfull" type="action" label=" [COLOR cyan][B]Test Login Credenciales[/B][/COLOR]" visible="eq(-7,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=submnuctext&action=_credenciales_hdfull)"/>
+        <setting id="del_credenciales_hdfull" type="action" label=" [COLOR red][B]Eliminar Credenciales[/B][/COLOR]" visible="eq(-8,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=domains&action=del_datos_hdfull)"/>
+		<setting id="channel_hdfull_hdfull_username" type="text" label=" [COLOR white][B]HdFull Credencial Usuario[/B][/COLOR]" enable="eq(-9,false)" visible="eq(-9,true)" default=""/>
+		<setting id="channel_hdfull_hdfull_password" type="text" label=" [COLOR white][B]HdFull Credencial Contraseña[/B][/COLOR]" option="hidden" enable="eq(-10,false)" visible="eq(-10,true)" default=""/>
     </category>
 
     <category label="Play">
@@ -391,14 +404,16 @@
         <setting label="Avisos Servidores:" type="lsep"/>
 
         <setting id="parv_opc" type="bool" label="Opciones" default="false"/>
-        <setting id="show_help_gamovideo" type="action" label="Aviso [COLOR darkorange][B]Gamovideo[/B][/COLOR]" visible="eq(-1,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_gamovideo)"/>
-        <setting id="show_help_mega" type="action" label="Aviso [COLOR darkorange][B]Mega[/B][/COLOR]" visible="eq(-2,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_mega)"/>
-        <setting id="show_help_uptobox" type="action" label="Aviso [COLOR darkorange][B]Uptobox[/B][/COLOR]" visible="eq(-3,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_uptobox)"/>
-        <setting id="show_help_vidmoly" type="action" label="Aviso [COLOR darkorange][B]Vidmoly[/B][/COLOR]" visible="eq(-4,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_vidmoly)"/>
-        <setting id="show_help_voe" type="action" label="Aviso [COLOR darkorange][B]Voe[/B][/COLOR]" visible="eq(-5,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_voe)"/>
-        <setting id="show_help_waaw" type="action" label="Aviso [COLOR darkorange][B]Waaw[/B][/COLOR]" visible="eq(-6,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_waaw)"/>
-        <setting id="show_help_vias2" type="action" label="Aviso [COLOR darkorange][B]ResolveUrl[/B][/COLOR]" visible="eq(-7,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_vias_resolve)"/>
-        <setting id="show_help_vias" type="action" label="Aviso [COLOR darkorange][B]Youtube[/B][/COLOR]" visible="eq(-8,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_vias_youtube)"/>
+        <setting id="show_help_clicknupload" type="action" label="Aviso [COLOR darkorange][B]Clicknupload[/B][/COLOR]" visible="eq(-1,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_clicknupload)"/>
+        <setting id="show_help_gamovideo" type="action" label="Aviso [COLOR darkorange][B]Gamovideo[/B][/COLOR]" visible="eq(-2,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_gamovideo)"/>
+        <setting id="show_help_mega" type="action" label="Aviso [COLOR darkorange][B]Mega[/B][/COLOR]" visible="eq(-3,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_mega)"/>
+        <setting id="show_help_megaup" type="action" label="Aviso [COLOR darkorange][B]Megaup[/B][/COLOR]" visible="eq(-4,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_megaup)"/>
+        <setting id="show_help_uptobox" type="action" label="Aviso [COLOR darkorange][B]Uptobox[/B][/COLOR]" visible="eq(-5,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_uptobox)"/>
+        <setting id="show_help_vidmoly" type="action" label="Aviso [COLOR darkorange][B]Vidmoly[/B][/COLOR]" visible="eq(-6,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_vidmoly)"/>
+        <setting id="show_help_voe" type="action" label="Aviso [COLOR darkorange][B]Voe[/B][/COLOR]" visible="eq(-7,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_voe)"/>
+        <setting id="show_help_waaw" type="action" label="Aviso [COLOR darkorange][B]Waaw[/B][/COLOR]" visible="eq(-8,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_waaw)"/>
+        <setting id="show_help_vias2" type="action" label="Aviso [COLOR darkorange][B]ResolveUrl[/B][/COLOR]" visible="eq(-9,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_vias_resolve)"/>
+        <setting id="show_help_vias" type="action" label="Aviso [COLOR darkorange][B]Youtube[/B][/COLOR]" visible="eq(-10,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_vias_youtube)"/>
 
         <setting label="Servidores con Vías Alternativas y Adicionales:" type="lsep"/>
 
@@ -461,11 +476,12 @@
         <setting label="Proveedores:" type="lsep"/>
 
         <setting id="prvx_opc" type="bool" label="Opciones" default="false"/>
-        <setting id="show_help_providers" type="action" label="Información [COLOR aqua][B]Proveedores[/B][/COLOR] de proxies" visible="eq(-1,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_providers)"/>
-        <setting id="proxies_auto" type="bool" label="Proceso buscar [COLOR goldenrod][B]Automáticamente[/B][/COLOR] (solo si Proveedor Habitual 'Todos')" default="true" visible="eq(-2,true)"/>
-        <setting id="proxies_provider" type="enum" label="Proveedor [COLOR yellow][B]Habitual[/B][/COLOR] de proxies" values="spys.one|hidemy.name|httptunnel.ge|proxynova.com|free-proxy-list|spys.me|proxyscrape.com|proxyservers.pro|us-proxy.org|proxy-list.download|Todos|proxysource.org|silverproxy.xyz|dailyproxylists.com|sslproxies.org|clarketm|google-proxy.net|ip-adress.com|proxydb.net|hidester.com|geonode.com|mmpx12|roosterkid|almroot|shiftytr|mertguvencli" default="10" visible="eq(-3,true)"/>
-        <setting id="show_help_providers2" type="action" label="Información Lista [COLOR aquamarine][B]Ampliada de Proveedores[/B][/COLOR] de proxies" visible="eq(-4,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_providers2)"/>
-        <setting id="proxies_extended" type="bool" label="[COLOR gold][B]Ampliar[/B][/COLOR] la lista de Proveedores a seleccionar" default="false" visible="eq(-5,true)"/>
+        <setting id="show_res_providers" type="action" label="[COLOR paleturquoise][B]Resúmenes y Distribución[/B][/COLOR]" visible="eq(-1,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=submnuteam&action=resumen_proveedores)"/>
+        <setting id="show_help_providers" type="action" label="Información [COLOR aqua][B]Proveedores[/B][/COLOR] de proxies" visible="eq(-2,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_providers)"/>
+        <setting id="proxies_auto" type="bool" label="Proceso buscar [COLOR goldenrod][B]Automáticamente[/B][/COLOR] (solo si Proveedor Habitual 'Todos')" default="true" visible="eq(-3,true)"/>
+        <setting id="proxies_provider" type="enum" label="Proveedor [COLOR yellow][B]Habitual[/B][/COLOR] de proxies" values="spys.one|hidemy.name|httptunnel.ge|proxynova.com|free-proxy-list|spys.me|proxyscrape.com|proxyservers.pro|us-proxy.org|proxy-list.download|Todos|proxysource.org|silverproxy.xyz|dailyproxylists.com|sslproxies.org|clarketm|google-proxy.net|ip-adress.com|proxydb.net|hidester.com|geonode.com|mmpx12|roosterkid|almroot|shiftytr|mertguvencli" default="10" visible="eq(-4,true)"/>
+        <setting id="show_help_providers2" type="action" label="Información Lista [COLOR aquamarine][B]Ampliada de Proveedores[/B][/COLOR] de proxies" visible="eq(-5,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_providers2)"/>
+        <setting id="proxies_extended" type="bool" label="[COLOR gold][B]Ampliar[/B][/COLOR] la lista de Proveedores a seleccionar" default="false" visible="eq(-6,true)"/>
 
         <setting label="Filtrar Proveedores:" type="lsep"/>
 
@@ -493,7 +509,7 @@
         <setting id="proxies_validos" type="bool" label="Limitar la [COLOR yellow][B]Cantidad[/B][/COLOR] de proxies válidos" default="true" visible="eq(-4,true)"/>
         <setting id="proxies_memory" type="labelenum" label="Cantidad Máxima de proxies válidos" values="3|4|5|6|7|8|9" default="5" visible="eq(-5,true)"/>
         <setting id="proxies_erase" type="bool" label="Al gestionar los proxies [COLOR red][B]Auto-Eliminar[/B][/COLOR] los NO Válidos" default="true" visible="eq(-6,true)"/>
-        <setting id="proxies_help" type="bool" label="Añadir la opción [COLOR chartreuse][B]Ayuda[/B][/COLOR] (Información uso de proxies)" default="true" visible="eq(-7,true)"/>
+        <setting id="proxies_help" type="bool" label="Añadir opción [COLOR chartreuse][B]Ayuda[/B][/COLOR] (Información uso de proxies)" default="true" visible="eq(-7,true)"/>
 
         <setting label="Proceso Vías Alternativas:" type="lsep"/>
 
@@ -515,12 +531,14 @@
         <setting id="prvxb_opc" type="bool" label="Opciones" default="false"/>
         <setting id="proxies_list" type="bool" label="Habilitar la selección de su [COLOR yellow][B]Lista Personalizada[/B][/COLOR] (Lista-proxies.txt)" default="false" visible="eq(-1,true)"/>
 
-        <setting id="path_yourlist" type="text" label="[COLOR white][B]Ubicación por Defecto:[/B][/COLOR]" enable="false" visible="eq(-2,true)"/>
-        <setting id="path_yourlist1" type="text" label="Ruta: [COLOR white][B][I].../addon_data.../plugin.video.balandro[/I][/B][/COLOR]" enable="false" visible="eq(-3,true)"/>
+        <setting id="proxies_list_use" type="text" label="[COLOR white][B]Lista Personalizada Actual en Uso[/B][/COLOR]" enable="false" visible="eq(-2,true)" default=""/>
 
-        <setting id="proxies_yourlist" type="action" label="Información [COLOR goldenrod][B]Uso del fichero[/B][/COLOR] Personalizado" visible="eq(-4,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_yourlist)"/>
-        <setting id="proxies_yourlist" type="action" label="[COLOR chocolate][B]Visualizar[/B][/COLOR] su fichero Personalizado" visible="eq(-5,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_yourlist)"/>
-        <setting id="manto_yourlist" type="action" label="[COLOR red][B]Eliminar[/B][/COLOR] su fichero Personalizado" visible="eq(-6,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=manto_yourlist)"/>
+        <setting id="path_yourlist" type="text" label="[COLOR white][B]Ubicación por Defecto:[/B][/COLOR]" enable="false" visible="eq(-3,true)"/>
+        <setting id="path_yourlist1" type="text" label="Ruta: [COLOR white][B][I].../addon_data.../plugin.video.balandro[/I][/B][/COLOR]" enable="false" visible="eq(-4,true)"/>
+
+        <setting id="proxies_yourlist" type="action" label="Información [COLOR goldenrod][B]Uso del fichero[/B][/COLOR] Personalizado" visible="eq(-5,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_help_yourlist)"/>
+        <setting id="proxies_yourlist" type="action" label="[COLOR chocolate][B]Visualizar[/B][/COLOR] su fichero Personalizado" visible="eq(-6,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=show_yourlist)"/>
+        <setting id="manto_yourlist" type="action" label="[COLOR red][B]Eliminar[/B][/COLOR] su fichero Personalizado" visible="eq(-7,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=manto_yourlist)"/>
     </category>
 
     <category label="Torrents">
@@ -564,11 +582,12 @@
         <setting label="Proceso General:" type="lsep"/>
 
         <setting id="bus_opc" type="bool" label="Opciones" default="false"/>
-        <setting id="search_youtube" type="bool" label="Añadir la opción de búsquedas en [COLOR darksalmon][B]YouTube[/B][/COLOR]" default="true" visible="eq(-1,true)"/>
-        <setting id="search_trailers" type="bool" label="Añadir la opción de búsquedas en [COLOR darkgoldenrod][B]Tráilers[/B][/COLOR]" default="false" visible="eq(-2,true)"/>
-        <setting id="search_show_last" type="bool" label="Recordar Último Texto buscado" default="true" visible="eq(-3,true)"/>
-        <setting id="manto_textos" type="action" label="[COLOR red][B]Eliminar[/B][/COLOR] los Textos Memorizados" visible="eq(-4,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=manto_textos)"/>
-        <setting id="search_limit_by_channel" type="labelenum" label="Cuantos [COLOR cyan][B]Resultados[/B][/COLOR] se previsualizarán por canal" values="1|2|3|4|5|6|7|8|9|10" default="2" visible="eq(-5,true)"/>
+        <setting id="search_plslinks" type="bool" label="Añadir opción de búsquedas en [COLOR palegreen][B]Players Extras[/B][/COLOR] a través de [COLOR deepskyblue][B]IMDB Pls[/B][/COLOR]" default="true" visible="eq(-1,true)"/>
+        <setting id="search_youtube" type="bool" label="Añadir opción de búsquedas en [COLOR darksalmon][B]YouTube[/B][/COLOR]" default="true" visible="eq(-2,true)"/>
+        <setting id="search_trailers" type="bool" label="Añadir opción de búsquedas en [COLOR darkgoldenrod][B]Tráilers[/B][/COLOR]" default="false" visible="eq(-3,true)"/>
+        <setting id="search_show_last" type="bool" label="Recordar Último Texto buscado" default="true" visible="eq(-4,true)"/>
+        <setting id="manto_textos" type="action" label="[COLOR red][B]Eliminar[/B][/COLOR] los Textos Memorizados" visible="eq(-5,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=actions&action=manto_textos)"/>
+        <setting id="search_limit_by_channel" type="labelenum" label="Cuantos [COLOR cyan][B]Resultados[/B][/COLOR] se previsualizarán por canal" values="1|2|3|4|5|6|7|8|9|10" default="2" visible="eq(-6,true)"/>
 
         <setting label="Proceso Canales:" type="lsep"/>
 
@@ -614,7 +633,7 @@
         <setting label="Búsquedas en Canales con CloudFlare Protection:" type="lsep"/>
 
         <setting id="busc_opcp" type="bool" label="Opciones" default="false"/>
-        <setting id="search_no_channels_notices" type="action" label="Qué canales tienen [COLOR green][B]Aviso[/COLOR][COLOR red] CloudFlare [COLOR orangered]Protection[/B][/COLOR]" visible="eq(-1,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=channels_with_notice)"/>
+        <setting id="search_no_channels_notices" type="action" label="Qué Canales tienen [COLOR green][B]Aviso[/COLOR][COLOR red] CloudFlare [COLOR orangered]Protection[/B][/COLOR]" visible="eq(-1,true)" action="RunPlugin(plugin://plugin.video.balandro/?channel=helper&action=channels_with_notice)"/>
         <setting id="search_no_notices" type="bool" label="[COLOR goldenrod][B]Descartar[/B][/COLOR] las búsquedas en los canales con [COLOR green][B]Aviso[/COLOR][COLOR red] CloudFlare [COLOR orangered]Protection[/B][/COLOR]" default="false" visible="eq(-2,true)"/>
 
         <setting label="Búsquedas en Canales con Enlaces Cifrados:" type="lsep"/>
@@ -654,8 +673,8 @@
         <setting id="buse_opc" type="bool" label="Opciones" default="false"/>
         <setting id="sub_mnu_cfg_prox_search" type="bool" label="Añadir acceso a [COLOR moccasin][B]Personalizar Próximas Búsquedas[/B][/COLOR]" default="true" visible="eq(-1,true)"/>
         <setting id="search_dialog" type="bool" label="Activar [COLOR yellow][B]Buscar Exacto ó Parecido[/B][/COLOR] en los resultados de las Búsquedas" default="true" visible="eq(-2,true)"/>
-        <setting id="search_no_work_proxies" type="bool" label="[COLOR cyan][B]Notificar[/B][/COLOR] en qué canales No han funcionado los [COLOR red][B]Proxies[/B][/COLOR]" default="false" visible="eq(-3,true)"/>
-        <setting id="search_no_results_proxies" type="bool" label="Presentar en qué canales deberá obtener [COLOR red][B]Nuevamente Proxies[/B][/COLOR]" default="true" visible="eq(-4,true)"/>
+        <setting id="search_no_work_proxies" type="bool" label="[COLOR cyan][B]Notificar[/B][/COLOR] en qué Canales No han funcionado los [COLOR red][B]Proxies[/B][/COLOR]" default="false" visible="eq(-3,true)"/>
+        <setting id="search_no_results_proxies" type="bool" label="Presentar en qué Canales deberá obtener [COLOR red][B]Nuevamente Proxies[/B][/COLOR]" default="true" visible="eq(-4,true)"/>
         <setting id="search_no_results" type="bool" label="Presentar los canales [COLOR coral][B]Sin Resultados[/B][/COLOR] en la Búsqueda" default="false" visible="eq(-5,true)"/>
         <setting id="search_no_channels" type="bool" label="Notificar y Presentar los canales [COLOR goldenrod][B]Ignorados[/B][/COLOR] en la Búsqueda" default="false" visible="eq(-6,true)"/>
         <setting id="search_multithread" type="bool" label="Activar [COLOR gold][B]Multi Thread[/B][/COLOR] (ventana acceso Multi Canales)" default="true" visible="eq(-7,true)"/>
@@ -1071,7 +1090,6 @@
         <setting label="Balandro Fuente Desarrollo:" type="lsep"/>
         <setting id="_dfon" type="text" label="[COLOR white][B]Fuente: [I]https://github.com/repobal/[/I][/B][/COLOR]" enable="false"/>
         <setting id="_dfon0" type="text" label="[COLOR white][B]Acceso: Código Fuente Desarrollo[/B][/COLOR]" enable="false"/>
-
     </category>
 
 </settings>

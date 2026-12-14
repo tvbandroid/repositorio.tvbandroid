@@ -9,7 +9,9 @@ import os, re, base64
 
 from platformcode import config, logger, platformtools
 from core.item import Item
-from core import httptools, scrapertools, tmdb
+from core import httptools, scrapertools, servertools, tmdb
+
+from lib import serverpls
 
 
 host = 'https://www.vivatorrents.org/'
@@ -279,6 +281,30 @@ def findvideos(item):
     data = do_downloadpage(item.url)
 
     ses = 0
+
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
 
     if 'data-url' in data or 'data-lmt' in data:
         links = scrapertools.find_multiple_matches(data, '<span class="Num">(.*?)</span>.*?".*?data-url="(.*?)".*?data-lmt="(.*?)"')

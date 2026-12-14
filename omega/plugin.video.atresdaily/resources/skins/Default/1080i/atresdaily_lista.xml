@@ -1,0 +1,425 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lista con panel lateral de EspaKodi addons y Descargar EspaKodi, con los colores de
+     AtresDaily. La rellena list_screen.py. -->
+<window type="dialog">
+    <!-- Apunta a la X. Al cargar, la lista aún está vacía y no acepta el foco; onInit lo
+         lleva a la lista en cuanto hay filas. -->
+    <defaultcontrol>100</defaultcontrol>
+    <controls>
+
+        <control type="image">
+            <left>0</left><top>0</top><width>1920</width><height>1080</height>
+            <aspectratio>scale</aspectratio>
+            <texture background="true" fallback="special://home/addons/plugin.video.atresdaily/icon.jpg">special://home/addons/plugin.video.atresdaily/fanart.jpg</texture>
+        </control>
+        <control type="image">
+            <left>0</left><top>0</top><width>1920</width><height>1080</height>
+            <texture colordiffuse="F20F1216">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+        </control>
+        <control type="image">
+            <left>0</left><top>0</top><width>320</width><height>1080</height>
+            <texture colordiffuse="CC0B0F14">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+        </control>
+        <control type="image">
+            <left>320</left><top>0</top><width>320</width><height>1080</height>
+            <texture colordiffuse="880B0F14">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+        </control>
+
+        <!-- Cabecera. Nada pulsable pasa de x=1824, porque en un móvil de pantalla curva los
+             últimos 96 px del skin ya caen en la curva. -->
+        <control type="image">
+            <left>0</left><top>0</top><width>1920</width><height>104</height>
+            <texture colordiffuse="EE0B0F14">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+        </control>
+        <control type="image">
+            <left>0</left><top>104</top><width>1920</width><height>2</height>
+            <texture colordiffuse="FFFF9A1F">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+        </control>
+        <control type="image">
+            <left>96</left><top>24</top><width>56</width><height>56</height>
+            <aspectratio>keep</aspectratio>
+            <texture>special://home/addons/plugin.video.atresdaily/icon.jpg</texture>
+        </control>
+        <control type="label">
+            <left>168</left><top>26</top><width>620</width><height>52</height>
+            <font>font37</font>
+            <textcolor>FFF0F0F0</textcolor>
+            <aligny>center</aligny>
+            <label>$INFO[Window.Property(pl_titulo)]</label>
+        </control>
+        <control type="label">
+            <left>808</left><top>26</top><width>316</width><height>52</height>
+            <font>font12</font>
+            <textcolor>FF8A97A5</textcolor>
+            <aligny>center</aligny>
+            <label>$INFO[Window.Property(pl_sub)]</label>
+        </control>
+
+        <!-- Panel derecho con la explicación de la fila enfocada, leída del propio item. Ningún
+             Python sigue al foco, porque un hilo que lo hiciera congelaría todo el Python de Kodi
+             mientras instala un addon (ver list_screen.Pantalla._pintar). -->
+        <control type="image">
+            <left>1000</left><top>136</top><width>824</width><height>816</height>
+            <texture border="18" colordiffuse="B2080B0F">special://home/addons/plugin.video.atresdaily/resources/media/pill.png</texture>
+        </control>
+        <!-- Una línea. Kodi no mantiene una etiqueta de varias líneas dentro de su alto, y la
+             segunda se pintaría encima de la raya y del texto. Un nombre largo acaba en puntos. -->
+        <control type="label">
+            <left>1032</left><top>160</top><width>760</width><height>56</height>
+            <font>font36_title</font>
+            <textcolor>FFF0F0F0</textcolor>
+            <label>$INFO[Container(200).ListItem.Label]</label>
+        </control>
+        <control type="image">
+            <left>1032</left><top>226</top><width>760</width><height>2</height>
+            <texture colordiffuse="66FF9A1F">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+        </control>
+        <control type="textbox">
+            <left>1032</left><top>248</top><width>740</width><height>672</height>
+            <font>font12</font>
+            <textcolor>FFD8DDE3</textcolor>
+            <pagecontrol>300</pagecontrol>
+            <label>$INFO[Container(200).ListItem.Property(f_plot)]</label>
+        </control>
+        <control type="scrollbar" id="300">
+            <left>1792</left><top>248</top><width>20</width><height>672</height>
+            <orientation>vertical</orientation>
+            <showonepage>false</showonepage>
+            <!-- Hasta que su texto cambia por primera vez, el textbox no le dice a la barra cuánto
+                 mide y Kodi la empieza en 100 elementos en páginas de 10. Un panel vacío desde el
+                 principio enseñaría una barra sin nada que desplazar. -->
+            <visible>!String.IsEmpty(Container(200).ListItem.Property(f_plot))</visible>
+            <texturesliderbackground border="8" colordiffuse="18FFFFFF">special://home/addons/plugin.video.atresdaily/resources/media/pill.png</texturesliderbackground>
+            <texturesliderbar border="8" colordiffuse="99FF9A1F">special://home/addons/plugin.video.atresdaily/resources/media/pill.png</texturesliderbar>
+            <texturesliderbarfocus border="8" colordiffuse="FFFF9A1F">special://home/addons/plugin.video.atresdaily/resources/media/pill.png</texturesliderbarfocus>
+            <textureslidernib>special://home/addons/plugin.video.atresdaily/resources/media/transparent.png</textureslidernib>
+            <textureslidernibfocus>special://home/addons/plugin.video.atresdaily/resources/media/transparent.png</textureslidernibfocus>
+            <onleft>200</onleft>
+            <onright>300</onright>
+            <onup>300</onup>
+            <ondown>300</ondown>
+        </control>
+
+        <!-- Un textbox no acepta el foco, así que lo que pasa páginas con el mando es este botón
+             invisible encima del texto, como en DialogTextViewer. -->
+        <control type="button" id="301">
+            <left>1032</left><top>248</top><width>740</width><height>672</height>
+            <label></label>
+            <texturefocus>special://home/addons/plugin.video.atresdaily/resources/media/transparent.png</texturefocus>
+            <texturenofocus>special://home/addons/plugin.video.atresdaily/resources/media/transparent.png</texturenofocus>
+            <onclick>PageDown(300)</onclick>
+            <onup>PageUp(300)</onup>
+            <ondown>PageDown(300)</ondown>
+            <onleft>200</onleft>
+            <onright>301</onright>
+        </control>
+        <control type="image">
+            <left>1000</left><top>136</top><width>824</width><height>816</height>
+            <texture border="18" colordiffuse="FFFF9A1F">special://home/addons/plugin.video.atresdaily/resources/media/pill_borde.png</texture>
+            <visible>Control.HasFocus(301)</visible>
+        </control>
+
+        <!-- Barra de estado y leyenda del mando -->
+        <control type="image">
+            <left>0</left><top>968</top><width>1920</width><height>2</height>
+            <texture colordiffuse="33FF9A1F">special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+        </control>
+        <control type="label">
+            <left>96</left><top>986</top><width>1130</width><height>44</height>
+            <font>font14</font>
+            <textcolor>FFB8C2CE</textcolor>
+            <aligny>center</aligny>
+            <label>$INFO[Window.Property(pl_estado)]</label>
+        </control>
+        <control type="label">
+            <left>1250</left><top>986</top><width>574</width><height>44</height>
+            <font>font12</font>
+            <textcolor>FF8A97A5</textcolor>
+            <align>right</align>
+            <aligny>center</aligny>
+            <label>$INFO[Window.Property(pl_pista)]</label>
+            <visible>!Control.HasFocus(301)</visible>
+        </control>
+        <control type="label">
+            <left>1150</left><top>986</top><width>674</width><height>44</height>
+            <font>font12</font>
+            <textcolor>FF8A97A5</textcolor>
+            <align>right</align>
+            <aligny>center</aligny>
+            <label>[B]Arriba[/B] y [B]Abajo[/B] pasan página    ·    [B]Izquierda[/B] vuelve</label>
+            <visible>Control.HasFocus(301)</visible>
+        </control>
+
+        <!-- Lista. Filas de 116 px, que se pulsan con el dedo sin apuntar. -->
+        <control type="list" id="200">
+            <left>96</left><top>136</top><width>856</width><height>816</height>
+            <orientation>vertical</orientation>
+            <pagecontrol>-1</pagecontrol>
+            <scrolltime tween="cubic" easing="out">240</scrolltime>
+            <onup condition="Control.IsVisible(103)">103</onup>
+            <onup condition="!Control.IsVisible(103)">100</onup>
+            <ondown>200</ondown>
+            <onleft>200</onleft>
+            <onright>301</onright>
+            <animation effect="fade" start="0" end="100" time="300">WindowOpen</animation>
+            <animation effect="slide" start="-40,0" end="0,0" time="320" tween="cubic" easing="out">WindowOpen</animation>
+
+            <itemlayout width="856" height="116">
+                <control type="image">
+                    <left>0</left><top>6</top><width>856</width><height>104</height>
+                    <texture border="18" colordiffuse="12FFFFFF">special://home/addons/plugin.video.atresdaily/resources/media/pill.png</texture>
+                    <visible>!String.IsEqual(ListItem.Property(f_tipo),sep)</visible>
+                </control>
+                <control type="image">
+                    <left>32</left><top>34</top><width>48</width><height>48</height>
+                    <aspectratio>keep</aspectratio>
+                    <texture>$INFO[ListItem.Property(f_icono)]</texture>
+                    <visible>!String.IsEqual(ListItem.Property(f_tipo),sep)</visible>
+                </control>
+                <!-- Una fila sin pastilla ni valor a la derecha da ese ancho también a su nombre y a su
+                     pista, para no cortar a 400 px un nombre largo. -->
+                <control type="label">
+                    <left>104</left><top>26</top><width>400</width><height>34</height>
+                    <font>font14</font>
+                    <textcolor>FFD8DDE3</textcolor>
+                    <aligny>center</aligny>
+                    <label>$INFO[ListItem.Label]</label>
+                    <visible>!String.IsEqual(ListItem.Property(f_tipo),sep) + [!String.IsEmpty(ListItem.Property(f_pastilla)) | !String.IsEmpty(ListItem.Label2)]</visible>
+                </control>
+                <control type="label">
+                    <left>104</left><top>26</top><width>720</width><height>34</height>
+                    <font>font14</font>
+                    <textcolor>FFD8DDE3</textcolor>
+                    <aligny>center</aligny>
+                    <label>$INFO[ListItem.Label]</label>
+                    <visible>!String.IsEqual(ListItem.Property(f_tipo),sep) + String.IsEmpty(ListItem.Property(f_pastilla)) + String.IsEmpty(ListItem.Label2)</visible>
+                </control>
+                <control type="label">
+                    <left>104</left><top>60</top><width>400</width><height>28</height>
+                    <font>font12</font>
+                    <textcolor>FF6E7A88</textcolor>
+                    <aligny>center</aligny>
+                    <label>$INFO[ListItem.Property(f_pista)]</label>
+                    <visible>!String.IsEqual(ListItem.Property(f_tipo),sep) + [!String.IsEmpty(ListItem.Property(f_pastilla)) | !String.IsEmpty(ListItem.Label2)]</visible>
+                </control>
+                <control type="label">
+                    <left>104</left><top>60</top><width>720</width><height>28</height>
+                    <font>font12</font>
+                    <textcolor>FF6E7A88</textcolor>
+                    <aligny>center</aligny>
+                    <label>$INFO[ListItem.Property(f_pista)]</label>
+                    <visible>!String.IsEqual(ListItem.Property(f_tipo),sep) + String.IsEmpty(ListItem.Property(f_pastilla)) + String.IsEmpty(ListItem.Label2)</visible>
+                </control>
+                <control type="label">
+                    <left>520</left><top>32</top><width>304</width><height>52</height>
+                    <font>font14</font>
+                    <textcolor>FFB8C2CE</textcolor>
+                    <align>right</align>
+                    <aligny>center</aligny>
+                    <label>$INFO[ListItem.Label2]</label>
+                </control>
+
+                <control type="image">
+                    <left>564</left><top>32</top><width>260</width><height>52</height>
+                    <texture border="18" colordiffuse="FF3E9E63">special://home/addons/plugin.video.atresdaily/resources/media/pill.png</texture>
+                    <visible>String.IsEqual(ListItem.Property(f_estado),on)</visible>
+                </control>
+                <control type="image">
+                    <left>564</left><top>32</top><width>260</width><height>52</height>
+                    <texture border="18" colordiffuse="FFB4463A">special://home/addons/plugin.video.atresdaily/resources/media/pill.png</texture>
+                    <visible>String.IsEqual(ListItem.Property(f_estado),off)</visible>
+                </control>
+                <control type="image">
+                    <left>564</left><top>32</top><width>260</width><height>52</height>
+                    <texture border="18" colordiffuse="FF262E36">special://home/addons/plugin.video.atresdaily/resources/media/pill.png</texture>
+                    <visible>String.IsEqual(ListItem.Property(f_estado),gris)</visible>
+                </control>
+                <control type="label">
+                    <left>564</left><top>32</top><width>260</width><height>52</height>
+                    <font>font12</font>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <label>$INFO[ListItem.Property(f_pastilla)]</label>
+                </control>
+
+                <!-- Separador de sección: sin tarjeta, solo el título centrado -->
+                <control type="label">
+                    <left>0</left><top>34</top><width>856</width><height>48</height>
+                    <font>font12</font>
+                    <textcolor>FFFF9A1F</textcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <label>$INFO[ListItem.Label]</label>
+                    <visible>String.IsEqual(ListItem.Property(f_tipo),sep)</visible>
+                </control>
+            </itemlayout>
+
+            <focusedlayout width="856" height="116">
+                <control type="image">
+                    <left>0</left><top>6</top><width>856</width><height>104</height>
+                    <texture border="18" colordiffuse="3AFF9A1F">special://home/addons/plugin.video.atresdaily/resources/media/pill.png</texture>
+                    <visible>!String.IsEqual(ListItem.Property(f_tipo),sep)</visible>
+                </control>
+                <control type="image">
+                    <left>0</left><top>30</top><width>8</width><height>56</height>
+                    <texture border="4" colordiffuse="FFFF9A1F">special://home/addons/plugin.video.atresdaily/resources/media/pill.png</texture>
+                    <visible>!String.IsEqual(ListItem.Property(f_tipo),sep)</visible>
+                </control>
+                <control type="image">
+                    <left>32</left><top>34</top><width>48</width><height>48</height>
+                    <aspectratio>keep</aspectratio>
+                    <texture>$INFO[ListItem.Property(f_icono)]</texture>
+                    <visible>!String.IsEqual(ListItem.Property(f_tipo),sep)</visible>
+                </control>
+                <control type="label">
+                    <left>104</left><top>26</top><width>400</width><height>34</height>
+                    <font>font14</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <aligny>center</aligny>
+                    <scroll>true</scroll>
+                    <label>$INFO[ListItem.Label]</label>
+                    <visible>!String.IsEqual(ListItem.Property(f_tipo),sep) + [!String.IsEmpty(ListItem.Property(f_pastilla)) | !String.IsEmpty(ListItem.Label2)]</visible>
+                </control>
+                <control type="label">
+                    <left>104</left><top>26</top><width>720</width><height>34</height>
+                    <font>font14</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <aligny>center</aligny>
+                    <scroll>true</scroll>
+                    <label>$INFO[ListItem.Label]</label>
+                    <visible>!String.IsEqual(ListItem.Property(f_tipo),sep) + String.IsEmpty(ListItem.Property(f_pastilla)) + String.IsEmpty(ListItem.Label2)</visible>
+                </control>
+                <control type="label">
+                    <left>104</left><top>60</top><width>400</width><height>28</height>
+                    <font>font12</font>
+                    <textcolor>FFB8C2CE</textcolor>
+                    <aligny>center</aligny>
+                    <label>$INFO[ListItem.Property(f_pista)]</label>
+                    <visible>!String.IsEqual(ListItem.Property(f_tipo),sep) + [!String.IsEmpty(ListItem.Property(f_pastilla)) | !String.IsEmpty(ListItem.Label2)]</visible>
+                </control>
+                <control type="label">
+                    <left>104</left><top>60</top><width>720</width><height>28</height>
+                    <font>font12</font>
+                    <textcolor>FFB8C2CE</textcolor>
+                    <aligny>center</aligny>
+                    <label>$INFO[ListItem.Property(f_pista)]</label>
+                    <visible>!String.IsEqual(ListItem.Property(f_tipo),sep) + String.IsEmpty(ListItem.Property(f_pastilla)) + String.IsEmpty(ListItem.Label2)</visible>
+                </control>
+                <control type="label">
+                    <left>520</left><top>32</top><width>304</width><height>52</height>
+                    <font>font14</font>
+                    <textcolor>FFFF9A1F</textcolor>
+                    <align>right</align>
+                    <aligny>center</aligny>
+                    <label>$INFO[ListItem.Label2]</label>
+                </control>
+
+                <control type="image">
+                    <left>564</left><top>32</top><width>260</width><height>52</height>
+                    <texture border="18" colordiffuse="FF3E9E63">special://home/addons/plugin.video.atresdaily/resources/media/pill.png</texture>
+                    <visible>String.IsEqual(ListItem.Property(f_estado),on)</visible>
+                </control>
+                <control type="image">
+                    <left>564</left><top>32</top><width>260</width><height>52</height>
+                    <texture border="18" colordiffuse="FFB4463A">special://home/addons/plugin.video.atresdaily/resources/media/pill.png</texture>
+                    <visible>String.IsEqual(ListItem.Property(f_estado),off)</visible>
+                </control>
+                <control type="image">
+                    <left>564</left><top>32</top><width>260</width><height>52</height>
+                    <texture border="18" colordiffuse="FF262E36">special://home/addons/plugin.video.atresdaily/resources/media/pill.png</texture>
+                    <visible>String.IsEqual(ListItem.Property(f_estado),gris)</visible>
+                </control>
+                <control type="label">
+                    <left>564</left><top>32</top><width>260</width><height>52</height>
+                    <font>font12</font>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <label>$INFO[ListItem.Property(f_pastilla)]</label>
+                </control>
+
+                <!-- El separador también recibe el foco, para enseñar su texto en el panel. Sin
+                     fondo parecería que el foco se ha perdido. -->
+                <control type="image">
+                    <left>0</left><top>30</top><width>856</width><height>56</height>
+                    <texture border="18" colordiffuse="3AFF9A1F">special://home/addons/plugin.video.atresdaily/resources/media/pill.png</texture>
+                    <visible>String.IsEqual(ListItem.Property(f_tipo),sep)</visible>
+                </control>
+                <control type="image">
+                    <left>0</left><top>38</top><width>8</width><height>40</height>
+                    <texture border="4" colordiffuse="FFFF9A1F">special://home/addons/plugin.video.atresdaily/resources/media/pill.png</texture>
+                    <visible>String.IsEqual(ListItem.Property(f_tipo),sep)</visible>
+                </control>
+                <control type="label">
+                    <left>0</left><top>34</top><width>856</width><height>48</height>
+                    <font>font12</font>
+                    <textcolor>FFFFFFFF</textcolor>
+                    <align>center</align>
+                    <aligny>center</aligny>
+                    <label>$INFO[ListItem.Label]</label>
+                    <visible>String.IsEqual(ListItem.Property(f_tipo),sep)</visible>
+                </control>
+                <animation effect="zoom" start="100" end="102" center="428,58" time="180" tween="quadratic" easing="out">Focus</animation>
+                <animation effect="zoom" start="102" end="100" center="428,58" time="180" tween="quadratic" easing="out">UnFocus</animation>
+            </focusedlayout>
+        </control>
+
+        <!-- Botones de la cabecera. Solo se ven si quien abre la ventana los pide. El margen del
+             texto se fija aquí y no se deja al skin, que en EspaKodi pone 7 px por lado y cortaría
+             con puntos un texto como "Última versión web" (272 px en font13). -->
+        <control type="button" id="103">
+            <left>1136</left><top>22</top><width>300</width><height>60</height>
+            <font>font13</font>
+            <textoffsetx>6</textoffsetx>
+            <align>center</align>
+            <aligny>center</aligny>
+            <textcolor>FFB8C2CE</textcolor>
+            <focusedcolor>FFFFFFFF</focusedcolor>
+            <label>$INFO[Window.Property(pl_b1)]</label>
+            <texturefocus border="18" colordiffuse="66FF9A1F">special://home/addons/plugin.video.atresdaily/resources/media/pill.png</texturefocus>
+            <texturenofocus border="18" colordiffuse="14FFFFFF">special://home/addons/plugin.video.atresdaily/resources/media/pill.png</texturenofocus>
+            <visible>!String.IsEmpty(Window.Property(pl_b1))</visible>
+            <onup>103</onup>
+            <ondown>200</ondown>
+            <onleft>103</onleft>
+            <onright condition="Control.IsVisible(104)">104</onright>
+            <onright condition="!Control.IsVisible(104)">100</onright>
+        </control>
+        <control type="button" id="104">
+            <left>1444</left><top>22</top><width>300</width><height>60</height>
+            <font>font13</font>
+            <textoffsetx>6</textoffsetx>
+            <align>center</align>
+            <aligny>center</aligny>
+            <textcolor>FFB8C2CE</textcolor>
+            <focusedcolor>FFFFFFFF</focusedcolor>
+            <label>$INFO[Window.Property(pl_b2)]</label>
+            <texturefocus border="18" colordiffuse="66FF9A1F">special://home/addons/plugin.video.atresdaily/resources/media/pill.png</texturefocus>
+            <texturenofocus border="18" colordiffuse="14FFFFFF">special://home/addons/plugin.video.atresdaily/resources/media/pill.png</texturenofocus>
+            <visible>!String.IsEmpty(Window.Property(pl_b2))</visible>
+            <onup>104</onup>
+            <ondown>200</ondown>
+            <onleft>103</onleft>
+            <onright>100</onright>
+        </control>
+
+        <!-- La X va la última porque, si Kodi no puede enfocar el control por defecto, el foco
+             se lo queda el primero que lo acepte. -->
+        <control type="button" id="100">
+            <left>1752</left><top>22</top><width>72</width><height>60</height>
+            <font>font32</font>
+            <align>center</align>
+            <aligny>center</aligny>
+            <textcolor>FF8A97A5</textcolor>
+            <focusedcolor>FFFF9A1F</focusedcolor>
+            <label>X</label>
+            <texturefocus border="18" colordiffuse="66FF9A1F">special://home/addons/plugin.video.atresdaily/resources/media/pill.png</texturefocus>
+            <texturenofocus border="18" colordiffuse="14FFFFFF">special://home/addons/plugin.video.atresdaily/resources/media/pill.png</texturenofocus>
+            <onup>100</onup>
+            <ondown>200</ondown>
+            <onleft condition="Control.IsVisible(104)">104</onleft>
+            <onleft condition="!Control.IsVisible(104)">103</onleft>
+            <onright>100</onright>
+        </control>
+
+    </controls>
+</window>

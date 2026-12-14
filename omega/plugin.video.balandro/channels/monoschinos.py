@@ -515,9 +515,9 @@ def findvideos(item):
 
         post = {'acc': 'opt', 'i': encrypt}
 
-        data = do_downloadpage(host + 'ajax_pagination', post = post, headers = headers )
+        datap = do_downloadpage(host + 'ajax_pagination', post = post, headers = headers )
 
-        matches = re.compile('data-player="(.*?)"', re.DOTALL).findall(data)
+        matches = re.compile('data-player="(.*?)"', re.DOTALL).findall(datap)
 
         for url in matches:
             ses += 1
@@ -545,6 +545,25 @@ def findvideos(item):
 
             itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=url,
                                   language = lng, other = other, force_input = force_input ))
+
+    # ~ Descargas
+    bloque = scrapertools.find_single_match(data, '>Descargas<(.*?)>Sugerencias<')
+
+    matches = re.compile('href="(.*?)"', re.DOTALL).findall(bloque)
+
+    for url in matches:
+        if not url: continue
+
+        ses += 1
+
+        servidor = servertools.get_server_from_url(url)
+
+        other = ''
+        if servidor == 'various': other = servertools.corregir_other(url)
+        elif servidor == 'zures': other = servertools.corregir_zures(url)
+
+        itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, title = '', url = url,
+                              language ='Vose', other = other, age = 'D' ))
 
     if not itemlist:
         if not ses == 0:

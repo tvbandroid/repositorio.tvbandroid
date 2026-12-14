@@ -68,7 +68,8 @@ def series(item):
 
         title = title.split("<")[0].capitalize()
 
-        itemlist.append(item.clone( action='list_series', url=url, title=title, infoLabels = {'year': '-'}, text_color='moccasin' ))
+        itemlist.append(item.clone( action='list_series', url=url, title=title,
+                                    infoLabels = {'year': '-'}, text_color='moccasin' ))
 
         if len(itemlist) >= perpage: break
 
@@ -139,16 +140,17 @@ def list_all(item):
 
         plot = scrapertools.htmlclean(scrapertools.find_single_match(article, '<p>(.*?)</p>'))
 
-        itemlist.append(item.clone( action='findvideos', url=url, title=title, thumbnail=thumb, infoLabels = {'year': '-', 'plot': plot},
+        itemlist.append(item.clone( action='findvideos', url=url, title=title, thumbnail=thumb,
+                                    infoLabels = {'year': '-', 'plot': plot},
                                     contentType='movie', contentTitle=title, contentExtra='documentary' ))
 
     tmdb.set_infoLabels(itemlist)
 
     if itemlist:
-        next_page_link = scrapertools.find_single_match(data, '<span aria-current="page" class="page-numbers current">.*?href="(.*?)"')
+        next_page = scrapertools.find_single_match(data, '<span aria-current="page" class="page-numbers current">.*?href="(.*?)"')
 
-        if next_page_link:
-            itemlist.append(item.clone( title='Siguientes ...', action='list_all', url = next_page_link, text_color='coral' ))
+        if next_page:
+            itemlist.append(item.clone( title='Siguientes ...', action='list_all', url=next_page, text_color='coral' ))
 
     return itemlist
 
@@ -172,7 +174,9 @@ def list_top(item):
 
         title = title.replace('&#8230;', '').replace('&#8211;', '')
 
-        itemlist.append(item.clone( action='findvideos', url=url, title=title, infoLabels = {'year': '-'}, contentType='movie', contentTitle=title, contentExtra='documentary' ))
+        itemlist.append(item.clone( action='findvideos', url=url, title=title,
+                                    infoLabels = {'year': '-'},
+                                    contentType='movie', contentTitle=title, contentExtra='documentary' ))
 
         if len(itemlist) >= perpage: break
 
@@ -203,6 +207,8 @@ def findvideos(item):
     num_matches = len(matches)
 
     for url in matches:
+        if '/plugins/' in url: continue
+
         ses += 1
 
         if 'amazon-adsystem.com' in url:
@@ -213,7 +219,7 @@ def findvideos(item):
                 num_matches = num_matches - 1
                 continue
 
-        url = url.replace('&amp;', '&')
+        url = url.replace('&amp;', '&').replace('&#038;', '&')
 
         other = ''
         if num_matches > 1:
@@ -226,8 +232,9 @@ def findvideos(item):
 
         url = url.replace('/www.youtube-nocookie.com/', '/www.youtube.com/')
 
-        if servidor and servidor != 'directo':
-            itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=url, language = 'Esp', other = other ))
+        if servidor != 'directo':
+            itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=url,
+                                  language = 'Esp', other = other ))
 
     if not itemlist:
         matches = scrapertools.find_multiple_matches(data, '<strong>Watch:</strong>(.*?)</p>')
@@ -246,7 +253,8 @@ def findvideos(item):
                 i += 1
                 other = str(i)
 
-            itemlist.append(Item( channel = item.channel, action = 'play', title = '', server='youtube', url=url, language = 'Esp', other = other ))
+            itemlist.append(Item( channel = item.channel, action = 'play', title = '', server='youtube', url=url,
+                                  language = 'Esp', other = other ))
 
     if not itemlist:
         if not ses == 0:

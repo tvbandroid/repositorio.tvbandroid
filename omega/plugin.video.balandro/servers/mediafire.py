@@ -19,6 +19,9 @@ def get_video_url(page_url, url_referer=''):
     elif "Upload still in progress" in data:
         return "Archivo aún No disponible"
 
+    elif '<title>Just a moment...</title>' in data:
+        return 'CloudFlare Protection'
+
     matches = scrapertools.find_multiple_matches(data, "DownloadButtonAd-startDownload gbtnSecondary.*?href='([^']+)'")
     if not matches: matches = scrapertools.find_multiple_matches(data, 'Download file.*?data-scrambled-url="([^"]+)"')
 

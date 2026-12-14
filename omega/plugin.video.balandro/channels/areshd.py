@@ -4,7 +4,9 @@ import re
 
 from platformcode import config, logger, platformtools
 from core.item import Item
-from core import httptools, scrapertools, servertools, tmdb
+from core import httptools, scrapertools, servertools, jsontools, tmdb
+
+from lib import serverpls
 
 
 host = 'https://areshd.com/'
@@ -34,7 +36,7 @@ def mainlist_pelis(item):
 
     itemlist.append(item.clone( title = 'Buscar película ...', action = 'search', search_type = 'movie', text_color = 'deepskyblue' ))
 
-    itemlist.append(item.clone( title = 'Catálogo', action = 'list_all', url = host + 'peliculas', search_type = 'movie' ))
+    itemlist.append(item.clone( title = 'Catálogo', action = 'list_all', url = host + '_next/data/w7jD9bO9T53W11riRVYei/es/peliculas/pagina/', search_type = 'movie' ))
 
     itemlist.append(item.clone( title = 'Por género', action = 'generos', search_type = 'movie' ))
 
@@ -47,7 +49,7 @@ def mainlist_series(item):
 
     itemlist.append(item.clone( title = 'Buscar serie ...', action = 'search', search_type = 'tvshow', text_color = 'hotpink' ))
 
-    itemlist.append(item.clone( title = 'Catálogo', action = 'list_all', url = host + 'series', search_type = 'tvshow' ))
+    itemlist.append(item.clone( title = 'Catálogo', action = 'list_all', url = host + '_next/data/w7jD9bO9T53W11riRVYei/es/series/pagina/', search_type = 'tvshow' ))
 
     return itemlist
 
@@ -66,11 +68,11 @@ def generos(item):
     for url, title in matches:
         url = host[:-1] + url
 
-        itemlist.append(item.clone( title = title.capitalize(), action = 'list_all', url = url, text_color = 'deepskyblue' ))
+        itemlist.append(item.clone( title = title.capitalize(), action = 'list_gen', url = url, text_color = 'deepskyblue' ))
 
     if itemlist:
-        itemlist.append(item.clone( title = 'Documental', action = 'list_all', url = host + 'genero/documental', text_color = 'deepskyblue' ))
-        itemlist.append(item.clone( title = 'Western', action = 'list_all', url = host + 'genero/western', text_color = 'deepskyblue' ))
+        itemlist.append(item.clone( title = 'Documental', action = 'list_gen', url = host + 'genero/documental', text_color = 'deepskyblue' ))
+        itemlist.append(item.clone( title = 'Western', action = 'list_gen', url = host + 'genero/western', text_color = 'deepskyblue' ))
 
     return sorted(itemlist,key=lambda x: x.title)
 
@@ -79,56 +81,138 @@ def list_all(item):
     logger.info()
     itemlist = []
 
-    data = do_downloadpage(item.url)
+    if not item.page: item.page = 1
+
+    _url = item.url + str(item.page) + '.json?page=' + str(item.page)
+
+    data = do_downloadpage(_url)
+
+    # ~ la primera pagina no da el TOTAL
+    new_url = ''
+
+    if str(item.page) == '1':
+        if '/series/pagina/' in item.url:
+            new_url = item.url.split("pagina/")[0]
+            new_url = new_url + '.json'
+
+            data = do_downloadpage(new_url)
+
     data = re.sub(r'\n|\r|\t|\s{2}|&nbsp;', '', data)
 
-    bloque = scrapertools.find_single_match(data, '</h1>(.*?)>Copyright ©')
+    jdata = jsontools.load(data)
 
-    matches = scrapertools.find_multiple_matches(bloque, '<a class="Posters-link"(.*?)</div></div>')
+    bloque = scrapertools.find_single_match(str(jdata), "(.*?)'pages':")
+
+    bloque = bloque.replace('}}]', '}},')
+
+    matches = scrapertools.find_multiple_matches(str(bloque), "{'titles': {'name':(.*?)}},")
 
     for match in matches:
-        url = scrapertools.find_single_match(match, ' href="(.*?)"')
+        match = match.strip()
 
-        title = scrapertools.find_single_match(match, '<img alt="(.*?)"')
+        title = scrapertools.find_single_match(str(match), "'(.*?)'")
+        title = title.replace('"},', '')
+
+        url = scrapertools.find_single_match(str(match), "'url': {'slug': '(.*?)'")
 
         if not url or not title: continue
 
-        title = title.replace('&#x27;m', "'m").replace('&#x27;s', "'s").strip()
+        _name = scrapertools.find_single_match(str(match), "'slug': {'name': '(.*?)'")
 
-        url = host[:-1] + url
+        if not _name: continue
 
-        thumb = scrapertools.find_single_match(match, 'srcSet=".*?url=(.*?)&amp;')
+        thumb = scrapertools.find_single_match(str(match), "{'poster': '(.*?)'")
 
-        year = scrapertools.find_single_match(match, '<p>.*? ( <!-- -->(.*?)<!-- -->')
+        year = scrapertools.find_single_match(str(match), "'releaseDate': '(.*?)-")
         if not year: year = '-'
 
-        tipo = 'movie' if '/pelicula/' in url else 'tvshow'
-        sufijo = '' if item.search_type != 'all' else tipo
+        plot = scrapertools.find_single_match(str(match), "'overview': '(.*?)'")
+
+        tipo = 'movie' if 'movies/' in url else 'tvshow'
 
         if tipo == 'movie':
             if not item.search_type == "all":
                 if item.search_type == "tvshow": continue
 
-            itemlist.append(item.clone( action='findvideos', url=url, title=title, thumbnail=thumb, fmt_sufijo=sufijo,
-                                        contentType = 'movie', contentTitle = title, infoLabels={'year': year} ))
+            _peli = host + 'pelicula/' + _name
+
+            itemlist.append(item.clone( action='findvideos', url=_peli, title=title, thumbnail=thumb,
+                                        contentType = 'movie', contentTitle = title, infoLabels={'year': year, 'plot': plot} ))
 
         if tipo == 'tvshow':
             if not item.search_type == "all":
                 if item.search_type == "movie": continue
 
-            itemlist.append(item.clone( action='temporadas', url=url, title=title, thumbnail=thumb, fmt_sufijo=sufijo,
+            _serie = host + 'serie/' + _name
+
+            itemlist.append(item.clone( action='temporadas', url=_serie, title=title, thumbnail=thumb,
                                         contentType = 'tvshow', contentSerieName = title, infoLabels={'year': year} ))
 
     tmdb.set_infoLabels(itemlist)
 
     if itemlist:
-        next_url = scrapertools.find_single_match(data, '<span class="page-link current">.*?<a href="(.*?)"')
+        if "'pages':" in str(jdata):
+            last = scrapertools.find_single_match(str(jdata), "'pages':(.*?)},").strip()
 
-        if next_url:
-            if '/pagina/' in next_url:
-                next_url = host[:-1] + next_url
+            if last:
+                if "," in last: last = scrapertools.find_single_match(last, "(.*?),").strip()
 
-                itemlist.append(item.clone( title = 'Siguientes ...', url = next_url, action = 'list_all', text_color = 'coral' ))
+                try: last = int(last)
+                except: last = ''
+
+            if not new_url: act_url = item.url.split("/pagina/")[0]
+            else: act_url = scrapertools.find_single_match(_url, "(.*?)/pagina/")
+
+            if act_url:
+                next_page = act_url + '/pagina/'
+
+                new_page = item.page + 1
+
+                if last:
+                    if new_page <= last:
+                        itemlist.append(item.clone( title = 'Siguientes ...', url = next_page, page = new_page,
+                                                    action='list_all', text_color = 'coral' ))
+
+    return itemlist
+
+
+def list_gen(item):
+    logger.info()
+    itemlist = []
+
+    data = do_downloadpage(item.url)
+    data = re.sub(r'\n|\r|\t|\s{2}|&nbsp;', '', data)
+
+    bloque = scrapertools.find_single_match(data,'>Peliculas<(.*?)>Copyright')
+
+    matches = re.compile('<a class="Posters-link"(.*?)</div></div></div>', re.DOTALL).findall(bloque)
+
+    for article in matches:
+        title = scrapertools.find_single_match(article, '<img alt="(.*?)"')
+
+        url = scrapertools.find_single_match(article, 'href="(.*?)"')
+
+        if not url or not title: continue
+
+        thumb = scrapertools.find_single_match(article, 'src="(.*?)"')
+
+        thumb = host[:1] + thumb.replace('&amp;', '&')
+
+        url = host[:-1] + url
+
+        itemlist.append(item.clone( action='findvideos', url=url, title=title, thumbnail=thumb,
+                                    contentType='movie', contentTitle=title, infoLabels={'year': '-'} ))
+
+    tmdb.set_infoLabels(itemlist)
+
+    if itemlist:
+        if '<div class="nav-links">' in data:
+            next_page = scrapertools.find_single_match(data, '<div class="nav-links">.*?<span class="page-link current">.*?<a href="(.*?)".*?</nav>')
+
+            if next_page:
+                if '/pagina/' in next_page:
+                    next_page = host[:-1] + next_page
+                    itemlist.append(item.clone( title = 'Siguientes ...', url = next_page, action = 'list_gen', text_color='coral' ))
 
     return itemlist
 
@@ -269,6 +353,30 @@ def findvideos(item):
 
     ses = 0
 
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
+
     i = 0
 
     for bloque in bloques:
@@ -348,11 +456,57 @@ def play(item):
     return itemlist
 
 
+def list_search(item):
+    logger.info()
+    itemlist = []
+
+    data = do_downloadpage(item.url)
+    data = re.sub(r'\n|\r|\t|\s{2}|&nbsp;', '', data)
+
+    bloque = scrapertools.find_single_match(data,'Resultados de búsqueda(.*?)>Copyright')
+
+    matches = re.compile('<a class="Posters-link"(.*?)</div></div></div>', re.DOTALL).findall(bloque)
+
+    for article in matches:
+        title = scrapertools.find_single_match(article, '<img alt="(.*?)"')
+
+        url = scrapertools.find_single_match(article, 'href="(.*?)"')
+
+        if not url or not title: continue
+
+        thumb = scrapertools.find_single_match(article, 'src="(.*?)"')
+
+        thumb = host[:1] + thumb.replace('&amp;', '&')
+
+        url = host[:-1] + url
+
+        tipo = 'tvshow' if '/serie/' in url else 'movie'
+        sufijo = '' if item.search_type != 'all' else tipo
+
+        if tipo == 'movie':
+            if item.search_type != 'all':
+                if item.search_type == 'tvshow': continue
+
+            itemlist.append(item.clone( action='findvideos', url=url, title=title, thumbnail=thumb, fmt_sufijo = sufijo,
+                                        contentType='movie', contentTitle=title, infoLabels={'year': '-'} ))
+
+        if tipo == 'tvshow':
+            if item.search_type != 'all':
+                if item.search_type == 'movie': continue
+
+            itemlist.append(item.clone( action = 'temporadas', url = url, title = title, thumbnail = thumb, fmt_sufijo = sufijo,
+                                        contentType = 'tvshow', contentSerieName = title, infoLabels={'year': '-'} ))
+
+    tmdb.set_infoLabels(itemlist)
+
+    return itemlist
+
+
 def search(item, texto):
     logger.info()
     try:
         item.url = host + 'search/' + texto.replace(" ", "+")
-        return list_all(item)
+        return list_search(item)
     except:
         import sys
         for line in sys.exc_info():

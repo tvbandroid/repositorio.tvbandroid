@@ -134,14 +134,15 @@ def list_all(item):
         season = 1
 
         if 'Temporada' in title or 'Season' in title:
-            if '2nd' in title: season = 2
-            elif '3rd' in title: season = 3
-            elif '4th' in title: season = 4
-            elif '5th' in title: season = 5
-            elif '6th' in title: season = 6
-            elif '7th' in title: season = 7
-            elif '8th' in title: season = 8
-            elif '9th' in title: season = 9
+            if '2nd' in title or 'Season 2' in title: season = 2
+            elif '3rd' in title or 'Season 3' in title: season = 3
+            elif '4th' in title or 'Season 4' in title: season = 4
+            elif '5th' in title or 'Season 5' in title: season = 5
+            elif '6th' in title or 'Season 6' in title: season = 6
+            elif '7th' in title or 'Season 7' in title: season = 7
+            elif '8th' in title or 'Season 8' in title: season = 8
+            elif '9th' in title or 'Season 9' in title: season = 9
+
             else:
                season = scrapertools.find_single_match(title, 'Temporada (.*?) ').strip()
                if not season: season = scrapertools.find_single_match(title, 'Season(.*?)Capítulo').strip()
@@ -242,14 +243,15 @@ def list_last(item):
             season = 1
 
             if 'Temporada' in title or 'Season' in title:
-                if '2nd' in title: season = 2
-                elif '3rd' in title: season = 3
-                elif '4th' in title: season = 4
-                elif '5th' in title: season = 5
-                elif '6th' in title: season = 6
-                elif '7th' in title: season = 7
-                elif '8th' in title: season = 8
-                elif '9th' in title: season = 9
+                if '2nd' in title or 'Season 2' in title: season = 2
+                elif '3rd' in title or 'Season 3' in title: season = 3
+                elif '4th' in title or 'Season 4' in title: season = 4
+                elif '5th' in title or 'Season 5' in title: season = 5
+                elif '6th' in title or 'Season 6' in title: season = 6
+                elif '7th' in title or 'Season 7' in title: season = 7
+                elif '8th' in title or 'Season 8' in title: season = 8
+                elif '9th' in title or 'Season 9' in title: season = 9
+
                 else:
                    season = scrapertools.find_single_match(title, 'Temporada (.*?) ').strip()
                    if not season: season = scrapertools.find_single_match(title, 'Season(.*?)Capítulo').strip()
@@ -308,7 +310,19 @@ def last_epis(item):
         SerieName = corregir_SerieName(title)
 
         temp = scrapertools.find_single_match(match, '<span class="ClB">(.*?)x')
-        if not temp: temp = 1
+
+        if not temp:
+            temp = 1
+
+            if 'Temporada' in title or 'Season' in title:
+                if '2nd' in title or 'Season 2' in title: temp = 2
+                elif '3rd' in title or 'Season 3' in title: temp = 3
+                elif '4th' in title or 'Season 4' in title: temp = 4
+                elif '5th' in title or 'Season 5' in title: temp = 5
+                elif '6th' in title or 'Season 6' in title: temp = 6
+                elif '7th' in title or 'Season 7' in title: temp = 7
+                elif '8th' in title or 'Season 8' in title: temp = 8
+                elif '9th' in title or 'Season 9' in title: temp = 9
 
         epis = scrapertools.find_single_match(match, '<b class="e">Episodio (.*?)</b>').strip()
         if not epis: epis = 1
@@ -320,6 +334,8 @@ def last_epis(item):
         title = title.replace('Season', '[COLOR tan]Temp.[/COLOR]').replace('season', '[COLOR tan]Temp.[/COLOR]')
 
         if 'Pelicula' in title: title = title.replace('Pelicula', '[COLOR deepskyblue]Pelicula[/COLOR]')
+        else:
+            title = str(temp) + 'x' + str(epis) + '  ' + title
 
         thumb = scrapertools.find_single_match(match, 'src="(.*?)"')
 
@@ -329,8 +345,10 @@ def last_epis(item):
 
         if not year: year = '-'
 
-        itemlist.append(item.clone( action='findvideos', url = url, title = title, thumbnail=thumb, infoLabels={'year': year},
-                                    contentSerieName = SerieName, contentType = 'episode', contentSeason=temp, contentEpisodeNumber=epis))
+        itemlist.append(item.clone( action='findvideos', url = url, title = title, thumbnail=thumb,
+                                    infoLabels={'year': year},
+                                    contentSerieName = SerieName, contentType = 'episode',
+                                    contentSeason=temp, contentEpisodeNumber=epis))
 
     tmdb.set_infoLabels(itemlist)
 
@@ -490,10 +508,8 @@ def findvideos(item):
 
             if '.eyJs' in encrypt: age = ''
 
-            elif 'POW_CHALLENGE' in data1:
-                cpow = scrapertools.find_single_match(data1, "POW_CHALLENGE\s*=\s*'([^']+)';" +
-                                                             "\s*\w*\s*POW_DIFFICULTY\s*=\s*(\d+);" +
-                                                             "\s*\w*\s*POW_SALT\s*=\s*'([^']+)';")
+            elif 'CHALLENGE' in data1:
+                cpow = scrapertools.find_single_match(data1, "CHALLENGE = '([^']+)';.*?SALT = '([^']+)';")
                 if cpow: age = ''
 
             if not config.get_setting('developer_mode', default=False):
@@ -611,13 +627,15 @@ def play(item):
                     url = ''
 
             elif item.cpow:
-                res_pow = {"challenge": item.cpow[0], "difficulty": int(item.cpow[1]), "salt": item.cpow[2]}
+                res_pow = {"challenge": item.cpow[0], "salt": item.cpow[1]}
 
                 resolve_pow = decrypters.decode_pow(res_pow)
-                aes_clave = resolve_pow.get("aes_key", "")
 
-                if aes_clave:
-                    url = decrypters.decode_decipher(crypto, aes_clave)
+                aes_clave = scrapertools.find_single_match(str(resolve_pow), "'aes_key':.*?'(.*?)'")
+
+                aes_clave = str(aes_clave).replace('^', '').strip()
+
+                if aes_clave: url = decrypters.decode_decipher(crypto, aes_clave)
 
         if not url:
             if bytes:

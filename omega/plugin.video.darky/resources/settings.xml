@@ -1,0 +1,77 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<settings version="1">
+  <section id="plugin.video.darky">    
+    <category id="telegram" label="30060">
+      <group id="telegram_account" label="30061">
+        <setting id="telegram_enabled" type="boolean" label="30062" help="30063">
+          <level>0</level>
+          <default>true</default>
+          <control type="toggle" />
+        </setting>
+        <setting id="telegram_login" type="action" label="30064" help="30065">
+          <level>0</level>
+          <control type="button" format="action">
+            <data>RunPlugin(plugin://plugin.video.darky/?mode=telegram_login)</data>
+            <close>true</close>
+          </control>
+        </setting>
+        <setting id="telegram_logout" type="action" label="30066" help="30067">
+          <level>0</level>
+          <control type="button" format="action">
+            <data>RunPlugin(plugin://plugin.video.darky/?mode=telegram_logout)</data>
+            <close>true</close>
+          </control>
+        </setting>
+      </group>
+    </category>
+    <category id="providers" label="30030">
+      <group id="custom_manifests" label="30055">
+        <setting id="custom_manifest_add" type="action" label="30052" help="30056">
+          <level>0</level>
+          <control type="button" format="action">
+            <data>RunPlugin(plugin://plugin.video.darky/?mode=add_custom_manifest)</data>
+            <close>true</close>
+          </control>
+        </setting>
+        <setting id="custom_manifest_add_debrid" type="action" label="30057" help="30058">
+          <level>0</level>
+          <control type="button" format="action">
+            <data>RunPlugin(plugin://plugin.video.darky/?mode=add_debrid_pair)</data>
+            <close>true</close>
+          </control>
+        </setting>
+        <setting id="custom_manifest_remove" type="action" label="30053" help="">
+          <level>0</level>
+          <control type="button" format="action">
+            <data>RunPlugin(plugin://plugin.video.darky/?mode=remove_custom_manifest)</data>
+            <close>true</close>
+          </control>
+        </setting>
+      </group>
+    </category>
+    <category id="general" label="30000">
+      <group id="tmdb" label="30001">
+        <setting id="language" type="string" label="30006" help="30007">
+          <level>0</level>
+          <default>es-ES</default>
+          <constraints>
+            <allowempty>false</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>30006</heading>
+          </control>
+        </setting>
+        <setting id="region" type="string" label="30008" help="30009">
+          <level>0</level>
+          <default>ES</default>
+          <constraints>
+            <allowempty>false</allowempty>
+          </constraints>
+          <control type="edit" format="string">
+            <heading>30008</heading>
+          </control>
+        </setting>
+      </group>
+    </category>
+  </section>
+</settings>

@@ -182,24 +182,27 @@ class Item(object):
         if name in ["contentTitle", "contentPlot", "plot", "contentSerieName", "contentType", "contentEpisodeTitle",
                     "contentSeason", "contentEpisodeNumber", "contentThumbnail", "show", "contentQuality", "quality"]:
             # ~ ...y actualizamos infoLables
-            if name == "contentTitle":
-                self.__dict__["infoLabels"]["title"] = value
-            elif name == "contentPlot" or name == "plot":
-                self.__dict__["infoLabels"]["plot"] = value
-            elif name == "contentSerieName" or name == "show":
-                self.__dict__["infoLabels"]["tvshowtitle"] = value
-            elif name == "contentType":
-                self.__dict__["infoLabels"]["mediatype"] = value
-            elif name == "contentEpisodeTitle":
-                self.__dict__["infoLabels"]["episodeName"] = value
-            elif name == "contentSeason":
-                self.__dict__["infoLabels"]["season"] = value
-            elif name == "contentEpisodeNumber":
-                self.__dict__["infoLabels"]["episode"] = value
-            elif name == "contentThumbnail":
-                self.__dict__["infoLabels"]["thumbnail"] = value
-            elif name == "contentQuality" or name == "quality":
-                self.__dict__["infoLabels"]["quality"] = value
+            try:
+                if name == "contentTitle":
+                    self.__dict__["infoLabels"]["title"] = value
+                elif name == "contentPlot" or name == "plot":
+                    self.__dict__["infoLabels"]["plot"] = value
+                elif name == "contentSerieName" or name == "show":
+                    self.__dict__["infoLabels"]["tvshowtitle"] = value
+                elif name == "contentType":
+                    self.__dict__["infoLabels"]["mediatype"] = value
+                elif name == "contentEpisodeTitle":
+                    self.__dict__["infoLabels"]["episodeName"] = value
+                elif name == "contentSeason":
+                    self.__dict__["infoLabels"]["season"] = value
+                elif name == "contentEpisodeNumber":
+                    self.__dict__["infoLabels"]["episode"] = value
+                elif name == "contentThumbnail":
+                    self.__dict__["infoLabels"]["thumbnail"] = value
+                elif name == "contentQuality" or name == "quality":
+                    self.__dict__["infoLabels"]["quality"] = value
+            except:
+                pass
 
         elif name == "duration":
             # ~ String q representa la duracion del video en segundos
@@ -213,6 +216,7 @@ class Item(object):
             if isinstance(value, dict):
                 value_defaultdict = InfoLabels(value)
                 self.__dict__["infoLabels"] = value_defaultdict
+
         if not isinstance(name, str): name = name.decode("utf-8", "strict")
         else:
             super(Item, self).__setattr__(name, value)
@@ -249,30 +253,33 @@ class Item(object):
         elif name in ["contentTitle", "contentPlot", "contentSerieName", "show", "contentType", "contentEpisodeTitle",
                       "contentSeason", "contentEpisodeNumber", "contentThumbnail", "plot", "duration",
                       "contentQuality", "quality"]:
-            if name == "contentTitle":
-                return self.__dict__["infoLabels"]["title"]
-            elif name == "contentPlot" or name == "plot":
-                return self.__dict__["infoLabels"]["plot"]
-            elif name == "contentSerieName" or name == "show":
-                return self.__dict__["infoLabels"]["tvshowtitle"]
-            elif name == "contentType":
-                ret = self.__dict__["infoLabels"]["mediatype"]
-                if ret == 'list' and self.__dict__.get("fulltitle", None):  # ~ retrocompatibilidad
-                    ret = 'movie'
-                    self.__dict__["infoLabels"]["mediatype"] = ret
-                return ret
-            elif name == "contentEpisodeTitle":
-                return self.__dict__["infoLabels"]["episodeName"]
-            elif name == "contentSeason":
-                return self.__dict__["infoLabels"]["season"]
-            elif name == "contentEpisodeNumber":
-                return self.__dict__["infoLabels"]["episode"]
-            elif name == "contentThumbnail":
-                return self.__dict__["infoLabels"]["thumbnail"]
-            elif name == "contentQuality" or name == "quality":
-                return self.__dict__["infoLabels"]["quality"]
-            else:
-                return self.__dict__["infoLabels"][name]
+            try:
+                if name == "contentTitle":
+                    return self.__dict__["infoLabels"]["title"]
+                elif name == "contentPlot" or name == "plot":
+                    return self.__dict__["infoLabels"]["plot"]
+                elif name == "contentSerieName" or name == "show":
+                    return self.__dict__["infoLabels"]["tvshowtitle"]
+                elif name == "contentType":
+                    ret = self.__dict__["infoLabels"]["mediatype"]
+                    if ret == 'list' and self.__dict__.get("fulltitle", None):  # ~ retrocompatibilidad
+                        ret = 'movie'
+                        self.__dict__["infoLabels"]["mediatype"] = ret
+                    return ret
+                elif name == "contentEpisodeTitle":
+                    return self.__dict__["infoLabels"]["episodeName"]
+                elif name == "contentSeason":
+                    return self.__dict__["infoLabels"]["season"]
+                elif name == "contentEpisodeNumber":
+                    return self.__dict__["infoLabels"]["episode"]
+                elif name == "contentThumbnail":
+                    return self.__dict__["infoLabels"]["thumbnail"]
+                elif name == "contentQuality" or name == "quality":
+                    return self.__dict__["infoLabels"]["quality"]
+                else:
+                   return self.__dict__["infoLabels"][name]
+            except:
+                pass
 
         # ~ valor por defecto para el resto de atributos
         else:

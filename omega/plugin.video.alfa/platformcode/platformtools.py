@@ -2007,8 +2007,19 @@ def play_video(item, strm=False, force_direct=False, autoplay=False):
     ver = config.get_platform(True)['num_version']
     ver = int(ver)
     logger.info('Kodi version {}'.format(str(ver)))
+
+    # Si el vídeo se va a reproducir vía Proxy, la url viene base64
+    try:
+        import re
+        import base64
+        padding = '=' * ((4 - len(mediaurl.rstrip('|').split("/")[-1]) % 4) % 4)
+        mediaurl_proxy = base64.urlsafe_b64decode(mediaurl.rstrip('|').split("/")[-1] + padding).decode('utf-8')
+        mediaurl_proxy = re.sub(r"[\&|\?]__cpo\=[^$]+$", "", mediaurl_proxy)
+    except Exception:
+        mediaurl_proxy = mediaurl
+
     if (
-        (ver >= 18) and (mpd or ".m3u8" in mediaurl) and \
+        (ver >= 18) and (mpd or ".m3u8" in mediaurl_proxy) and \
         (config.get_setting('inputstream_mode', default=0) == 1 or force_inputstream == "adaptive" or mpd) and \
         force_inputstream != "none" and force_inputstream != "ffmpegdirect"
     ):
@@ -2041,15 +2052,15 @@ def play_video(item, strm=False, force_direct=False, autoplay=False):
             xlistitem.setProperty(setaddon, addon_name)
             logger.info('{}={}'.format(setaddon, addon_name))
 
-            if "|" in mediaurl:
-                mediaurl, headers = mediaurl.split("|", 1)
+            if "|" in mediaurl_proxy:
+                mediaurl_proxy, headers = mediaurl_proxy.split("|", 1)
                 setInputstreamProp(addon_name, xlistitem, "stream_headers", headers)
                 if ver >= 20:
                     setInputstreamProp(addon_name, xlistitem, "manifest_headers", headers)
             
             if ver >= 20:
-                if "?" in mediaurl:
-                    mediaurl, params = mediaurl.split("?", 1)
+                if "?" in mediaurl_proxy:
+                    mediaurl_proxy, params = mediaurl_proxy.split("?", 1)
                     setInputstreamProp(addon_name, xlistitem, "manifest_params", params)
                     setInputstreamProp(addon_name, xlistitem, "stream_params", params)
 
@@ -2070,7 +2081,7 @@ def play_video(item, strm=False, force_direct=False, autoplay=False):
                 sound=False
             )
     elif (
-        (ver > 18) and (".mp4" in mediaurl or ".m3u8" in mediaurl) and \
+        (ver > 18) and (".mp4" in mediaurl_proxy or ".m3u8" in mediaurl_proxy) and \
         (config.get_setting('inputstream_mode', default=0) == 2 or force_inputstream == "ffmpegdirect") and \
         force_inputstream != "none"
     ):

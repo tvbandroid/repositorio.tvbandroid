@@ -16,7 +16,7 @@ kwargs = {'set_tls': None, 'set_tls_min': False, 'retries_cloudflare': 5, 'ignor
 def test_video_exists(page_url):
     logger.info("(page_url='%s')" % page_url)
     
-    global data
+    global data, response
     # kwargs['headers'] = {
                          # 'Referer': ref,
                          # 'Origin': ref
@@ -25,7 +25,8 @@ def test_video_exists(page_url):
                          # 'Sec-Fetch-Site': 'cross-site',
                          # 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64; rv:137.0) Gecko/20100101 Firefox/137.0'
                         # }
-    data = httptools.downloadpage(page_url, **kwargs).data
+    response = httptools.downloadpage(page_url, **kwargs)
+    data = response.data
     if data.get('message', ''):
         return False, "[429men] El fichero no existe o ha sido borrado"
     return True, ""

@@ -6,6 +6,8 @@ from platformcode import config, logger, platformtools
 from core.item import Item
 from core import httptools, scrapertools, servertools, tmdb
 
+from lib import serverpls
+
 
 host = 'https://verpeliculasultra.com/'
 
@@ -222,6 +224,30 @@ def findvideos(item):
 
     ses = 0
 
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
+
     for match in matches:
         ses += 1
 
@@ -230,6 +256,9 @@ def findvideos(item):
         url = scrapertools.find_single_match(data, lng + '.*?data-src="(.*?)"')
 
         if not url: continue
+
+        if '/powvideo.' in url: continue
+        elif '/streamplay.' in url: continue
 
         if match == 'ts11' or match == 'ts1': lang = 'Esp'
         elif match == 'ts21' or match == 'ts2': lang = 'Lat'

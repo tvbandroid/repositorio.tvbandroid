@@ -1,0 +1,97 @@
+AtresDaily - Addon para Kodi
+Código original desarrollado por RubénSDFA1laberot.
+Las partes de terceros se detallan en la sección EXCEPCIONES.
+
+Repositorios oficiales:
+  - https://github.com/fullstackcurso   (Repositorio principal de AtresDaily)
+  - https://github.com/espakodi 
+
+================================================================================
+                          EXENCIÓN DE RESPONSABILIDAD
+================================================================================
+
+Este software se proporciona "TAL CUAL" (as is), sin garantías de ningún tipo,
+ni expresas ni implícitas. El autor no se hace responsable del uso que los
+usuarios finales hagan de esta herramienta.
+
+AtresDaily no tiene relación alguna con Team Kodi ni con las plataformas
+mencionadas en el código fuente. AtresDaily no aloja ni distribuye material
+protegido por derechos de autor.
+
+================================================================================
+                          AVISO DE ATRIBUCIÓN (NOTICE)
+================================================================================
+
+AtresDaily ha sido creado por RubénSDFA1laberot (a excepción de las partes de
+terceros indicadas en la sección EXCEPCIONES).
+
+La licencia GPL, si redistribuyes o modificas este código, ya te obliga a:
+  1. Mantener todas las cabeceras de copyright y avisos de atribución.
+  2. Incluir esta licencia completa.
+  3. Indicar claramente qué archivos has modificado y la fecha de modificación.
+
+Como favor, no como condición de la licencia, se ruega enlazar a los
+repositorios del creador para salvaguardar su autoría técnica.
+
+Si los cambios introducidos no son lo suficientemente significativos como para
+constituir una obra derivada independiente, te rogamos que contribuyas al
+proyecto original en lugar de fragmentar el desarrollo y la comunidad.
+
+================================================================================
+                       LICENCIA GPL-2.0-or-later
+================================================================================
+
+This program is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 2 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along
+with this program; if not, write to the Free Software Foundation, Inc.,
+51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+
+Full license text: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+
+================================================================================
+                       COMPONENTES DE TERCEROS
+================================================================================
+
+El archivo dm_gujal.py contiene código derivado del proyecto
+plugin.video.dailymotion_com de Gujal00
+(https://github.com/Gujal00/Kodi-Official), distribuido bajo GPL-3.0.
+La cláusula "or later" de la licencia de AtresDaily permite incluir este
+componente; el conjunto resultante se distribuye como GPL-3.0+.
+
+La WebApp incluye hls.js (webapp/static/js/vendor/hls.min.js), reproductor HLS
+de Dailymotion Inc. y de los colaboradores del proyecto hls.js, distribuido bajo
+licencia Apache-2.0 (https://github.com/video-dev/hls.js/blob/master/LICENSE).
+
+================================================================================
+                       RECURSOS GRÁFICOS Y MARCA
+================================================================================
+
+Los recursos gráficos (iconos, fanart, logotipos) y la marca "AtresDaily" son
+propiedad exclusiva del autor y NO se distribuyen bajo GPL: se reservan todos
+los derechos. Las obras derivadas no pueden usar estos recursos ni la marca
+"AtresDaily" sin permiso escrito del autor, y deben aportar sus propias imágenes
+y un nombre distintivo.
+
+================================================================================
+                      AGRADECIMIENTOS Y COMUNIDAD
+================================================================================
+
+Este proyecto da visibilidad activa a otros proyectos, repositorios y
+desarrolladores de la comunidad a través de los canales oficiales del mismo.
+
+En caso de utilizar ideas o lógica derivadas de este proyecto, se solicita
+mencionar la fuente original como buena práctica.
+
+Si se considera que este proyecto se ha inspirado en otro sin el
+reconocimiento adecuado, se invita a contactar con el autor para
+resolver cualquier posible discrepancia. Este proyecto respeta el trabajo ajeno
+y no tiene intención de atribuirse méritos ajenos.

@@ -42,7 +42,7 @@ def import_libs(module):
     addon_xml = filetools.read(filetools.join(path, "addon.xml"))
 
     if addon_xml:
-        require_addons = scrapertools.find_multiple_matches(addon_xml, '(<import addon="[^"]+"[^\/]+\/>)')
+        require_addons = scrapertools.find_multiple_matches(addon_xml, '(<import addon="[^"]+"[^\\/]+\\/>)')
         require_addons = list(filter(lambda x: not 'xbmc.python' in x and 'optional="true"' not in x, require_addons))
 
         for addon in require_addons:
@@ -96,8 +96,11 @@ def get_video_url(page_url, url_referer=''):
                 data = resp.data
                 break
 
-    if resp.code == 404:
+    if resp.code in [400, 404, 429]:
         return 'Archivo inexistente ó eliminado'
+
+    elif not resp.sucess:
+        return 'Posible Captcha'
 
     elif '/notice.php' in data:
         return 'Archivo inexistente ó eliminado'

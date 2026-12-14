@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+from core import urlparse as alfa_urlparse
 import sys
 import re
 
@@ -15,9 +16,9 @@ kwargs = {'set_tls': None, 'set_tls_min': False, 'retries_cloudflare': 6, 'ignor
 
 def test_video_exists(page_url):
     logger.info("(page_url='%s')" % page_url)
-    global host, server, data
+    global host, server, data, response
     domain = scrapertools.get_domain_from_url(page_url)
-    host = "https://%s" % domain
+    host = alfa_urlparse.urlunsplit(('https', u'{}'.format(domain), "", "", ""))
     server = domain.split(".")[-2]
    
     if "send" in server:
@@ -34,6 +35,7 @@ def test_video_exists(page_url):
 def get_video_url(page_url, video_password):
     logger.info("(page_url='%s')" % page_url)
     video_urls = []
+    global host, server, data, response
     soup = BeautifulSoup(data, "html5lib", from_encoding="utf-8")
     try:
         if soup.video.source:
@@ -51,7 +53,7 @@ def get_video_url(page_url, video_password):
                 url = "http:%s" % url
             
             url = urlparse.unquote(url)
-            url += "|Referer=%s" % page_url
+            url = alfa_urlparse.add_url_headers(url, {'Referer': u'{}'.format(page_url)})
             video_urls.append(["[%s] mp4" %(server), url])
         return video_urls
 
@@ -88,7 +90,8 @@ def get_video_url(page_url, video_password):
                 # logger.debug(kwargs['headers'])
                 # datos = httptools.downloadpage(post_url, post=post, **kwargs).json
                 # logger.debug(datos)
-            datos = httptools.downloadpage(m3u8_source, **kwargs).data
+            response = httptools.downloadpage(page_url, **kwargs)
+            datos = response.data
             if sys.version_info[0] >= 3 and isinstance(datos, bytes):
                 datos = "".join(chr(x) for x in bytes(datos))
             if datos:
@@ -97,7 +100,7 @@ def get_video_url(page_url, video_password):
                 for quality, url in matches_m3u8:
                     url =urlparse.urljoin(m3u8_source,url)
                     # url += "|Referer=%s" % host
-                    url += "|Referer=%s/&Origin=%s" % (host, host)
+                    url = alfa_urlparse.add_url_headers(url, {'Referer': u'{}/'.format(u'{}'.format(host)), 'Origin': u'{}'.format(host)})
                     video_urls.append(['[%s] %s' % (server,quality), url])
         else:
             # response = httptools.downloadpage(url, referer=host, **kwargs)
@@ -105,7 +108,7 @@ def get_video_url(page_url, video_password):
                 # url = httptools.downloadpage(url, follow_redirects=False).headers["location"]
             headers = httptools.default_headers.copy() 
             # if not "sexpester" in host:
-            url += "|%s&Referer=%s/&Origin=%s" % (urlparse.urlencode(headers), host,host)
+            url = alfa_urlparse.add_url_headers(url, headers, {'Referer': u'{}/'.format(u'{}'.format(host)), 'Origin': u'{}'.format(host)})
                 # url += "|Referer=%s/&Origin=%s" % (host, host)
             video_urls.append(["[%s] mp4" %(server), url])
     return video_urls

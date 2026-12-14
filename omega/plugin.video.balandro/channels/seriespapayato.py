@@ -6,6 +6,8 @@ from platformcode import config, logger, platformtools
 from core.item import Item
 from core import httptools, scrapertools, servertools, tmdb
 
+from lib import serverpls
+
 
 host = 'https://magistv24.com/'
 
@@ -220,8 +222,9 @@ def list_all(item):
         thumb = scrapertools.find_single_match(match, ' data-src="(.*?)"')
         if thumb.startswith('//'): thumb = 'https:' + thumb
 
-        year = scrapertools.find_single_match(match, ' <span class="Date">(.*?)</span>')
-        if not year: year = '-'
+        year = scrapertools.find_single_match(match, '<span class="year">(.*?)</span>')
+        if year: title = title.replace('(' + year + ')', '').strip()
+        else: year = '-'
 
         plot = scrapertools.find_single_match(match, '<p><p>(.*?)</p>')
         plot = scrapertools.htmlclean(plot)
@@ -471,12 +474,36 @@ def findvideos(item):
       'Sub Español': 'Vose',
       'Sub': 'Vose',
       'VOSE': 'Vose',
-      'Ingles':'VO'
+      'Ingles':'Vo'
       }
 
     data = do_downloadpage(item.url)
 
     ses = 0
+
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
 
     options = scrapertools.find_multiple_matches(data, 'href="#options-(.*?)">.*?<span class="server">(.*?)</span>')
 

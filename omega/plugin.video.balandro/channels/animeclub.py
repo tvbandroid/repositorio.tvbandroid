@@ -7,7 +7,7 @@ from core.item import Item
 from core import httptools, scrapertools, tmdb, servertools
 
 
-host = 'https://w2.tuanime.net/'
+host = 'https://vetuanime.net/'
 
 
 perpage = 25
@@ -15,7 +15,7 @@ perpage = 25
 
 def do_downloadpage(url, post=None, headers=None):
     # ~ por si viene de enlaces guardados
-    ant_hosts = ['https://ww1.tuanime.net/', 'https://ww2.tuanime.net/']
+    ant_hosts = ['https://ww1.tuanime.net/', 'https://ww2.tuanime.net/', 'https://w2.tuanime.net/']
 
     for ant in ant_hosts:
         url = url.replace(ant, host)
@@ -170,7 +170,7 @@ def last_epis(item):
 
         title = title.replace('Season', '[COLOR tan]Temp.[/COLOR]')
 
-        titulo = '[COLOR goldenrod]Epis. [/COLOR]' + str(epis) + ' ' + title.replace('Capítulo ' + str(epis), '').replace('Capitulo ' + str(epis), '').strip()
+        titulo = '[COLOR goldenrod]Epis. [/COLOR] ' + str(season) + 'x' + str(epis) + '  ' + title
 
         if url:
             itemlist.append(item.clone( action='findvideos', url = url, title = titulo, thumbnail=thumb, page = 0,

@@ -7,10 +7,16 @@ from core.item import Item
 from core import httptools, scrapertools, servertools
 
 
-host = 'http://www.absoluporn.com'
+host = 'https://www.absoluporn.com'
 
 
 def do_downloadpage(url, post=None, headers=None):
+    # ~ por si viene de enlaces guardados
+    ant_hosts = ['http://www.absoluporn.com']
+
+    for ant in ant_hosts:
+        url = url.replace(ant, host)
+
     data = httptools.downloadpage(url, post=post, headers=headers).data
     return data
 
@@ -32,16 +38,16 @@ def mainlist_pelis(item):
 
     itemlist.append(item.clone( title = 'Buscar vídeo ...', action = 'search', search_type = 'movie', search_video = 'adult', text_color = 'orange' ))
 
-    itemlist.append(item.clone( title = 'Catálogo', action = 'list_all', url = host  + '/en/wall-date-1.html' ))
+    itemlist.append(item.clone( title = 'Catálogo', action = 'list_all', url = host + '/fr/wall-date-1.html' ))
 
-    itemlist.append(item.clone( title = 'Más populares', action = 'list_all', url = host  + '/en/wall-main-1.html' ))
-    itemlist.append(item.clone( title = 'Más valorados', action = 'list_all', url = host  + '/en/wall-note-1.html' ))
+    itemlist.append(item.clone( title = 'Más populares', action = 'list_all', url = host + '/fr/wall-main-1.html' ))
+    itemlist.append(item.clone( title = 'Más valorados', action = 'list_all', url = host + '/fr/wall-note-1.html' ))
 
-    itemlist.append(item.clone( title = 'Long play', action = 'list_all', url = host  + '/en/wall-time-1.html' ))
+    itemlist.append(item.clone( title = 'Long play', action = 'list_all', url = host + '/fr/wall-time-1.html' ))
 
-    itemlist.append(item.clone( title = 'Por canal', action = 'canales', url = host + '/en' ))
+    itemlist.append(item.clone( title = 'Por canal', action = 'canales', url = host + '/fr' ))
 
-    itemlist.append(item.clone( title = 'Por categoría', action = 'categorias', url = host + '/en' ))
+    itemlist.append(item.clone( title = 'Por categoría', action = 'categorias', url = host + '/fr' ))
 
     return itemlist
 

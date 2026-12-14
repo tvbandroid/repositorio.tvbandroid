@@ -10,10 +10,12 @@ import re, os
 
 from platformcode import config, logger, platformtools
 from core.item import Item
-from core import httptools, scrapertools, tmdb
+from core import httptools, scrapertools, servertools, tmdb
+
+from lib import serverpls
 
 
-host = 'https://www43.mejortorrent.eu'
+host = 'https://www48.mejortorrent.eu'
 
 
 # ~ por si viene de enlaces guardados
@@ -31,7 +33,9 @@ ant_hosts = ['https://mejortorrent.app', 'https://mejortorrent.wtf', 'https://ww
              'https://www32.mejortorrent.eu', 'https://www33.mejortorrent.eu','https://www34.mejortorrent.eu',
              'https://www35.mejortorrent.eu', 'https://www36.mejortorrent.eu', 'https://www37.mejortorrent.eu',
              'https://www38.mejortorrent.eu', 'https://www39.mejortorrent.eu', 'https://www40.mejortorrent.eu',
-             'https://www41.mejortorrent.eu', 'https://www42.mejortorrent.eu']
+             'https://www41.mejortorrent.eu', 'https://www42.mejortorrent.eu', 'https://www43.mejortorrent.eu',
+             'https://www44.mejortorrent.eu', 'https://www45.mejortorrent.eu', 'https://www46.mejortorrent.eu',
+             'https://www47.mejortorrent.eu']
 
 
 domain = config.get_setting('dominio', 'mejortorrentapp', default='')
@@ -138,7 +142,7 @@ def acciones(item):
 
     itemlist.append(item_configurar_proxies(item))
 
-    itemlist.append(item.clone( channel='helper', action='show_help_prales', title='[B]Cual es su canal Principal[/B]', pral = True, text_color='turquoise' ))
+    itemlist.append(Item( channel='helper', action='show_help_mejortorrentapp', title='[COLOR aquamarine][B]Aviso[/COLOR] [COLOR green]Información[/B][/COLOR] canal', thumbnail=config.get_thumb('mejortorrentapp') ))
 
     itemlist.append(item.clone( channel='actions', action='show_old_domains', title='[COLOR coral][B]Historial Dominios[/B][/COLOR]', channel_id = 'mejortorrentapp' ))
 
@@ -350,11 +354,15 @@ def list_all(item):
             if '4K' in titulo: titulo = title.replace('[4K]', '').replace('4K', '').strip()
             elif '3D' in titulo: titulo = title.replace('[3D]', '').replace('3D', '').strip()
 
+            if thumb.startswith("//"): thumb = 'https:' + thumb
+
             itemlist.append(item.clone( action='findvideos', url=url, title=title, thumbnail=thumb, qualities=qlty,
                                         contentType='movie', contentTitle=titulo, infoLabels={'year': year} ))
 
         elif item.search_type == 'tvshow':
             SerieName = corregir_SerieName(title)
+
+            if thumb.startswith("//"): thumb = 'https:' + thumb
 
             if SerieName:
                 title = title.replace('Temporada', '[COLOR tan]Temp.[/COLOR]').replace('temporada', '[COLOR tan]Temp.[/COLOR]')
@@ -367,6 +375,8 @@ def list_all(item):
             else: titulo = title
 
             titulo = titulo.strip()
+
+            if thumb.startswith("//"): thumb = 'https:' + thumb
 
             itemlist.append(item.clone( action = 'episodios', url = url, title = title, thumbnail=thumb, qualities=qlty,
                                         contentType = 'movie', contentTitle = titulo, contentExtra = 'documentary', infoLabels={'year': year} ))
@@ -585,6 +595,32 @@ def findvideos(item):
 
     url = ''
 
+    ses = 0
+
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
+
     if item.search_type == 'movie':
         data = do_downloadpage(item.url)
 
@@ -596,9 +632,16 @@ def findvideos(item):
 
         return itemlist
 
+    ses += 1
+
     if not item.url.startswith(host): item.url = host + item.url
 
     itemlist.append(Item( channel = item.channel, action = 'play', title = '', url = item.url, server = 'torrent', language = lang ))
+
+    if not itemlist:
+        if not ses == 0:
+            platformtools.dialog_notification(config.__addon_name, '[COLOR tan][B]Sin enlaces Soportados[/B][/COLOR]')
+            return
 
     return itemlist
 
@@ -606,6 +649,10 @@ def findvideos(item):
 def play(item):
     logger.info()
     itemlist = []
+
+    if not item.server == 'torrent':
+        itemlist.append(item.clone( url = item.url, server = item.server ))
+        return itemlist
 
     if item.url.endswith('.torrent'):
         if config.get_setting('proxies', item.channel, default=''):

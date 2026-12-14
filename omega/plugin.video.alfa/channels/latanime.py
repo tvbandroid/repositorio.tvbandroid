@@ -3,6 +3,7 @@
 # -*- Created for Alfa Addon -*-
 # -*- By the Alfa Development Group -*-
 
+from core import urlparse as alfa_urlparse
 import sys
 PY3 = False
 if sys.version_info[0] >= 3: PY3 = True; unicode = str; unichr = chr; long = int; _dict = dict
@@ -54,7 +55,7 @@ normalize_pattern = '(?i)\s+(?:\(|)(iii|ii|iv' \
                                  +'|first season|second season|third season|fourth season)(?:\)|)'
 lang_pattern = '(?i)(?:\sLatino|\sCastellano|\s1080p|\sCatal(a|á)n|)(?:\s\+\sOva|)(?:\s-\sCapitulo\s\d+|)'
 
-finds = {'find': dict([('find_all', [{'tag': ['div'], 'class': ['col-md-4 col-lg-3 col-xl-2 col-6 my-3']}])]), 
+finds = {'find': dict([('find_all', [{'tag': ['div'], 'class': ['col-md-4 col-lg-3 col-xl-2 col-6 my-3']}])]),
          'categories': dict([('find_all', [{'tag': ['select'], 'class': ['form-select'], '@POS': [0], '@DO_SOUP': True},
                              {'tag': ['option']}])]),
          'search': {}, 
@@ -103,25 +104,25 @@ def mainlist(item):
     itemlist.append(Item(channel=item.channel, title='Últimos Episodios', url=host, action='list_all',
                          thumbnail=get_thumb('new episodes', auto=True), c_type='episodios'))
 
-    itemlist.append(Item(channel=item.channel, title='Últimos Animes', url=host, action='list_all',
-                         thumbnail=get_thumb('newest', auto=True), c_type='novedades'))
+    # itemlist.append(Item(channel=item.channel, title='Últimos Animes', url=host, action='list_all',
+                         # thumbnail=get_thumb('newest', auto=True), c_type='novedades'))
     
-    itemlist.append(Item(channel=item.channel, title='En Emisión', url=host + 'emision?p=1', action='list_all',
+    itemlist.append(Item(channel=item.channel, title='En Emisión', url=alfa_urlparse.build_url(host, 'emision', query='p=1'), action='list_all',
                          thumbnail=get_thumb('on air', auto=True), c_type='series'))
 
-    itemlist.append(Item(channel=item.channel, title='Directorio', url=host + tv_path, action='list_all',
+    itemlist.append(Item(channel=item.channel, title='Directorio', url=alfa_urlparse.urljoin(host, tv_path), action='list_all',
                          thumbnail=get_thumb('all', auto=True), c_type='series'))
 
-    itemlist.append(Item(channel=item.channel, title='Directorio por Año',  action='section', url=host + tv_path, 
+    itemlist.append(Item(channel=item.channel, title='Directorio por Año',  action='section', url=alfa_urlparse.urljoin(host, tv_path),
                          thumbnail=get_thumb('year', auto=True), extra='fecha', c_type='series'))
 
-    itemlist.append(Item(channel=item.channel, title='Directorio por Género',  action='section', url=host + tv_path, 
+    itemlist.append(Item(channel=item.channel, title='Directorio por Género',  action='section', url=alfa_urlparse.urljoin(host, tv_path),
                          thumbnail=get_thumb('genres', auto=True), extra='genero', c_type='series'))
 
-    itemlist.append(Item(channel=item.channel, title='Directorio por Letra',  action='section', url=host + tv_path, 
+    itemlist.append(Item(channel=item.channel, title='Directorio por Letra',  action='section', url=alfa_urlparse.urljoin(host, tv_path),
                          thumbnail=get_thumb('alphabet', auto=True), extra='letra', c_type='series'))
 
-    itemlist.append(Item(channel=item.channel, title='Directorio por Categoria',  action='section', url=host + tv_path, 
+    itemlist.append(Item(channel=item.channel, title='Directorio por Categoria',  action='section', url=alfa_urlparse.urljoin(host, tv_path),
                          thumbnail=get_thumb('categories', auto=True), extra='categoria', c_type='series'))
 
     itemlist.append(Item(channel=item.channel, title="Buscar...", action="search", url=host,
@@ -162,7 +163,7 @@ def section_matches(item, matches_int, **AHkwargs):
         # logger.error(elem)
         elem_json = {}
         elem_json['title'] = elem.find(text=True, recursive=False)
-        elem_json['url'] = item.url + '&' + item.extra + '=' + elem.get('value', '')
+        elem_json['url'] = alfa_urlparse.update_query(item.url, [(item.extra, elem.get('value', ''))])
         matches.append(elem_json.copy())
 
     return matches
@@ -170,18 +171,18 @@ def section_matches(item, matches_int, **AHkwargs):
 
 def list_all(item):
     logger.info()
-
+    
     findS = finds.copy()
-
+    
     if item.c_type == 'episodios':
         findS['find'] = dict([('find_all', [{'tag': ['div'], 'class': ['col-6 col-md-6 col-lg-3 mb-3']}])])
         findS['controls']['cnt_tot'] = 36
-
+    
     if item.c_type == 'novedades':
         findS['find'] = dict([('find', [{'tag': ['ul'], 'class': ['ps-0 row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 row-cols-xl-6 row-cols-xxl-6']}]), 
                               ('find_all', [{'tag': ['li'], 'class': ['col mb-4 ficha_efecto']}])])
         findS['controls']['cnt_tot'] = 10
-
+    
     return AlfaChannel.list_all(item, matches_post=list_all_matches, generictools=True, finds=findS, **kwargs)
 
 
@@ -198,7 +199,8 @@ def list_all_matches(item, matches_int, **AHkwargs):
         try:
             if item.c_type == 'episodios':
                 try:
-                    ext = elem.find("h2", class_="mt-3").get_text(strip=True)
+                    title = elem.find("h3") or elem.find("h2")
+                    ext = title.get_text(strip=True)
                     episode, elem_json['title'] = ext.split(' - ', 1)
                     episode = episode.replace('Episodio ', '')
                     elem_json['episode'] = int(episode or 1)
@@ -209,10 +211,12 @@ def list_all_matches(item, matches_int, **AHkwargs):
                     continue
                 elem_json['mediatype'] = 'episode'
             else:
-                if item.c_type == 'novedades':
-                    elem_json['title'] = elem.find("h3").get_text(strip=True)
-                else:
-                    elem_json['title'] = elem.find("h3", class_="my-1").get_text(strip=True)
+                title = elem.find("h3") or elem.find("h2")
+                elem_json['title'] = title.get_text(strip=True)
+                # if item.c_type == 'novedades':
+                    # elem_json['title'] = elem.find("h3").get_text(strip=True)
+                # else:
+                    # elem_json['title'] = elem.find("h2").get_text(strip=True)
                 info = elem.find("span", class_="opacity-75")
                 if info and re.search('(?i)Pel[i|í]cula', info.get_text(strip=True)):
                     elem_json['mediatype'] = 'movie'
@@ -279,11 +283,11 @@ def episodios(item):
 
 def episodesxseason(item, **AHkwargs):
     logger.info()
-
+    
     """ Aquí le decimos a qué función tienen que saltar para las películas de un solo vídeo """
     kwargs['matches_post_get_video_options'] = findvideos
     soup = AHkwargs.get('soup', '')
-
+    
     return AlfaChannel.episodes(item, data=soup, matches_post=episodesxseason_matches, **kwargs)
 
 
@@ -377,8 +381,9 @@ def search(item, texto, **AHkwargs):
 
     try:
         # https://docs.python.org/2/library/urllib.html#urllib.quote_plus (escapa los caracteres de la busqueda para usarlos en la URL)
+        _url_query_texto = texto
         texto = AlfaChannel.do_quote(texto, '', plus=True) 
-        item.url = item.url + "buscar?p=1&q=" + texto
+        item.url = alfa_urlparse.build_url(item.url, 'buscar', query=[('p', '1'), ('q', _url_query_texto)])
 
         if texto:
             item.c_type = 'search'

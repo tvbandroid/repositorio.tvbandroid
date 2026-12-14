@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 #------------------------------------------------------------
+from core import urlparse as alfa_urlparse
 import re
 
 from platformcode import config, logger
@@ -19,15 +20,15 @@ list_servers = ['gounlimited']
 canonical = {
              'channel': 'siska', 
              'host': config.get_setting("current_host", 'siska', default=''), 
-             'host_alt': ["http://siska.video/"], 
-             'host_black_list': [], 
+             'host_alt': ["https://siska.tv/"], 
+             'host_black_list': ["http://siska.video/"], 
              'pattern': ['itemprop="?url"?\s*content="?([^"|\s*]+)["|\s*]'], 
              'set_tls': True, 'set_tls_min': True, 'retries_cloudflare': 1, 'cf_assistant': False, 
              'CF': False, 'CF_test': False, 'alfa_s': True
             }
 host = canonical['host'] or canonical['host_alt'][0]
 
-##### MUCHO NETU
+#####  NETU   REVISAR FINDVIDEOS directo y patern canonical
 
 def mainlist(item):
     logger.info()
@@ -35,9 +36,9 @@ def mainlist(item):
 
     autoplay.init(item.channel, list_servers, list_quality)
 
-    itemlist.append(Item(channel=item.channel, title="Nuevos" , action="lista", url=host + "best_xvideos.php?views=month"))
-    itemlist.append(Item(channel=item.channel, title="Canal" , action="catalogo", url=host + "chanells.php"))
-    itemlist.append(Item(channel=item.channel, title="Categorias" , action="categorias", url=host + "category.php"))
+    itemlist.append(Item(channel=item.channel, title="Nuevos" , action="lista", url=alfa_urlparse.build_url(host, 'best_xvideos.php', query='views=month')))
+    itemlist.append(Item(channel=item.channel, title="Canal" , action="catalogo", url=alfa_urlparse.build_url(host, 'chanells.php')))
+    itemlist.append(Item(channel=item.channel, title="Categorias" , action="categorias", url=alfa_urlparse.build_url(host, 'category.php')))
     itemlist.append(Item(channel=item.channel, title="Buscar", action="search"))
 
     autoplay.show_option(item.channel, itemlist)
@@ -47,8 +48,9 @@ def mainlist(item):
 
 def search(item, texto):
     logger.info()
+    _url_query_texto = texto
     texto = texto.replace(" ", "+")
-    item.url = "%ssearch.php?s=%s&search=search" % (host, texto)
+    item.url = alfa_urlparse.build_url(host, 'search.php', query=[('s', u'{}'.format(_url_query_texto)), ('search', 'search')])
     try:
         return lista(item)
     except Exception:
@@ -99,6 +101,7 @@ def lista(item):
     itemlist = []
     data = httptools.downloadpage(item.url, canonical=canonical).data
     data = re.sub(r"\n|\r|\t|&nbsp;|<br>|<br/>", "", data)
+    
     patron = '<li class=\'pure-u-1-3.*?'
     patron += '<a title=\'[^\']+\' href=\'([^\']+)\'.*?'
     patron += 'duration\'>([^<]+)<.*?'
@@ -129,7 +132,9 @@ def findvideos(item):
     itemlist = []
     data = httptools.downloadpage(item.url, canonical=canonical).data
     data = re.sub(r'\n|\r|\t|&nbsp;|<br>|\s{2,}', "", data)
-    patron = '<iframe src="([^"]+)"'
+    
+    patron = '<div class="playerplace">.*?'
+    patron += '<iframe src="([^"]+)"'
     matches = re.compile(patron, re.DOTALL).findall(data)
     for url in matches:
         if ".xyz" not in url:

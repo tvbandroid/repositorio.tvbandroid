@@ -3,6 +3,7 @@
 # -*- Created for Alfa-addon -*-
 # -*- By the Alfa Develop Group -*-
 
+from core import urlparse as alfa_urlparse
 import sys
 PY3 = False
 if sys.version_info[0] >= 3: PY3 = True; unicode = str; unichr = chr; long = int; _dict = dict
@@ -27,7 +28,6 @@ canonical = {
              'host': config.get_setting("current_host", 'tubepelis', default=''), 
              'host_alt': ["https://www.tubepelis.com/"], 
              'host_black_list': [], 
-             # 'pattern_proxy': r'span\s*class="server"', 'proxy_url_test': 'pelicula/black-adam/', 
              # 'set_tls': None, 'set_tls_min': False, 'retries_cloudflare': 5, 'forced_proxy_ifnot_assistant': forced_proxy_opt, 
              # 'cf_assistant': False, 'CF_stat': True, 
              # 'CF': False, 'CF_test': False, 'alfa_s': True
@@ -40,25 +40,26 @@ host = canonical['host'] or canonical['host_alt'][0]
 timeout = 5
 kwargs = {}
 debug = config.get_setting('debug_report', default=False)
-movie_path = "ver/"
+movie_path = "pelicula/"
 tv_path = 'serie'
 language = ['LAT']
 url_replace = []
 
-finds = {'find': dict([('find', [{'tag': ['ul'], 'class': ['peliculas']}]), 
-                       ('find_all', [{'tag': ['li'], 'class': ['peli_bx']}])]),
-         'categories': dict([('find', [{'tag': ['ul'], 'class': ['icoscat']}]), 
-                             ('find_all', [{'tag': ['li']}])]), 
+finds = {
+         'find': {'find_all': [{'tag': ['div'], 'class': ['gap-3']}]},     #'id': re.compile(r"^browse_\d+")}]},
+         'categories': dict([('find', [{'tag': ['div'], 'class': ['gap-6']}]),
+                             ('find_all', [{'tag': ['a'], 'href': [re.compile(r"/categoria/[a-z-]+")]}])]),
          'search': {}, 
          'get_language': {'find': [{'tag': ['span'], 'class': ['lang']}]}, 
          'get_language_rgx': r'(?:flags\/||d{4}\/\d{2}\/)(\w+)\.(?:png|jpg|jpeg|webp)', 
          'get_quality': {}, 
          'get_quality_rgx': '', 
          'next_page': {}, 
-         'next_page_rgx': [['\/\d+', '/%s'], [r'page=\d+', 'page=%s']], 
-         'last_page': dict([('find', [{'tag': ['ul'], 'class': ['nav']}]), 
+         'next_page_rgx': [['&page=\d+', '&page=%s']], 
+         'last_page': {}, 
+         'last_page': dict([('find', [{'tag': ['nav'], 'aria-label': ['Paginacion']}]), 
                             ('find_all', [{'tag': ['a'], '@POS': [-1], 
-                                           '@ARG': 'href', '@TEXT': '(?:=|/)(\d+)'}])]), 
+                                           '@ARG': 'href', '@TEXT': r'page[/=](\d+)'}])]), 
          'year': {'find': [{'tag': ['span'], 'class': ['year']}], 'get_text': [{'tag': '', '@STRIP': True, '@TEXT': r'(\d+)'}]}, 
          'season_episode': {}, 
          'seasons': {'find_all': [{'tag': ['li'], 'class': ['sel-temp']}]}, 
@@ -72,7 +73,7 @@ finds = {'find': dict([('find', [{'tag': ['ul'], 'class': ['peliculas']}]),
          'plot': {}, 
          'findvideos': {'find_all': [{'tag': ['div'], 'id': re.compile(r"^ms\d+")}]}, 
          'title_clean': [[r'(?i)TV|Online|(4k-hdr)|(fullbluray)|4k| - 4k|(3d)|miniserie|\s*\(\d{4}\)', ''],
-                         [r'[\(|\[]\s*[\)|\]]', '']],
+                         [r'[\(|\[]\s*[\)|\]]', ''], [r'folder', '']],
          'quality_clean': [['(?i)proper|unrated|directors|cut|repack|internal|real-*|extended|masted|docu|super|duper|amzn|uncensored|hulu', '']],
          'language_clean': [], 
          'url_replace': [], 
@@ -91,16 +92,18 @@ def mainlist(item):
     
     autoplay.init(item.channel, list_servers, list_quality)
     
-    itemlist.append(Item(channel=item.channel, title='En cartelera', action='list_all', url=host + 'pelicula/ultimas-peliculas/cartelera/?page=1', #
+    itemlist.append(Item(channel=item.channel, title='Estrenos', action='list_all', url=alfa_urlparse.build_url(host, 'estrenos.html', query='q=&a=8&page=1'), #
                          thumbnail=get_thumb('movies', auto=True), c_type='peliculas'))
-    itemlist.append(Item(channel=item.channel, title='Peliculas', action='list_all', url=host + '?page=1', #
+    itemlist.append(Item(channel=item.channel, title='Peliculas', action='list_all', url=alfa_urlparse.build_url(host, 'buscar/', query='q=&a=0&sort=recent&page=1'), #
                          thumbnail=get_thumb('movies', auto=True), c_type='peliculas'))
-    itemlist.append(Item(channel=item.channel, title='Mas Vistas', action='list_all', url=host + 'pelicula/peliculas-mas-vistas/?page=1', #
+    itemlist.append(Item(channel=item.channel, title='Mas Vistas', action='list_all', url=alfa_urlparse.build_url(host, 'buscar/', query='q=&a=0&sort=views&page=1'), #
                          thumbnail=get_thumb('movies', auto=True), c_type='peliculas'))
-    itemlist.append(Item(channel=item.channel, title='Recien Agregadas', action='list_all', url=host + 'pelicula/ultimas-peliculas/?page=1', #
+    itemlist.append(Item(channel=item.channel, title='Mejor Valoradas', action='list_all', url=alfa_urlparse.build_url(host, 'buscar/', query='q=&a=0&sort=rating&page=1'), #
                          thumbnail=get_thumb('movies', auto=True), c_type='peliculas'))
-    itemlist.append(Item(channel=item.channel, title="Géneros", action="section", url=host, 
+    itemlist.append(Item(channel=item.channel, title="Géneros", action="section", url=host + "categorias/", 
                          thumbnail=get_thumb('genres', auto=True), extra='generos'))
+    itemlist.append(Item(channel=item.channel, title="Año", action="anno", url=host, 
+                         thumbnail=get_thumb('year', auto=True), extra='generos'))
     itemlist.append(Item(channel=item.channel, title="Buscar...", action="search", url=host,
                          thumbnail=get_thumb("search", auto=True),  c_type='search'))
     
@@ -114,17 +117,61 @@ def mainlist(item):
 def section(item):
     logger.info()
     
-    findS = finds.copy()
-    findS['url_replace'] = [['($)', '1']]
+    return AlfaChannel.section(item, matches_post=section_matches, **kwargs)
+
+
+def section_matches(item, matches_int, **AHkwargs):
+    logger.info()
+    matches = []
     
-    return AlfaChannel.section(item, finds=findS, **kwargs)
+    findS = AHkwargs.get('finds', finds)
+    
+    for elem in matches_int:
+        
+        elem_json = {}
+        
+        try:
+            url = elem.get("href", '')
+            elem_json['url'] = alfa_urlparse.build_url(url, query=[('sort', 'recent'), ('page', '1')])
+            elem_json['title'] = elem.find(class_='line-clamp-1').get_text(strip=True).replace('folder', '')
+                                                                
+            if elem.img: elem_json['thumbnail'] = elem.img.get('data-thumb_url', '') or elem.img.get('data-original', '') \
+                                                                                     or elem.img.get('data-src', '') \
+                                                                                     or elem.img.get('src', '')
+        
+        except Exception:
+            logger.error(elem)
+            logger.error(traceback.format_exc())
+            continue
+        
+        if not elem_json['url']: continue
+        matches.append(elem_json.copy())
+    
+    return matches
+
+
+def anno(item):
+    logger.info()
+    from datetime import datetime
+    
+    itemlist = []
+    
+    now = datetime.now()
+    year = int(now.year)
+    while year >= 1937:
+        itemlist.append(item.clone(title="%s" %year, action="list_all", url= alfa_urlparse.build_url(item.url, 'ano/%s.html' %year, query=[('sort', 'recent'), ('page', '1')]), c_type='peliculas'))
+        year -= 1
+    
+    return itemlist
 
 
 def list_all(item):
     logger.info()
-
-    # return AlfaChannel.list_all(item, **kwargs)
-    return AlfaChannel.list_all(item, matches_post=list_all_matches, **kwargs)
+    
+    findS = finds.copy()
+    item.last_page = 9999
+    
+    return AlfaChannel.list_all(item, finds=findS, matches_post=list_all_matches, **kwargs)
 
 
 def list_all_matches(item, matches_int, **AHkwargs):
@@ -138,25 +185,22 @@ def list_all_matches(item, matches_int, **AHkwargs):
         #logger.error(elem)
         
         try:
+            if "item-center" in elem['class']: continue
             elem_json['url'] = elem.a.get("href", "")
             if item.c_type == 'peliculas' and tv_path in elem_json['url']: continue
             # if item.c_type == 'series' and movie_path in elem_json['url']: continue
-            elem_json['title'] = elem.a.get("title", "")
+            elem_json['title'] = elem.img.get("alt", "")
             elem_json['thumbnail'] = elem.img['src']
-            # elem_json['thumbnail'] = elem_json['thumbnail']["data-lazy-src"] if elem_json['thumbnail']\
-                                               # .has_attr("data-lazy-src") else elem_json['thumbnail']["src"]
-            # AlfaChannel.get_language_and_set_filter(elem, elem_json)
-            # if elem.find('span', class_="Qlty"): elem_json['quality'] = '*%s' % elem.find('span', class_="Qlty").get_text(strip=True)
-            elem_json['year'] = ''
-        except:
+            elem_json['year'] = elem.find('div', class_='tp-movie-meta').find('span').get_text(strip=True) if elem.find('div', class_='tp-movie-meta').find('span') else ''
+        except Exception:
             logger.error(elem)
             logger.error(traceback.format_exc())
             continue
-
+        
         if not elem_json['url']: continue
-
+        
         matches.append(elem_json.copy())
-
+    
     return matches
 
 
@@ -183,7 +227,7 @@ def findvideos_matches(item, matches_int, langs, response, **AHkwargs):
             elem_json['url'] = AlfaChannel.convert_url_base64(url, '')
             elem_json['server'] = ''
             elem_json['language'] = ''
-        except:
+        except Exception:
             logger.error(server)
             logger.error(elem)
             logger.error(traceback.format_exc())
@@ -192,25 +236,26 @@ def findvideos_matches(item, matches_int, langs, response, **AHkwargs):
         if not elem_json['url']: continue
         
         matches.append(elem_json.copy())
-
+    
     return matches, langs
 
 
 def actualizar_titulos(item):
     logger.info()
     #Llamamos al método que actualiza el título con tmdb.find_and_set_infoLabels
-
+    
     return AlfaChannel.do_actualizar_titulos(item)
 
 
 def search(item, texto, **AHkwargs):
     logger.info()
     kwargs.update(AHkwargs)
-
+    
     try:
+        _url_query_texto = texto
         texto = texto.replace(" ", "+")
-        item.url = '%sbuscar/?q=%s&page=1' % (item.url, texto)
-
+        item.url = alfa_urlparse.build_url(item.url, 'buscar/', query=[('q', u'{}'.format(_url_query_texto)), ('sort', 'recent'), ('page', '1')])
+        
         if texto:
             item.c_type = "search"
             item.texto = texto
@@ -218,7 +263,7 @@ def search(item, texto, **AHkwargs):
         else:
             return []
     # Se captura la excepción, para no interrumpir al buscador global si un canal falla
-    except:
+    except Exception:
         for line in sys.exc_info():
             logger.error("%s" % line)
         return []

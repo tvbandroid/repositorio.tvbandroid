@@ -34,8 +34,6 @@ def mainlist_animes(item):
 
         config.set_setting('ses_pin', True)
 
-    itemlist.append(item.clone( action='acciones', title= '[B]Acciones[/B] [COLOR plum](si no hay resultados)[/COLOR]', text_color='goldenrod' ))
-
     itemlist.append(item.clone( title = 'Buscar anime ...', action = 'search', search_type = 'all', text_color='springgreen' ))
 
     itemlist.append(item.clone( title = 'Catálogo', action = 'list_all', url = host + 'catalogo', search_type = 'tvshow' ))
@@ -152,14 +150,14 @@ def list_all(item):
             if not season:
                 season = 1
 
-                if '2nd' in title: season = 2
-                elif '3rd' in title: season = 3
-                elif '4th' in title: season = 4
-                elif '5th' in title: season = 5
-                elif '6th' in title: season = 6
-                elif '7th' in title: season = 7
-                elif '8th' in title: season = 8
-                elif '9th' in title: season = 9
+                if '2nd' in title or 'Season 2' in title: season = 2
+                elif '3rd' in title or 'Season 3' in title: season = 3
+                elif '4th' in title or 'Season 4' in title: season = 4
+                elif '5th' in title or 'Season 5' in title: season = 5
+                elif '6th' in title or 'Season 6' in title: season = 6
+                elif '7th' in title or 'Season 7' in title: season = 7
+                elif '8th' in title or 'Season 8' in title: season = 8
+                elif '9th' in title or 'Season 9' in title: season = 9
 
             SerieName = corregir_SerieName(title)
 
@@ -206,14 +204,14 @@ def last_epis(item):
 
         season = 1
 
-        if '2nd' in title: season = 2
-        elif '3rd' in title: season = 3
-        elif '4th' in title: season = 4
-        elif '5th' in title: season = 5
-        elif '6th' in title: season = 6
-        elif '7th' in title: season = 7
-        elif '8th' in title: season = 8
-        elif '9th' in title: season = 9
+        if '2nd' in title or 'Season 2' in title: season = 2
+        elif '3rd' in title or 'Season 3' in title: season = 3
+        elif '4th' in title or 'Season 4' in title: season = 4
+        elif '5th' in title or 'Season 5' in title: season = 5
+        elif '6th' in title or 'Season 6' in title: season = 6
+        elif '7th' in title or 'Season 7' in title: season = 7
+        elif '8th' in title or 'Season 8' in title: season = 8
+        elif '9th' in title or 'Season 9' in title: season = 9
 
         SerieName = corregir_SerieName(title)
 
@@ -223,9 +221,9 @@ def last_epis(item):
 
         thumb = scrapertools.find_single_match(match, 'src="(.*?)"')
 
-        title = '[COLOR goldenrod]Epis.[/COLOR] ' + str(epis) + ' ' + title
-
         title = title.replace('Season', '[COLOR tan]Temp.[/COLOR]').replace('season', '[COLOR tan]Temp.[/COLOR]')
+
+        title = '[COLOR goldenrod]Epis.[/COLOR] ' + str(season) + 'x' + str(epis) + '  ' + title
 
         url = host[:-1] + url
 

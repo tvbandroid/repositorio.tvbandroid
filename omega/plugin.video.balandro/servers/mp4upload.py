@@ -33,6 +33,10 @@ def get_video_url(page_url, url_referer=''):
     except:
         url = scrapertools.find_single_match(str(data), '"video/mp4".*?"(.*?)"')
 
+        if not url:
+            if '<video src="' in str(data):
+                url = scrapertools.find_single_match(str(data), '<video src="(.*?)"')
+
     if not url: url = scrapertools.find_single_match(data, '"file":"([^"]+)')
 
     if not url: url = scrapertools.find_single_match(data, 'src:"([^"]+)')

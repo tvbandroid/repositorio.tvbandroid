@@ -303,6 +303,7 @@ def set_infoLabels_item(item, seekTmdb=True, idioma_busqueda=tmdb_lang, lock=Non
         if item.infoLabels['thumbnail']: item.thumbnail = item.infoLabels['thumbnail']
         if item.infoLabels['fanart']: item.fanart = item.infoLabels['fanart']
         # ~ logger.debug('item post __leer_datos %s' % item.tostring())
+  
     if seekTmdb:
         # Comprobamos q tipo de contenido es...
         if item.contentType == 'movie':
@@ -312,82 +313,83 @@ def set_infoLabels_item(item, seekTmdb=True, idioma_busqueda=tmdb_lang, lock=Non
 
         texto_alternativo = item.contentTitleAlt # Título de peli/serie alternativo por si falla el principal
 
+        if item.contentType == 'tvshow':
         # Obtener y verificar season/episode válidos
-        if item.infoLabels['season']:
-            try:
-                numtemporada = int(item.infoLabels['season'])
-            except ValueError:
-                 # ~ logger.debug("El número de temporada no es válido")
-                return -1 * len(item.infoLabels)
-
-            if item.infoLabels['episode']:
+            if item.infoLabels['season']:
                 try:
-                    numepisodio = int(item.infoLabels['episode'])
+                    numtemporada = int(item.infoLabels['season'])
                 except ValueError:
-                    logger.debug("El número de episodio (%s) no es válido" % repr(item.infoLabels['episode']))
+                     # ~ logger.debug("El número de temporada no es válido")
                     return -1 * len(item.infoLabels)
 
-        if item.infoLabels['season']:
-            if lock:
-                lock.acquire()
-
-            if not otmdb_global or (item.infoLabels['tmdb_id'] and str(otmdb_global.result.get("id")) != item.infoLabels['tmdb_id']) \
-                                or (otmdb_global.texto_buscado and otmdb_global.texto_buscado != item.infoLabels['tvshowtitle']):
-                if item.infoLabels['tmdb_id']:
-                    otmdb_global = Tmdb(id_Tmdb=item.infoLabels['tmdb_id'], tipo=tipo_busqueda, idioma_busqueda=idioma_busqueda)
-                else:
-                    otmdb_global = Tmdb(texto_buscado=item.infoLabels['tvshowtitle'], texto_alternativo=texto_alternativo, tipo=tipo_busqueda,
-                                        idioma_busqueda=idioma_busqueda, year=item.infoLabels['year'])
-
-            temporada = None; episodio = None
-            if otmdb_global is not None: 
-                __leer_datos(otmdb_global)
                 if item.infoLabels['episode']:
-                    episodio = otmdb_global.get_episodio(numtemporada, numepisodio)
+                    try:
+                        numepisodio = int(item.infoLabels['episode'])
+                    except ValueError:
+                        logger.debug("El número de episodio (%s) no es válido" % repr(item.infoLabels['episode']))
+                        return -1 * len(item.infoLabels)
+
+            #if item.infoLabels['season']:
+                if lock:
+                    lock.acquire()
+
+                if not otmdb_global or (item.infoLabels['tmdb_id'] and str(otmdb_global.result.get("id")) != item.infoLabels['tmdb_id']) \
+                                    or (otmdb_global.texto_buscado and otmdb_global.texto_buscado != item.infoLabels['tvshowtitle']):
+                    if item.infoLabels['tmdb_id']:
+                        otmdb_global = Tmdb(id_Tmdb=item.infoLabels['tmdb_id'], tipo=tipo_busqueda, idioma_busqueda=idioma_busqueda)
+                    else:
+                        otmdb_global = Tmdb(texto_buscado=item.infoLabels['tvshowtitle'], texto_alternativo=texto_alternativo, tipo=tipo_busqueda,
+                                            idioma_busqueda=idioma_busqueda, year=item.infoLabels['year'])
+
+                temporada = None; episodio = None
+                if otmdb_global is not None: 
+                    __leer_datos(otmdb_global)
+                    if item.infoLabels['episode']:
+                        episodio = otmdb_global.get_episodio(numtemporada, numepisodio)
+                    else:
+                        temporada = otmdb_global.get_temporada(numtemporada)
+                        if not isinstance(temporada, dict):
+                            temporada = ast.literal_eval(temporada.decode('utf-8'))
+
+                if lock and lock.locked():
+                    lock.release()
+
+                if item.infoLabels['episode']:
+                    # Tenemos numero de temporada y numero de episodio validos... rellenar datos episodio
+                    item.infoLabels['mediatype'] = 'episode'
+                    if episodio:
+                        # ~ logger.debug(episodio)
+                        item.infoLabels['title'] = episodio['episodio_titulo']
+                        if episodio['episodio_sinopsis']:
+                            item.infoLabels['plot'] = episodio['episodio_sinopsis']
+                        if episodio['episodio_imagen']:
+                            item.infoLabels['poster_path'] = episodio['episodio_imagen']
+                            item.thumbnail = item.infoLabels['poster_path']
+                        if episodio['episodio_air_date']:
+                            item.infoLabels['aired'] = episodio['episodio_air_date']
+                        if episodio['episodio_vote_average']:
+                            item.infoLabels['rating'] = episodio['episodio_vote_average']
+                            item.infoLabels['votes'] = episodio['episodio_vote_count']
+
+                        return len(item.infoLabels)
+
                 else:
-                    temporada = otmdb_global.get_temporada(numtemporada)
-                    if not isinstance(temporada, dict):
-                        temporada = ast.literal_eval(temporada.decode('utf-8'))
+                    # Tenemos numero de temporada valido pero no numero de episodio... rellenar datos temporada
+                    item.infoLabels['mediatype'] = 'season'
+                    if temporada:
+                        # ~ logger.debug(temporada)
+                        if 'name' in temporada and temporada['name']:
+                            item.infoLabels['title'] = temporada['name']
+                        if 'overview' in temporada and temporada['overview']:
+                            item.infoLabels['plot'] = temporada['overview']
+                        if 'air_date' in temporada and temporada['air_date']:
+                            date = temporada['air_date'].split('-')
+                            item.infoLabels['aired'] = date[2] + "/" + date[1] + "/" + date[0]
+                        if 'poster_path' in temporada and temporada['poster_path']:
+                            item.infoLabels['poster_path'] = 'https://image.tmdb.org/t/p/original' + temporada['poster_path']
+                            item.thumbnail = item.infoLabels['poster_path']
 
-            if lock and lock.locked():
-                lock.release()
-
-            if item.infoLabels['episode']:
-                # Tenemos numero de temporada y numero de episodio validos... rellenar datos episodio
-                item.infoLabels['mediatype'] = 'episode'
-                if episodio:
-                    # ~ logger.debug(episodio)
-                    item.infoLabels['title'] = episodio['episodio_titulo']
-                    if episodio['episodio_sinopsis']:
-                        item.infoLabels['plot'] = episodio['episodio_sinopsis']
-                    if episodio['episodio_imagen']:
-                        item.infoLabels['poster_path'] = episodio['episodio_imagen']
-                        item.thumbnail = item.infoLabels['poster_path']
-                    if episodio['episodio_air_date']:
-                        item.infoLabels['aired'] = episodio['episodio_air_date']
-                    if episodio['episodio_vote_average']:
-                        item.infoLabels['rating'] = episodio['episodio_vote_average']
-                        item.infoLabels['votes'] = episodio['episodio_vote_count']
-
-                    return len(item.infoLabels)
-
-            else:
-                # Tenemos numero de temporada valido pero no numero de episodio... rellenar datos temporada
-                item.infoLabels['mediatype'] = 'season'
-                if temporada:
-                    # ~ logger.debug(temporada)
-                    if 'name' in temporada and temporada['name']:
-                        item.infoLabels['title'] = temporada['name']
-                    if 'overview' in temporada and temporada['overview']:
-                        item.infoLabels['plot'] = temporada['overview']
-                    if 'air_date' in temporada and temporada['air_date']:
-                        date = temporada['air_date'].split('-')
-                        item.infoLabels['aired'] = date[2] + "/" + date[1] + "/" + date[0]
-                    if 'poster_path' in temporada and temporada['poster_path']:
-                        item.infoLabels['poster_path'] = 'https://image.tmdb.org/t/p/original' + temporada['poster_path']
-                        item.thumbnail = item.infoLabels['poster_path']
-
-                    return len(item.infoLabels)
+                        return len(item.infoLabels)
 
         # Buscar...
         else:

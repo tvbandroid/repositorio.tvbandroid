@@ -7,7 +7,7 @@ if sys.version_info[0] >= 3: PY3 = True; unicode = str; unichr = chr; long = int
 
 try:
     from urllib.parse import urlsplit, urlparse, parse_qs, urljoin, quote_plus
-except:
+except Exception:
     from urlparse import urlsplit, urlparse, parse_qs, urljoin
     from urllib import quote_plus
 
@@ -507,10 +507,6 @@ def solve_pow(params):
     import hashlib
     import random
 
-    # ──────────────────────────────────────────────
-    # RESOLVE POW
-    # ──────────────────────────────────────────────
-
     try:
         challenge = params.get("challenge", "")
         difficulty = params.get("difficulty", 3)
@@ -519,30 +515,57 @@ def solve_pow(params):
         format_aes_key = params.get("challenge_separator_aes_key", "%s%d%s")
         timer = params.get("timer", False)
 
+        # Nuevo sistema: sin POW ni nonce
+        if params.get("mode") == "static":
+
+            key_material = (challenge + salt).encode("utf-8")
+            aes_key = hashlib.sha256(key_material).digest()
+
+            return {
+                "nonce": None,
+                "elapsed": 0,
+                "hash_hex": "",
+                "aes_key": aes_key
+            }
+
+        # Sistema anterior: resolución POW
         prefix = "0" * difficulty
         nonce = 0
-        aes_key = ""
         start = time.time()
 
         while True:
 
             candidate = format_candidate % (challenge, nonce)
-            hash_hex = hashlib.sha256(candidate.encode("utf-8")).hexdigest()
+            hash_hex = hashlib.sha256(
+                candidate.encode("utf-8")
+            ).hexdigest()
 
             if hash_hex.startswith(prefix):
 
+                aes_key = ""
+
                 if salt:
-                    key_material = (format_aes_key % (challenge, nonce, salt)).encode()
-                    aes_key = hashlib.sha256(key_material).digest()
+                    key_material = (
+                        format_aes_key % (challenge, nonce, salt)
+                    ).encode("utf-8")
+
+                    aes_key = hashlib.sha256(
+                        key_material
+                    ).digest()
 
                 elapsed = int((time.time() - start) * 1000)
-                # Simular tiempo humano mínimo
+
                 if timer and elapsed < 350:
                     fake_delay = random.randint(400, 900)
-                    time.sleep((fake_delay - elapsed) / 1000.0)
+                    time.sleep(max(0, fake_delay - elapsed) / 1000.0)
                     elapsed = fake_delay
 
-                return {"nonce": nonce, "elapsed": elapsed, "hash_hex": hash_hex, "aes_key": aes_key}
+                return {
+                    "nonce": nonce,
+                    "elapsed": elapsed,
+                    "hash_hex": hash_hex,
+                    "aes_key": aes_key
+                }
 
             nonce += 1
 
@@ -554,52 +577,143 @@ def solve_pow(params):
 def bypass_embed69(data, **kwargs):
 
     try:
-        clave = ""
-
         import ast
         from lib.crylink import crylink
 
-        clave_pattern = kwargs.get("clave_pattern", r"decryptLink\(server.link, '(.+?)'\),")
-        challenge_pattern = kwargs.get("challenge_pattern",
-                                       r"POW_CHALLENGE\s*=\s*'([^']+)';\s*\w*\s*POW_DIFFICULTY\s*=\s*(\d+);\s*\w*\s*POW_SALT\s*=\s*'([^']+)';")
-        dataLink_patter = kwargs.get("dataLink_patter", r"dataLink\s*=\s*([^;]+)")
-        challenge_separator = kwargs.get("challenge_separator", "%s%d")
-        challenge_separator_aes_key = kwargs.get("challenge_separator_aes_key", "%s%d%s")
+        # --------------------------------------------------
+        # PATRONES
+        # --------------------------------------------------
+
+        clave_pattern = kwargs.get(
+            "clave_pattern",
+            r"decryptLink\(server.link, '(.+?)'\),"
+        )
+
+        # Sistema antiguo
+        challenge_pattern = kwargs.get(
+            "challenge_pattern",
+            r"POW_CHALLENGE\s*=\s*'([^']+)';\s*\w*\s*POW_DIFFICULTY\s*=\s*(\d+);\s*\w*\s*POW_SALT\s*=\s*'([^']+)';"
+        )
+
+        # Sistema nuevo
+        link_pattern = kwargs.get(
+            "link_pattern",
+            r"LINK_CHALLENGE\s*=\s*.?'([^|\']+).?';\s*.*?LINK_SALT\s*=\s*.?'([^']+).?';"
+        )
+
+        dataLink_pattern = kwargs.get(
+            "dataLink_pattern",
+            r"dataLink\s*=\s*([^;]+)"
+        )
+
+        challenge_separator = kwargs.get(
+            "challenge_separator", "%s%d"
+        )
+
+        challenge_separator_aes_key = kwargs.get(
+            "challenge_separator_aes_key", "%s%d%s"
+        )
+
         aes_key_apply = kwargs.get("aes_key_apply", True)
 
-        clave = scrapertools.find_single_match(data, clave_pattern)
+        clave = ""
 
-        if not clave and scrapertools.find_single_match(data, challenge_pattern):
+        # --------------------------------------------------
+        # 1. BUSCAR CLAVE DIRECTA
+        # --------------------------------------------------
 
-            challenge_params = scrapertools.find_single_match(data, challenge_pattern)
-            resolve_pow = {
-                "challenge": challenge_params[0],
-                "difficulty": int(challenge_params[1]),
-                "salt": challenge_params[2],
-                "challenge_separator": challenge_separator,
-                "challenge_separator_aes_key": challenge_separator_aes_key,
-            }
-            resolved_pow = solve_pow(resolve_pow)
-            clave = resolved_pow.get("aes_key", "")
+        clave = scrapertools.find_single_match(
+            data, clave_pattern
+        )
+
+        # --------------------------------------------------
+        # 2. SISTEMA ANTIGUO: POW
+        # --------------------------------------------------
+
+        if not clave:
+
+            challenge_params = scrapertools.find_single_match(
+                data, challenge_pattern
+            )
+
+            if challenge_params:
+
+                resolve_pow = {
+                    "challenge": challenge_params[0],
+                    "difficulty": int(challenge_params[1]),
+                    "salt": challenge_params[2],
+                    "challenge_separator": challenge_separator,
+                    "challenge_separator_aes_key": challenge_separator_aes_key,
+                }
+
+                resolved_pow = solve_pow(resolve_pow)
+                clave = resolved_pow.get("aes_key", "")
+
+        # --------------------------------------------------
+        # 3. SISTEMA NUEVO: SHA256(CHALLENGE + SALT)
+        # --------------------------------------------------
+
+        if not clave:
+
+            link_params = scrapertools.find_single_match(
+                data, link_pattern
+            )
+
+            if link_params:
+
+                resolve_link = {
+                    "mode": "static",
+                    "challenge": link_params[0].rstrip('\\'),
+                    "salt": link_params[1].rstrip('\\')
+                }
+
+                resolved_link = solve_pow(resolve_link)
+                clave = resolved_link.get("aes_key", "")
+
+        # --------------------------------------------------
+        # 4. DESCIFRAR ENLACES
+        # --------------------------------------------------
 
         if clave and aes_key_apply:
 
-            dataLinkString = scrapertools.find_single_match(data, dataLink_patter) or "[]"
+            dataLinkString = scrapertools.find_single_match(
+                data, dataLink_pattern
+            ) or "[]"
+
             dataLinkString = dataLinkString.replace(r"\/", "/")
+
             dataLink = ast.literal_eval(dataLinkString)
 
             for langSection in dataLink:
-                for elem in langSection.get('sortedEmbeds', []):
-                    if elem['servername'] == "download": continue
-                    url = crylink(elem['link'], clave)
 
-                    if url:
-                        data = data.replace(elem['link'].replace(r"/", "\/"), url)
+                for section in ("sortedEmbeds", "downloadEmbeds"):
+
+                    for elem in langSection.get(section, []):
+
+                        encrypted = elem.get("link", "")
+
+                        if not encrypted:
+                            continue
+
+                        url = crylink(encrypted, clave)
+
+                        if not url:
+                            continue
+
+                        # Sustituir tanto la versión normal
+                        # como la versión escapada del enlace.
+                        data = data.replace(encrypted, url)
+                        data = data.replace(
+                            encrypted.replace("/", r"\/"),
+                            url.replace("/", r"\/")
+                        )
+
+        return clave, data
 
     except Exception:
         logger.error(traceback.format_exc())
 
-    return clave, data
+    return "", data
 
 
 def bypass_anubis(url, response, debug=False, **kwargs):

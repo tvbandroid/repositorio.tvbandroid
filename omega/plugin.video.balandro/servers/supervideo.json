@@ -15,6 +15,10 @@
       {
         "pattern": "http(?:s|)://supervideo.cc/(?:e/|k/|embed-|emb.html\\?|)([A-z0-9]+)",
         "url": "https://supervideo.cc/\\1"
+      },
+      {
+        "pattern": "http(?:s|)://superplayer.ws/(?:e/|k/|embed-|emb.html\\?|)([A-z0-9]+)",
+        "url": "https://supervideo.cc/\\1"
       }
     ]
   }

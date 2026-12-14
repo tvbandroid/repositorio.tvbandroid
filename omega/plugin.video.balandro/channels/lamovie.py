@@ -20,6 +20,8 @@ from core import httptools, scrapertools, servertools, tmdb
 
 from core.jsontools import json
 
+from lib import serverpls
+
 
 host = 'https://lamovie.org/'
 
@@ -209,7 +211,7 @@ def list_filter(item):
     # ~ Ademas si venimos de la Opcion Generos del Menu Principal del Addon
     only_one_genre = False
     if item.filter:
-        if grp == 'genres':only_one_genre = True
+        if grp == 'genres': only_one_genre = True
 
     if item.search_type == 'movie': text_color = 'deepskyblue'
     else:
@@ -295,7 +297,8 @@ def list_all(item):
 
         if not data: return itemlist
 
-        jdata = json.loads(data)
+        try: jdata = json.loads(data)
+        except: jdata = ''
 
         if not jdata: return itemlist
 
@@ -310,7 +313,8 @@ def list_all(item):
 
         if not data: return itemlist
 
-        jdata = json.loads(data)
+        try: jdata = json.loads(data)
+        except: jdata = ''
 
         if not jdata: return itemlist
 
@@ -539,9 +543,33 @@ def findvideos(item):
 
     jdata = json.loads(data)
 
-    if not jdata: return itemlist
-
     ses = 0
+
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
+
+    if not jdata: return itemlist
 
     # ~ Embeds
     try:
@@ -615,6 +643,8 @@ def findvideos(item):
 
         if servidor == 'various': other = servertools.corregir_other(url)
 
+        lng = video['lang']
+
         quality_num = puntuar_calidad(qlty)
 
         itemlist.append(Item (channel = item.channel, action='play', title='', server=servidor, url=url,
@@ -629,7 +659,7 @@ def findvideos(item):
 
 
 def puntuar_calidad(txt):
-    orden = ['CAMRip', 'Dual 720p', '720', '720p', 'HDTV', 'BDRip', 'DVDRip', 'WEBRip', 'Full HD', 'Dual 1080p Ligero', 'Dual 1080p', 'WEB-DL 1080p', '1080', '1080p', 'HD', 'WEBRip 1080p', 'REMUX 1080p' , 'MicroHD 1080p', 'WEB-DL 4k HDR', 'WEB-DL 4k DV HDR', '4K']
+    orden = ['CAMRip', 'Dual 720p', '720', '720p', 'HD 720p', 'HDTV', 'BDRip', 'DVDRip', 'WEBRip', 'Full HD', 'Dual 1080p Ligero', 'Dual 1080p', 'WEB-DL 1080p', '1080', '1080p', 'HD 1080p', 'HD', 'WEBRip 1080p', 'REMUX 1080p' , 'MicroHD 1080p', 'WEB-DL 4k HDR', 'WEB-DL 4k DV HDR', '4K']
     if txt not in orden: return 0
     else: return orden.index(txt) + 1
 
@@ -667,6 +697,9 @@ def play(item):
     if url == 'https://la.movie/embed.html?v=1':
         return 'Contenido [COLOR goldenrod]Aún No Disponible[/COLOR]'
 
+    elif url == 'https://la.movie/embed-embed.html':
+        return 'Contenido [COLOR goldenrod]No Disponible[/COLOR]'
+
     if item.server == 'directo':
         if url == host + 'embed.html?v=1': url = ''
 
@@ -689,7 +722,7 @@ def search(item, texto):
     logger.info()
     try:
         item.busca = 'search'
-        item.terms = texto  # ~ La web quiere los espacion  .replace(" ", "+").lower()
+        item.terms = texto  # ~ La web quiere los espacios  .replace(" ", "+").lower()
         return list_all(item)
     except:
         import sys

@@ -10,7 +10,9 @@ import re
 
 from platformcode import logger, config, platformtools
 from core.item import Item
-from core import httptools, scrapertools, tmdb
+from core import httptools, scrapertools, servertools, tmdb
+
+from lib import serverpls
 
 
 host = 'https://pasateatorrent.org/'
@@ -358,6 +360,32 @@ def findvideos(item):
     logger.info()
     itemlist = []
 
+    ses = 0
+
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
+
     lang = 'Esp'
 
     if '/download_tt.php?' in item.url or item.url.endswith('.torrent'):
@@ -373,11 +401,18 @@ def findvideos(item):
         qlty = qlty.strip()
         peso = peso.strip()
 
+        ses += 1
+
         if not url.startswith('http'): url = host[:-1] + url
 
         other = peso.replace('&#8230;', '').strip()
 
         itemlist.append(Item( channel = item.channel, action = 'play', title = '', url = url, server = 'torrent', language=lang, quality=qlty, other=other ))
+
+    if not itemlist:
+        if not ses == 0:
+            platformtools.dialog_notification(config.__addon_name, '[COLOR tan][B]Sin enlaces Soportados[/B][/COLOR]')
+            return
 
     return itemlist
 
@@ -386,11 +421,18 @@ def play(item):
     logger.info()
     itemlist = []
 
+    if not item.server == 'torrent':
+        itemlist.append(item.clone( url = item.url, server = item.server ))
+        return itemlist
+
     if PY3:
         from core import requeststools
         data = requeststools.read(item.url, 'pasateatorrent')
     else:
         data = do_downloadpage(item.url)
+
+    if str(data) == "b''":
+        return 'Archivo [COLOR red]Sin Información.[/COLOR]'
 
     if data:
         if '<meta name="captcha-bypass" id="captcha-bypass"' in str(data):

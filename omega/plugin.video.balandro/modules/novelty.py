@@ -360,12 +360,11 @@ def mainlist(item):
             if ch['id'] == 'cineplus': continue
             elif ch['id'] == 'retrotv': continue
             elif ch['id'] == 'seriesretro': continue
-            elif ch['id'] == 'star': continue
-            elif ch['id'] == 'verflix': continue
-            elif ch['id'] == 'verserieonline': continue
 
         elif item.extra == 'documentaries':
             if not 'documentary' in ch['categories']: continue
+
+            if ch['id'] == 'ciberdocumentales': continue
 
         elif item.extra == 'infantiles':
             if not 'movie' in ch['categories']: continue
@@ -374,7 +373,6 @@ def mainlist(item):
 
             if ch['id'] == 'allpeliculasse': continue
             elif ch['id'] == 'areshd': continue
-            elif ch['id'] == 'cine24h': continue
             elif ch['id'] == 'cinemitas': continue
             elif ch['id'] == 'cineplus': continue
             elif ch['id'] == 'cinecalidad': continue
@@ -386,14 +384,13 @@ def mainlist(item):
             elif ch['id'] == 'megadedeoficial': continue
             elif ch['id'] == 'pelisgratishd': continue
             elif ch['id'] == 'pelispediais': continue
+            elif ch['id'] == 'repelis28': continue
             elif ch['id'] == 'retrotv': continue
             elif ch['id'] == 'serieskao': continue
             elif ch['id'] == 'seriesretro': continue
             elif ch['id'] == 'sololatino': continue
-            elif ch['id'] == 'todocineclasico': continue
             elif ch['id'] == 'ultrapelis': continue
             elif ch['id'] == 'verflix': continue
-            elif ch['id'] == 'verpelis': continue
             elif ch['id'] == 'zoowomaniacos': continue
 
         elif item.extra == 'novelas' or item.extra == 'epis_novelas':
@@ -402,12 +399,14 @@ def mainlist(item):
             if not 'tales' in ch['clusters']: continue
 
             if item.extra == 'novelas':
-                if ch['id'] == 'novelas360': continue
+                if ch['id'] == 'mbstelenovelas': continue
+                elif ch['id'] == 'novelas360': continue
                 elif ch['id'] == 'seriesturcas': continue
                 elif ch['id'] == 'srnovelas': continue
 
             elif item.extra == 'epis_novelas':
                 if ch['id'] == 'seriesturcas': pass
+
                 else:
                     if not 'lasts' in ch['clusters']: continue
 
@@ -430,8 +429,7 @@ def mainlist(item):
             elif ch['id'] == 'doramasflixin': pass
             elif ch['id'] == 'doramasflixio': pass
             elif ch['id'] == 'doramasorg': pass
-            elif ch['id'] == 'doramasmp4dev': pass
-            elif ch['id'] == 'doramasqueenin': pass
+            elif ch['id'] == 'doramasmp4cyou': pass
             elif ch['id'] == 'doramasyt': pass
             elif ch['id'] == 'pandramaio': pass
             elif ch['id'] == 'yandispoiler': pass
@@ -447,22 +445,20 @@ def mainlist(item):
                 if ch['id'] == 'animeav1': pass
                 elif ch['id'] == 'animeclub': pass
                 elif ch['id'] == 'animeflvone': pass
-                elif ch['id'] == 'animejara': pass
                 elif ch['id'] == 'animejl': pass
-                elif ch['id'] == 'animeonline': pass
                 elif ch['id'] == 'animeyt': pass
                 elif ch['id'] == 'estrenosanime': pass
-                elif ch['id'] == 'henaojara': pass
                 elif ch['id'] == 'henaojaran': pass
                 elif ch['id'] == 'ikucomics': pass
                 elif ch['id'] == 'jkanime': pass
                 elif ch['id'] == 'latanime': pass
                 elif ch['id'] == 'monoschinos': pass
+                elif ch['id'] == 'monoschinosst': pass
                 elif ch['id'] == 'mundodonghua': pass
                 elif ch['id'] == 'mundodonghuaxyz': pass
                 elif ch['id'] == 'tioanime': pass
+                elif ch['id'] == 'tiodonghua': pass
                 elif ch['id'] == 'veranime': pass
-                elif ch['id'] == 'villaanimex': pass
 
                 else: continue
 
@@ -470,17 +466,14 @@ def mainlist(item):
                 if ch['id'] == 'animeav1': pass
                 elif ch['id'] == 'animeclub': pass
                 elif ch['id'] == 'animeflvone': pass
-                elif ch['id'] == 'animejara': pass
                 elif ch['id'] == 'animeyt': pass
                 elif ch['id'] == 'estrenosanime': pass
-                elif ch['id'] == 'henaojara': pass
                 elif ch['id'] == 'henaojaran': pass
                 elif ch['id'] == 'jkanime': pass
                 elif ch['id'] == 'monoschinos': pass
+                elif ch['id'] == 'monoschinosst': pass
                 elif ch['id'] == 'tioanime': pass
-                elif ch['id'] == 'tiodonghua': pass
                 elif ch['id'] == 'veranime': pass
-                elif ch['id'] == 'villaanimex': pass
 
                 else: continue
 
@@ -502,7 +495,6 @@ def mainlist(item):
 
             elif ch['id'] == 'areshd': continue
             elif ch['id'] == 'asialive': continue
-            elif ch['id'] == 'cine24h': continue
             elif ch['id'] == 'cinecalidad': continue
             elif ch['id'] == 'cinemitas': continue
             elif ch['id'] == 'cineplay': continue
@@ -512,12 +504,10 @@ def mainlist(item):
             elif ch['id'] == 'ennovelastv': continue
             elif ch['id'] == 'estrenoscinesaa': continue
             elif ch['id'] == 'entrepeliculasyseries': continue
-            elif ch['id'] == 'hdcinema': continue
             elif ch['id'] == 'lacartoons': continue
             elif ch['id'] == 'lamovie': continue
             elif ch['id'] == 'megadedeoficial': continue
             elif ch['id'] == 'megaserie': continue
-            elif ch['id'] == 'paraveronline': continue
             elif ch['id'] == 'peliculasonline': continue
             elif ch['id'] == 'peliculaspro': continue
             elif ch['id'] == 'pelis28re': continue
@@ -527,7 +517,6 @@ def mainlist(item):
             elif ch['id'] == 'pelisplayhd': continue
             elif ch['id'] == 'pelisplushdlat': continue
             elif ch['id'] == 'pelisplushdnz': continue
-            elif ch['id'] == 'plushd': continue
             elif ch['id'] == 'retroflix': continue
             elif ch['id'] == 'serieskao': continue
             elif ch['id'] == 'seriespapayato': continue
@@ -539,8 +528,8 @@ def mainlist(item):
             if 'torrent' in ch['categories']:
                 if not item.extra == 'torrents': continue
 
-            elif item.extra == 'movies':
-                if ch['id'] == 'gnulatv': pass
+            elif item.extra == 'infantiles':
+                if not 'infantil' in ch['clusters']: continue
 
             elif item.extra == 'novelas' or item.extra == 'epis_novelas': pass
 
@@ -553,7 +542,9 @@ def mainlist(item):
             elif 'clons' in ch['clusters']: pass
             elif 'clone' in ch['clusters']: pass
 
-            else: continue
+            else:
+                if not 'news' in ch['clusters']:
+                    if not 'lasts' in ch['clusters']: continue
 
         i += 1
 

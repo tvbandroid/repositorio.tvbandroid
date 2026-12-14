@@ -176,7 +176,163 @@ def decode_pow(params):
     except Exception:
         import traceback
         logger.error(traceback.format_exc())
+        logger.error('Decode Pow')
         return {}
+
+
+def solve_embed69(params):
+    import hashlib, random
+
+    try:
+        challenge = params.get("challenge", "")
+        difficulty = params.get("difficulty", 3)
+        salt = params.get("salt", "")
+
+        format_candidate = params.get("challenge_separator", "%s%d")
+        format_aes_key = params.get("challenge_separator_aes_key", "%s%d%s")
+
+        timer = params.get("timer", False)
+
+        # ~ SALT
+        if params.get("mode") == "static":
+            key_material = (challenge + salt).encode("utf-8")
+            aes_key = hashlib.sha256(key_material).digest()
+
+            return {
+                "nonce": None,
+                "elapsed": 0,
+                "hash_hex": "",
+                "aes_key": aes_key
+            }
+
+        # ~ POW
+        prefix = "0" * difficulty
+        nonce = 0
+        start = time.time()
+
+        while True:
+            candidate = format_candidate % (challenge, nonce)
+            hash_hex = hashlib.sha256(candidate.encode("utf-8")).hexdigest()
+
+            if hash_hex.startswith(prefix):
+                aes_key = ""
+
+                if salt:
+                    key_material = (format_aes_key % (challenge, nonce, salt)).encode("utf-8")
+
+                    aes_key = hashlib.sha256(key_material).digest()
+
+                elapsed = int((time.time() - start) * 1000)
+
+                if timer and elapsed < 350:
+                    fake_delay = random.randint(400, 900)
+                    time.sleep(max(0, fake_delay - elapsed) / 1000.0)
+                    elapsed = fake_delay
+
+                return {
+                    "nonce": nonce,
+                    "elapsed": elapsed,
+                    "hash_hex": hash_hex,
+                    "aes_key": aes_key
+                }
+
+            nonce += 1
+
+    except Exception:
+        import traceback
+        logger.error(traceback.format_exc())
+        logger.error('Solve Embed69')
+        return {}
+
+
+def decode_embed69(data, **kwargs):
+    try:
+        import ast
+
+        clave_pattern = kwargs.get("clave_pattern", "decryptLink\(server.link, '(.+?)'\),")
+
+        # ~ POW
+        challenge_pattern = kwargs.get(
+            "challenge_pattern",
+            "POW_CHALLENGE\s*=\s*'([^']+)';\s*\w*\s*POW_DIFFICULTY\s*=\s*(\d+);\s*\w*\s*POW_SALT\s*=\s*'([^']+)';"
+        )
+
+        # ~ SALT
+        link_pattern = kwargs.get("link_pattern", "LINK_CHALLENGE\s*=\s*.?'([^|\']+).?';\s*.*?LINK_SALT\s*=\s*.?'([^']+).?';")
+
+        dataLink_pattern = kwargs.get("dataLink_pattern", "dataLink\s*=\s*([^;]+)")
+
+        challenge_separator = kwargs.get("challenge_separator", "%s%d")
+
+        challenge_separator_aes_key = kwargs.get("challenge_separator_aes_key", "%s%d%s")
+
+        aes_key_apply = kwargs.get("aes_key_apply", True)
+
+        clave = scrapertools.find_single_match(data, challenge_pattern)
+
+        if not clave:
+            challenge_params = scrapertools.find_single_match(data, challenge_pattern)
+
+            if challenge_params:
+
+                resolve_pow = {
+                    "challenge": challenge_params[0],
+                    "difficulty": int(challenge_params[1]),
+                    "salt": challenge_params[2],
+                    "challenge_separator": challenge_separator,
+                    "challenge_separator_aes_key": challenge_separator_aes_key,
+                }
+
+                resolved_pow = solve_embed69(resolve_pow)
+                clave = resolved_pow.get("aes_key", "")
+
+        if not clave:
+            link_params = scrapertools.find_single_match(data, link_pattern)
+
+            if link_params:
+                resolve_link = {
+                    "mode": "static",
+                    "challenge": link_params[0].rstrip('\\'),
+                    "salt": link_params[1].rstrip('\\')
+                }
+
+                resolved_link = solve_embed69(resolve_link)
+                clave = resolved_link.get("aes_key", "")
+
+        # ~ Enlaces
+        if clave and aes_key_apply:
+            dataLinkString = scrapertools.find_single_match(data, dataLink_pattern) or "[]"
+
+            dataLinkString = dataLinkString.replace("\/", "/")
+
+            dataLink = ast.literal_eval(dataLinkString)
+
+            for langSection in dataLink:
+                for section in ("sortedEmbeds", "downloadEmbeds"):
+                    for elem in langSection.get(section, []):
+                        encrypted = elem.get("link", "")
+
+                        if not encrypted: continue
+
+                        url = decode_decipher(encrypted, clave)
+
+                        if not url: continue
+
+                        # ~ Cambios
+                        data = data.replace(encrypted, url)
+
+                        data = data.replace(
+                            encrypted.replace("/", "\/"),
+                            url.replace("/", "\/")
+                        )
+
+        return clave, data
+
+    except Exception:
+        import traceback
+        logger.error(traceback.format_exc())
+        logger.error('Decode Embed69')
+        return "", data
 
 
 def decode_decipher(_cryto, e_bytes):

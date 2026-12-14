@@ -156,16 +156,19 @@ def list_all(item):
     matches = re.compile(patron,re.DOTALL).findall(bloque)
 
     for thumb, duration, title, url in matches:
+        thumb = thumb.replace('&amp;', '').strip()
+
         url = host[:-1] + url
 
         duration = scrapertools.find_single_match(duration, '(\d+:\d+)')
 
         title = title.replace('&ntilde;', 'ñ').replace('&Ntilde;', 'Ñ').replace('&apos;', "'")
-        title = title.replace('&amp;', '').strip()
+        title = title.replace('&amp;', '').replace('&quot;', '').strip()
 
         title = "[COLOR tan]%s[/COLOR] %s" % (duration, title)
 
-        itemlist.append(item.clone (action='findvideos', title=title, url=url, thumbnail=thumb, contentType = 'movie', contentTitle = title, contentExtra='adults') )
+        itemlist.append(item.clone (action='findvideos', title=title, url=url, thumbnail=thumb,
+                                    contentType = 'movie', contentTitle = title, contentExtra='adults') )
 
     if itemlist:
         next_page = scrapertools.find_single_match(data,'id="wp_navNext".*?href="([^"]+)">')
@@ -234,8 +237,10 @@ def get_video_url(page_url):
         for qlty, url in matches:
             url =  url.replace('\\/', '/')
 
+            url = url + '|Referer=' + host + '&Origin=' + host
+
             video_urls.append([qlty, url])
- 
+
     return video_urls
 
 

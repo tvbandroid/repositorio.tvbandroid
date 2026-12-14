@@ -7,7 +7,7 @@ from core.item import Item
 from core import httptools, scrapertools, tmdb, servertools
 
 
-host = 'http://legalmentegratis.com/'
+host = 'https://legalmentegratis.com/'
 
 
 web_otros = [
@@ -33,6 +33,17 @@ web_otros = [
    ('tarkovski'),
    ('vincent-price')
    ]
+
+
+def do_downloadpage(url, post=None, headers=None):
+    # ~ por si viene de enlaces guardados
+    ant_hosts = ['http://legalmentegratis.com/']
+
+    for ant in ant_hosts:
+        url = url.replace(ant, host)
+
+    data = httptools.downloadpage(url, post=post, headers=headers).data
+    return data
 
 
 def mainlist(item):
@@ -97,7 +108,7 @@ def categorias(item):
 
     url = host + 'eco/'
 
-    data = httptools.downloadpage(url).data
+    data = do_downloadpage(url)
 
     bloque = scrapertools.find_single_match(data, '<span>Etiquetas</span>(.*?)</aside>')
 
@@ -132,7 +143,7 @@ def list_all(item):
     logger.info()
     itemlist = []
 
-    data = httptools.downloadpage(item.url).data
+    data = do_downloadpage(item.url)
 
     matches = scrapertools.find_multiple_matches(data, '<article(.*?)</article>')
 
@@ -169,7 +180,7 @@ def findvideos(item):
     logger.info()
     itemlist = []
 
-    data = httptools.downloadpage(item.url).data
+    data = do_downloadpage(item.url)
 
     idioma = scrapertools.find_single_match(data, '<p><strong>(.*?)</strong>').lower()
 

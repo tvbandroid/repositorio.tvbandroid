@@ -3,6 +3,7 @@
 # -*- Created for Alfa-addon -*-
 # -*- By the Alfa Develop Group -*-
 
+from core import urlparse as alfa_urlparse
 import sys
 PY3 = False
 if sys.version_info[0] >= 3: PY3 = True; unicode = str; unichr = chr; long = int; _dict = dict
@@ -12,6 +13,11 @@ if not PY3: _dict = dict; from AlfaChannelHelper import dict
 from AlfaChannelHelper import DictionaryAdultChannel
 from AlfaChannelHelper import re, traceback, time, base64, xbmcgui
 from AlfaChannelHelper import Item, servertools, scrapertools, jsontools, get_thumb, config, logger, filtertools, autoplay
+
+if PY3:
+    from core.proxytools_py3 import thumbproxy_register_context,thumbproxy_url
+else:
+    from core.proxytools import thumbproxy_register_context,thumbproxy_url
 
 IDIOMAS = AlfaChannelHelper.IDIOMAS_A
 list_language = list(set(IDIOMAS.values()))
@@ -72,14 +78,14 @@ AlfaChannel = DictionaryAdultChannel(host, movie_path=movie_path, tv_path=tv_pat
 def mainlist(item):
     logger.info()
     itemlist = []
-    itemlist.append(Item(channel=item.channel, title="Nuevos" , action="list_all", url=host + "browse/time/?page=1"))
-    itemlist.append(Item(channel=item.channel, title="Mas Visto" , action="list_all", url=host + "browse/views/?page=1"))
-    itemlist.append(Item(channel=item.channel, title="Mas Valorada" , action="list_all", url=host + "top_rated/?page=1"))
-    itemlist.append(Item(channel=item.channel, title="Favoritas" , action="list_all", url=host + "most_favorited/?page=1"))
-    itemlist.append(Item(channel=item.channel, title="Mas largo" , action="list_all", url=host + "browse/duration/?page=1"))
-    itemlist.append(Item(channel=item.channel, title="Pornstars" , action="section", url=host + "pornstars/?page=1", extra="PornStar"))
-    itemlist.append(Item(channel=item.channel, title="Canal" , action="section", url=host + "channels/most_popular/?page=1", extra="Canal"))
-    itemlist.append(Item(channel=item.channel, title="Categorias" , action="section", url=host + "categories/", extra="Categorias"))
+    itemlist.append(Item(channel=item.channel, title="Nuevos" , action="list_all", url=alfa_urlparse.build_url(host, 'browse/time/', query='page=1')))
+    itemlist.append(Item(channel=item.channel, title="Mas Visto" , action="list_all", url=alfa_urlparse.build_url(host, 'browse/views/', query='page=1')))
+    itemlist.append(Item(channel=item.channel, title="Mas Valorada" , action="list_all", url=alfa_urlparse.build_url(host, 'top_rated/', query='page=1')))
+    itemlist.append(Item(channel=item.channel, title="Favoritas" , action="list_all", url=alfa_urlparse.build_url(host, 'most_favorited/', query='page=1')))
+    itemlist.append(Item(channel=item.channel, title="Mas largo" , action="list_all", url=alfa_urlparse.build_url(host, 'browse/duration/', query='page=1')))
+    itemlist.append(Item(channel=item.channel, title="Pornstars" , action="section", url=alfa_urlparse.build_url(host, 'pornstars/', query='page=1'), extra="PornStar"))
+    itemlist.append(Item(channel=item.channel, title="Canal" , action="section", url=alfa_urlparse.build_url(host, 'channels/most_popular/', query='page=1'), extra="Canal"))
+    itemlist.append(Item(channel=item.channel, title="Categorias" , action="section", url=alfa_urlparse.build_url(host, 'categories/'), extra="Categorias"))
     itemlist.append(Item(channel=item.channel, title="Buscar", action="search", url= host))
     return itemlist
 
@@ -100,6 +106,20 @@ def section_matches(item, matches_int, **AHkwargs):
     
     findS = AHkwargs.get('finds', finds)
     
+    
+    _UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+           '(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36')
+
+    # Llamada opcional para establecer un contexto común para todo el bloque
+    thumbproxy_register_context(
+        context_id=canonical['channel'],
+        headers={'User-Agent': True or _UA},    # True toma la UA por defecto de Alfa
+        proxies=None,                           # Si es ProxyDirect, para proxies HTTP o sockt5
+        proxy_type='ProxyDirect'                # ProxyDirect para proxies TOR (sockt5) o HTTP.
+                                                # "ProxyWeb:croxyproxy.com" para ProxyWeb.  Si el dominio está bloqueado y en la lista
+                                                # de proxies, tomará por defecto primero ProxyTOR, si no, ProxyWeb
+    )
+    
     for elem in matches_int:
         elem_json = {}
         try:
@@ -107,16 +127,29 @@ def section_matches(item, matches_int, **AHkwargs):
             elem_json['url'] = elem.get("href", '') or elem.a.get("href", '')
             elem_json['title'] = (elem.img.get('alt', '') if elem.img else '') \
                                                    or elem.a.get_text(strip=True)
-            if elem.img: elem_json['thumbnail'] = elem.img.get('data-thumb_url', '') or elem.img.get('data-original', '') \
-                                                                                     or elem.img.get('data-src', '') \
-                                                                                     or elem.img.get('src', '')
+            elem_json['thumbnail'] = ''
+            if elem.img:
+                elem_json['thumbnail'] = _clean_thumb(elem.img.get('data-thumb_url', '') \
+                                                   or elem.img.get('data-poster', '') \
+                                                   or elem.img.get('data-src', '') \
+                                                   or elem.img.get('data-original', '') \
+                                                   or elem.img.get('src', ''))
+            if _needs_referer(elem_json['thumbnail']):
+                elem_json['thumbnail'] = thumbproxy_url(
+                    elem_json['thumbnail'],
+                    context_id=canonical['channel'], # Si se ha llamdo a thumbproxy_register_context(), debe coinicdir el context_id, sino "direct"
+                    #headers={'User-Agent': True or _UA}    # opcional si se ha especificado en thumbproxy_register_context()
+                    referer=host,
+                    #proxies=None,                   # opcional. Se puede especificar en thumbproxy_register_context()
+                    #proxy_type='ProxyDirect'        # opcional. Se puede especificar en thumbproxy_register_context()
+                )
             if elem.find(['span', 'div'], class_=['videoCount', 'video-count', 'channel-videos']):
                 elem_json['cantidad'] = elem.find(['span', 'div'], class_=['videoCount', 'video-count', 'channel-videos']).get_text(strip=True)
             elif elem.find(string=re.compile(r"(?i)vídeos|videos|movies")):
                 cantidad = elem.find(string=re.compile(r"(?i)vídeos|videos|movies")).split("\n")
                 elem_json['cantidad'] = cantidad[0]
         
-        except:
+        except Exception:
             logger.error(elem)
             logger.error(traceback.format_exc())
             continue
@@ -153,9 +186,18 @@ def list_all_matches(item, matches_int, **AHkwargs):
         try:
             elem_json['url'] = elem.a.get('href', '')
             elem_json['title'] = elem.img.get('alt', '')
-            elem_json['thumbnail'] = elem.img.get('data-original', '') \
-                                     or elem.img.get('data-src', '') \
-                                     or elem.img.get('src', '')
+            elem_json['thumbnail'] = _clean_thumb(elem.img.get('data-poster', '') \
+                                               or elem.img.get('data-src', '') \
+                                               or elem.img.get('data-original', '') \
+                                               or elem.img.get('src', ''))
+            # Ejemplo práctico sin Context
+            if _needs_referer(elem_json['thumbnail']):
+                elem_json['thumbnail'] = thumbproxy_url(
+                    elem_json['thumbnail'],
+                    context_id='direct',
+                    headers={'User-Agent': True},
+                    referer=host
+                )
             elem_json['stime'] = elem.find(class_='video-duration').get_text(strip=True) if elem.find(class_='video-duration') else ''
             elem_json['quality'] = elem.find(class_='video-best-resolution').get_text(strip=True) if elem.find(class_='video-best-resolution')  else ''
             pornstars = elem.find_all('a', href=re.compile(r"/pornstar/[a-z0-9-]+/"))
@@ -166,7 +208,7 @@ def list_all_matches(item, matches_int, **AHkwargs):
             if elem.find('a', href=re.compile(r"/channel/[a-z0-9-]+/")):
                 elem_json['canal'] = elem.find('a', href=re.compile(r"/channel/[a-z0-9-]+/")).get_text(strip=True)
 
-        except:
+        except Exception:
             logger.error(elem)
             logger.error(traceback.format_exc())
             continue
@@ -215,7 +257,7 @@ def search(item, texto, **AHkwargs):
     logger.info()
     kwargs.update(AHkwargs)
     
-    item.url = "%ssearch/date/?query=%s&page=1" % (item.url, texto.replace(" ", "+"))
+    item.url = alfa_urlparse.build_url(item.url, 'search/date/', query=[('query', texto), ('page', '1')])
     
     try:
         if texto:
@@ -226,7 +268,28 @@ def search(item, texto, **AHkwargs):
             return []
     
     # Se captura la excepción, para no interrumpir al buscador global si un canal falla
-    except:
+    except Exception:
         for line in sys.exc_info():
             logger.error("%s" % line)
         return []
+
+
+def _needs_referer(url):
+    """Solo el CDN firmado de ypncdn exige cabecera Referer."""
+    netloc = alfa_urlparse.urlparse(url).netloc.lower()
+    return netloc.startswith('pix-') or 'pix-cdn' in netloc
+
+
+def _clean_thumb(url):
+    """Devuelve la url de la imagen sin sufijos '|' ni placeholders."""
+    url = (url or '').strip()
+    if not url or url.startswith('data:'):
+        return ''
+
+    if url.startswith('//'):
+        url = 'https:' + url
+    elif url.startswith('/'):
+        url = alfa_urlparse.urljoin(host, url)
+
+    url = url.split('|')[0].strip()
+    return url if url.startswith('http') else ''

@@ -1,14 +1,19 @@
 # -*- coding: utf-8 -*-
 #------------------------------------------------------------
+from core import urlparse as alfa_urlparse
 import re
 
-from platformcode import config, logger
+from platformcode import config, logger, unify
 from core import httptools, scrapertools
 from core import servertools
 from core import urlparse
 from core.item import Item
 from modules import autoplay
 from bs4 import BeautifulSoup
+from core import jsontools as json
+
+UNIFY_PRESET = config.get_setting("preset_style", default="Inicial")
+color = unify.colors_file[UNIFY_PRESET]
 
 list_quality = []
 list_servers = ['mangovideo']
@@ -29,26 +34,30 @@ host = canonical['host'] or canonical['host_alt'][0]
 def mainlist(item):
     logger.info()
     itemlist = []
-
+    
     autoplay.init(item.channel, list_servers, list_quality)
-
-    itemlist.append(Item(channel=item.channel, title="Nuevas" , action="lista", url=host + "movies/"))
-    itemlist.append(Item(channel=item.channel, title="Mas Vistas" , action="lista", url=host + "most-viewed/"))
-    itemlist.append(Item(channel=item.channel, title="Mejor Valoradas" , action="lista", url=host + "most-rating/"))
-    itemlist.append(Item(channel=item.channel, title="Year" , action="categorias", url=host))
-    itemlist.append(Item(channel=item.channel, title="Canal" , action="categorias", url=host))
-    itemlist.append(Item(channel=item.channel, title="Categorias" , action="categorias", url=host))
-    itemlist.append(Item(channel=item.channel, title="Buscar", action="search"))
-
+    
+    itemlist.append(Item(channel=item.channel, title="Ultimas", action="lista", url=alfa_urlparse.build_url(host, 'page/1', query='filter=latest')))
+    itemlist.append(Item(channel=item.channel, title="Mas Vistas", action="lista", url=alfa_urlparse.build_url(host, 'page/1', query='filter=most-viewed')))
+    itemlist.append(Item(channel=item.channel, title="Mejor Valorada", action="lista", url=alfa_urlparse.build_url(host, 'page/1', query='filter=popular')))
+    itemlist.append(Item(channel=item.channel, title="Mas Larga", action="lista", url=alfa_urlparse.build_url(host, 'page/1', query='filter=longest')))
+    
+    itemlist.append(Item(channel=item.channel, title="Year", action="catalogo", url=alfa_urlparse.build_url(host, 'parody-years')))
+    itemlist.append(Item(channel=item.channel, title="Canal", action="catalogo", url=alfa_urlparse.build_url(host, 'parody-studios', query='sort=pop')))
+    itemlist.append(Item(channel=item.channel, title="Pornstar", action="catalogo", url=alfa_urlparse.build_url(host, 'parody-pornstars', query='sort=pop')))
+    itemlist.append(Item(channel=item.channel, title="Categorias", action="categorias", url=alfa_urlparse.build_url(host, 'parody-genres')))
+    itemlist.append(Item(channel=item.channel, title="Buscar", action="search", url=host))
+    
     autoplay.show_option(item.channel, itemlist)
-
+    
     return itemlist
 
 
 def search(item, texto):
     logger.info()
+    _url_query_texto = texto
     texto = texto.replace(" ", "+")
-    item.url = "%ssearch/%s" % (host,texto)
+    item.url = alfa_urlparse.build_url(item.url, query=[('s', u'{}'.format(_url_query_texto)), ('filter', 'latest')])
     try:
         return lista(item)
     except Exception:
@@ -61,24 +70,67 @@ def search(item, texto):
 def categorias(item):
     logger.info()
     itemlist = []
-    soup = create_soup(item.url).find('ul', class_='top-menu')
-    if "Categorias" in item.title:
-        matches = soup.find_all(href=re.compile("/genre/"))
-    elif "Year" in item.title:
-        matches = soup.find_all(href=re.compile("/release-year/"))
-    else:
-        matches = soup.find_all(href=re.compile("/director/"))
+    
+    soup = create_soup(item.url)
+    matches = soup.find('div', class_='chips').find_all('a')
+    
     for elem in matches:
         url = elem['href']
+        
         title = elem.text.strip()
+        if elem.small:
+            cantidad = elem.small.text.strip()
+            title = title.replace(cantidad, '')
+            title = "%s (%s)" %(title, cantidad)
+        
         plot = ""
         thumbnail = ""
+        if elem.img:
+            thumbnail = elem.img.get('src', '')
         if not url.startswith("https"):
             url = "https:%s" % url
-        itemlist.append(Item(channel=item.channel, action="lista", title=title, url=url,
-                             thumbnail=thumbnail, plot=plot))
-    if "Year" in item.title:
-        itemlist.reverse()
+        if "#" not in url:
+            itemlist.append(Item(channel=item.channel, action="lista", title=title, url=url,
+                                 thumbnail=thumbnail, plot=plot))
+    next_page = soup.find('a', class_='next')
+    if next_page:
+        next_page = next_page['href']
+        next_page = urlparse.urljoin(item.url, next_page)
+        itemlist.append(Item(channel=item.channel, action="categorias", title="[COLOR blue]Página Siguiente >>[/COLOR]", url=next_page) )
+    
+    return itemlist
+
+
+def catalogo(item):
+    logger.info()
+    itemlist = []
+    
+    soup = create_soup(item.url)
+    matches = soup.find('div', class_='tgrid').find_all('a')
+    
+    for elem in matches:
+        url = elem['href']
+        
+        title = elem.b.text.strip()
+        if elem.small:
+            cantidad = elem.small.text.strip()
+            title = "%s (%s)" %(title, cantidad)
+        
+        plot = ""
+        thumbnail = ""
+        if elem.img:
+            thumbnail = elem.img.get('src', '')
+        if not url.startswith("https"):
+            url = "https:%s" % url
+        if "#" not in url:
+            itemlist.append(Item(channel=item.channel, action="lista", title=title, url=url,
+                                 thumbnail=thumbnail, plot=plot))
+    next_page = soup.find('a', class_='next')
+    if next_page:
+        next_page = next_page['href']
+        next_page = urlparse.urljoin(item.url, next_page)
+        itemlist.append(Item(channel=item.channel, action="catalogo", title="[COLOR blue]Página Siguiente >>[/COLOR]", url=next_page) )
+    
     return itemlist
 
 
@@ -98,24 +150,23 @@ def lista(item):
     logger.info()
     itemlist = []
     soup = create_soup(item.url)
-    matches = soup.find_all('div', class_='ml-item')
+    matches = soup.find_all('article', class_='card')
     for elem in matches:
+        year = ""
         url = elem.a['href']
-        title = elem.a['oldtitle']
+        title = elem.h2.text.strip()
         thumbnail = elem.img['src']
-        if "svg+" in thumbnail:
+        if "svg" in thumbnail:
             thumbnail = elem.img['data-lazy-src']
         if "xxxscenes" not in item.url:
-            year = elem.find('div', class_='jtip-top').a
+            year = elem.find('span', class_='card__q')
             if year:
                 year = year.text.strip()
-        else:
-            year = ""
-        itemlist.append(Item(channel=item.channel, action="findvideos", title=title, contentTitle=title, url=url,
-                             fanart=thumbnail, thumbnail=thumbnail, infoLabels={"year": year} ))
-    next_page = soup.find('li', class_='active')
-    if next_page and next_page.find_next_sibling("li"):
-        next_page = next_page.find_next_sibling("li").a['href']
+        itemlist.append(Item(channel=item.channel, action="findvideos", title=title, url=url, thumbnail=thumbnail,
+                             fanart=thumbnail, contentTitle=title, infoLabels={"year": year} ))
+    next_page = soup.find('a', rel='next')
+    if next_page:
+        next_page = next_page['href']
         next_page = urlparse.urljoin(item.url, next_page)
         itemlist.append(Item(channel=item.channel, action="lista", title="[COLOR blue]Página Siguiente >>[/COLOR]", url=next_page) )
     return itemlist
@@ -126,14 +177,29 @@ def findvideos(item):
     itemlist = []
     video_urls = []
     soup = create_soup(item.url)
-    matches = soup.find('div', id='pettabs').find_all('a')
-    for elem in matches:
-        url = elem['href']
-        if url not in video_urls:
-            video_urls += url
-            itemlist.append(Item(channel=item.channel, title='%s', url=url, action='play', language='VO',contentTitle = item.contentTitle))
+    pornstars = soup.find_all('a', href=re.compile("/pornstar/"))
+    for x , value in enumerate(pornstars):
+        pornstars[x] = value.text.strip()
+    pornstar = ' & '.join(pornstars)
+    if "N/A" not in pornstar:
+        pornstar = "[COLOR %s]%s[/COLOR]" % (color.get('rating_3',''), pornstar)
+    else:
+        pornstar = ""
+    plot = pornstar
+    # lista = item.contentTitle.split()
+    # lista.insert (0, pornstar)
+    # item.contentTitle = ' '.join(lista)
+    
+    data = soup.section['data-servers']
+    JSONData = json.load(data)
+    
+    for elem in JSONData:
+        url = elem['u']
+        itemlist.append(Item(channel=item.channel, title='%s', url=url, action='play', plot=plot, language='VO',contentTitle = item.contentTitle))
     itemlist = servertools.get_servers_itemlist(itemlist, lambda x: x.title % x.server)
+    
     # Requerido para AutoPlay
     autoplay.start(itemlist, item)
+    
     return itemlist
 

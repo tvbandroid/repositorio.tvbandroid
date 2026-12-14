@@ -32,6 +32,7 @@ color_exec = config.get_setting('notification_exec_color', default='cyan')
 current_year = int(datetime.today().year)
 current_month = int(datetime.today().month)
 
+thumb_imdb = os.path.join(config.get_runtime_path(), 'resources', 'media', 'channels', 'thumb', 'imdb.jpg')
 
 team = False
 if os.path.exists(os.path.join(config.get_runtime_path(), 'modules', 'developergenres.py')): team = True
@@ -513,6 +514,9 @@ def mainlist(item):
     if config.get_setting('sub_mnu_favoritos', default=False):
         itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[B]Favoritos[/B]', context=context_cfg_search, thumbnail=config.get_thumb('star'), fanart=fanart, text_color='plum' ))
 
+    if config.get_setting('sub_mnu_mas_players', default=False):
+        itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
+
     if current_month == 4:
         presentar = False
         if config.get_setting('mnu_simple', default=False): presentar = True
@@ -703,6 +707,9 @@ def mainlist(item):
     tit = '[COLOR green][B]Preguntas Frecuentes[/B][/COLOR]'
     context_ayuda.append({'title': tit, 'channel': 'helper', 'action': 'show_help_faq'})
 
+    tit = '[COLOR paleturquoise][B]Mensajes Telegram[/B][/COLOR]'
+    context_ayuda.append({'title': tit, 'channel': 'helper', 'action': 'show_msgfixed'})
+
     tit = '[COLOR fuchsia][B]Temas No Contemplados[/B][/COLOR]'
     context_ayuda.append({'title': tit, 'channel': 'helper', 'action': 'show_not_contemplated'})
 
@@ -747,6 +754,7 @@ def channels(item):
 
     thumb_filmaffinity = os.path.join(config.get_runtime_path(), 'resources', 'media', 'channels', 'thumb', 'filmaffinity.jpg')
     thumb_tmdb = os.path.join(config.get_runtime_path(), 'resources', 'media', 'channels', 'thumb', 'tmdb.jpg')
+    thumb_imdb = os.path.join(config.get_runtime_path(), 'resources', 'media', 'channels', 'thumb', 'imdb.jpg')
 
     if item.extra == 'movies':
         if config.get_setting('mnu_search_proxy_channels', default=False):
@@ -754,6 +762,9 @@ def channels(item):
 
         if config.get_setting('sub_mnu_favoritos', default=False):
             itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[B]Favoritos[/B]', context=context_cfg_search, thumbnail=config.get_thumb('star'), fanart=fanart, text_color='plum' ))
+
+        if config.get_setting('sub_mnu_mas_players', default=False):
+            itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
 
         if config.get_setting('sub_mnu_news', default=True):
             itemlist.append(item.clone( channel='submnuctext', action='submnu_news', title='[B]Novedades[/B]', context=context_cfg_search, extra = 'movies', thumbnail=config.get_thumb('novedades'), fanart=fanart, text_color='darksalmon' ))
@@ -782,6 +793,9 @@ def channels(item):
         if config.get_setting('sub_mnu_favoritos', default=False):
             itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[B]Favoritos[/B]', context=context_cfg_search, thumbnail=config.get_thumb('star'), fanart=fanart, text_color='plum' ))
 
+        if config.get_setting('sub_mnu_mas_players', default=False):
+            itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
+
         if config.get_setting('sub_mnu_news', default=True):
             itemlist.append(item.clone( channel='submnuctext', action='submnu_news', title='[B]Novedades[/B]', context=context_cfg_search, extra = 'tvshows', thumbnail=config.get_thumb('novedades'), fanart=fanart, text_color='darksalmon' ))
 
@@ -791,8 +805,6 @@ def channels(item):
         itemlist.append(item.clone( channel='submnuctext', action='submnu_channels', title='[B]Buscar[/B]', context=context_buscar, extra = 'tvshows', thumbnail=config.get_thumb('search'), fanart=fanart, text_color='yellow' ))
 
         if config.get_setting('mnu_grupos', default=True):
-           itemlist.append(item.clone( channel='generos', action='mainlist', title= '[B]Géneros[/B]', tip_sel = 'tvshow', context=context_generos, thumbnail=config.get_thumb('genres'), fanart=fanart, text_color='thistle' ))
-
            itemlist.append(item.clone( channel='groups', action='mainlist', extra='groups', title='[B]Grupos[/B]', context=context_cfg_search, thumbnail=config.get_thumb('bookshelf'), fanart=fanart, text_color='magenta' ))
 
         if config.get_setting('mnu_generos', default=True):
@@ -810,6 +822,9 @@ def channels(item):
 
         if config.get_setting('sub_mnu_favoritos', default=False):
             itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[B]Favoritos[/B]', context=context_cfg_search, thumbnail=config.get_thumb('star'), fanart=fanart, text_color='plum' ))
+
+        if config.get_setting('sub_mnu_mas_players', default=False):
+            itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
 
         if config.get_setting('sub_mnu_news', default=True):
             itemlist.append(item.clone( channel='submnuctext', action='submnu_news', title='[B]Novedades[/B]', context=context_cfg_search, extra = 'documentaries', thumbnail=config.get_thumb('novedades'), fanart=fanart, text_color='darksalmon' ))
@@ -839,6 +854,9 @@ def channels(item):
 
         if config.get_setting('sub_mnu_favoritos', default=False):
             itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[B]Favoritos[/B]', context=context_cfg_search, thumbnail=config.get_thumb('star'), fanart=fanart, text_color='plum' ))
+
+        if config.get_setting('sub_mnu_mas_players', default=False):
+            itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
 
         if config.get_setting('sub_mnu_news', default=True):
             itemlist.append(item.clone( channel='submnuctext', action='submnu_news', title='[B]Novedades[/B]', context=context_cfg_search, extra = 'mixed', thumbnail=config.get_thumb('novedades'), fanart=fanart, text_color='darksalmon' ))
@@ -871,6 +889,9 @@ def channels(item):
 
         if config.get_setting('sub_mnu_favoritos', default=False):
             itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[B]Favoritos[/B]', context=context_cfg_search, thumbnail=config.get_thumb('star'), fanart=fanart, text_color='plum' ))
+
+        if config.get_setting('sub_mnu_mas_players', default=False):
+            itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
 
         if config.get_setting('sub_mnu_news', default=True):
             itemlist.append(item.clone( channel='submnuctext', action='submnu_news', title='[B]Novedades[/B]', context=context_cfg_search, extra = 'torrents', thumbnail=config.get_thumb('novedades'), fanart=fanart, text_color='darksalmon' ))
@@ -916,6 +937,9 @@ def channels(item):
 
                if config.get_setting('sub_mnu_favoritos', default=False):
                    itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[B]Favoritos[/B]', context=context_cfg_search, thumbnail=config.get_thumb('star'), fanart=fanart, text_color='plum' ))
+
+               if config.get_setting('sub_mnu_mas_players', default=False):
+                   itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
 
                if config.get_setting('sub_mnu_news', default=True):
                    itemlist.append(item.clone( channel='submnuctext', action='submnu_news', title='[B]Novedades[/B]', context=context_cfg_search, extra = 'mixed', thumbnail=config.get_thumb('novedades'), fanart=fanart, text_color='darksalmon' ))
@@ -965,6 +989,9 @@ def channels(item):
             if config.get_setting('sub_mnu_favoritos', default=False):
                 itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[B]Favoritos[/B]', context=context_cfg_search, thumbnail=config.get_thumb('star'), fanart=fanart, text_color='plum' ))
 
+            if config.get_setting('sub_mnu_mas_players', default=False):
+                itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
+
             if config.get_setting('sub_mnu_news', default=True):
                 itemlist.append(item.clone( channel='submnuctext', action='submnu_news', title='[B]Novedades[/B]', context=context_cfg_search, extra = 'infantil', thumbnail=config.get_thumb('novedades'), fanart=fanart, text_color='darksalmon' ))
 
@@ -1005,6 +1032,9 @@ def channels(item):
 
             if config.get_setting('sub_mnu_favoritos', default=False):
                 itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[B]Favoritos[/B]', context=context_cfg_search, thumbnail=config.get_thumb('star'), fanart=fanart, text_color='plum' ))
+
+            if config.get_setting('sub_mnu_mas_players', default=False):
+                itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
 
             if config.get_setting('sub_mnu_news', default=True):
                 itemlist.append(item.clone( channel='submnuctext', action='submnu_news', title='[B]Novedades[/B]', context=context_cfg_search, extra = 'dorama', thumbnail=config.get_thumb('novedades'), fanart=fanart, text_color='darksalmon' ))
@@ -1187,7 +1217,8 @@ def channels(item):
             if not 'suggested' in ch['clusters']: continue
 
             if config.get_setting('mnu_simple', default=False):
-                if str(ch['search_types']) == "['documentary']": continue
+                if not config.get_setting('mnu_documentales', default=True):
+                    if str(ch['search_types']) == "['documentary']": continue
 
             if not config.get_setting('mnu_documentales', default=True):
                 if str(ch['search_types']) == "['documentary']": continue
@@ -1207,14 +1238,15 @@ def channels(item):
 
         else:
            if config.get_setting('mnu_simple', default=False):
+
                if ch['searchable'] == False:
                    if 'adults' in ch['clusters']: continue
                    elif 'anime' in ch['clusters']: continue
                    elif 'dorama' in ch['clusters']: continue
-                   elif 'infantil' in ch['clusters']: continue
-                   elif 'tales' in ch['clusters']: continue
                else:
-                   if str(ch['search_types']) == "['documentary']": continue
+                   if str(ch['search_types']) == "['documentary']":
+                      if not config.get_setting('mnu_documentales', default=True): continue
+
                    elif 'enlaces torrent exclusivamente' in ch['notes']: continue
                    elif 'dedicada exclusivamente al dorama' in ch['notes']: continue
 

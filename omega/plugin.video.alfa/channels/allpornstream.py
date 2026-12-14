@@ -4,6 +4,7 @@
 # -*- By the Alfa Develop Group -*-
 #------------------------------------------------------------
 
+from core import urlparse as alfa_urlparse
 import re
 
 from core import urlparse
@@ -54,12 +55,12 @@ def mainlist(item):
     
     autoplay.init(item.channel, list_servers, list_quality)
     
-    itemlist.append(Item(channel=item.channel, title="Nuevos" , action="lista", url=host))
-    itemlist.append(Item(channel=item.channel, title="Mas vistos" , action="lista", url=host + "?page=1&sort=views" ))
-    itemlist.append(Item(channel=item.channel, title="Mejor valorados" , action="lista", url=host + "?page=1&sort=rating" ))
-    itemlist.append(Item(channel=item.channel, title="Canal" , action="categorias", url=host + "api/table-list?type=producers", extra="producer" ))
-    itemlist.append(Item(channel=item.channel, title="Pornstar" , action="categorias", url=host + "api/table-list?type=actors", extra="actor" ))
-    itemlist.append(Item(channel=item.channel, title="Categorias" , action="categorias", url=host + "api/table-list?type=categories", extra="category" ))
+    itemlist.append(Item(channel=item.channel, title="Nuevos" , action="lista", url=alfa_urlparse.build_url(host, 'posts', query='page=1') ))
+    itemlist.append(Item(channel=item.channel, title="Mas vistos" , action="lista", url=alfa_urlparse.build_url(host, 'posts', query='page=1&sort=views') ))
+    itemlist.append(Item(channel=item.channel, title="Mejor valorados" , action="lista", url=alfa_urlparse.build_url(host, 'posts', query='page=1&sort=rating') ))
+    itemlist.append(Item(channel=item.channel, title="Canal" , action="categorias", url=alfa_urlparse.build_url(host, 'api/entities/directory', query='type=producers&page=1&limit=30&sort=count&dir=desc'), extra="producer" ))
+    itemlist.append(Item(channel=item.channel, title="Pornstar" , action="categorias", url=alfa_urlparse.build_url(host, 'api/entities/directory', query='type=actors&page=1&limit=30&sort=count&dir=desc'), extra="actor" ))
+    itemlist.append(Item(channel=item.channel, title="Categorias" , action="categorias", url=alfa_urlparse.build_url(host, 'api/entities/directory', query='type=categories&page=1&limit=30&sort=count&dir=desc'), extra="category" ))
     itemlist.append(Item(channel=item.channel, title="Buscar", action="search"))
     
     autoplay.show_option(item.channel, itemlist)
@@ -69,11 +70,12 @@ def mainlist(item):
 
 def search(item, texto):
     logger.info()
+    _url_query_texto = texto
     texto = texto.replace(" ", "+")
-    item.url = "%s?search=%s&page=1" % (host,texto)
+    item.url = alfa_urlparse.build_url(host, 'posts', query=[('search', u'{}'.format(_url_query_texto)), ('page', '1')])
     try:
         return lista(item)
-    except:
+    except Exception:
         import sys
         for line in sys.exc_info():
             logger.error("%s" % line)
@@ -97,34 +99,38 @@ def categorias(item):
     itemlist = []
     
     data_json = httptools.downloadpage(item.url).json
-    
-    for elem in data_json:
+    for elem in data_json['items']:
         cantidad = ""
         cantidad = elem['count']
         title = elem['%s' %item.extra] 
         slug = title.replace(" ", "-")
-        if "producer" in item.extra:
-            url = "%s?studio=%s&page=1" %(host,slug)
-        else:
-            url = "%s?%s=%s&page=1" %(host,item.extra,slug)
         if elem['thumbs_urls']:
             thumbnail = elem['thumbs_urls'][-1]
+            thumbnail = "https://allpornstream.com/api/images?src=%s" %thumbnail
         else:
             thumbnail = ""
         if cantidad:
             title = "%s (%s)" %(title,cantidad)
+        
+        url = alfa_urlparse.build_url(host, '%ss/%s' %(item.extra, slug), query=[('page', '1')])
+        if "category" in item.extra:
+            url = alfa_urlparse.build_url(host, 'categories/%s' %slug, query=[('page', '1')])
         plot = ""
         itemlist.append(Item(channel=item.channel, action="lista", title=title, url=url,
                              thumbnail=thumbnail , plot=plot) )
     if "category" in item.extra:
         itemlist.sort(key=lambda x: x.title)
-        
-    # cantidad = int(len(data_json))
-    # lastpage = cantidad/30
-    # if lastpage - int(lastpage) > 0:
-        # lastpage = int(lastpage) + 1
     
-    
+    items = data_json['totalCount']
+    lastpage = items/30
+    if lastpage - int(lastpage) > 0:
+        lastpage = int(lastpage) + 1
+    current_page = scrapertools.find_single_match(item.url, "page=(\d+)")
+    if int(current_page) <= int(lastpage):
+        next_page = int(current_page) + 1
+        next_page = re.sub(r"page=\d+", "page={0}".format(next_page), item.url)
+        itemlist.append(Item(channel=item.channel, action="categorias", title="[COLOR blue]Página Siguiente >>[/COLOR]", url=next_page, extra=item.extra) )
+
     return itemlist
 
 
@@ -134,12 +140,14 @@ def lista(item):
     
     soup = create_soup(item.url, referer=host)
     matches = soup.find_all('div', attrs={'data-href': re.compile(r"^/post/[a-z0-9]+")})
+    
     for elem in matches:
         if not elem.get('data-href', ''): continue
         url = elem['data-href']
         title = elem['data-title']
         slug = elem['data-slug']
         thumbnail = elem.img['src']
+        time = elem.find('span', class_='z-10')
         thumbnail = urlparse.urljoin(item.url,thumbnail)
         # canal = ""
         # canal = elem.find('a', href=re.compile("/producers/[A-z0-9-]+"))
@@ -147,31 +155,29 @@ def lista(item):
             # canal = canal.img['alt']
             # if canal in title: title = title.split("]")[-1]
             # canal = "[COLOR %s][%s][/COLOR]" % (color.get('tvshow',''),canal)
-        pornstar = ""
-        nostar = ""
-        pornstars = elem.find_all('a', class_='inline-block', href=re.compile("/actors/[A-z0-9-]+"))
-        for x , value in enumerate(pornstars):
-            if value.text.strip() in title:
-                camb = "[COLOR %s] %s[/COLOR]" % (color.get('rating_3',''),value.text.strip())
-                title = title.replace(value.text.strip(), camb)
-            else:
-                pornstars[x] = value.text.strip()
-                nostar = 1
-        if nostar == 1:
-            pornstar = ' & '.join(pornstars)
-            pornstar = "[COLOR %s] %s[/COLOR]" % (color.get('rating_3',''),pornstar)
-            title = "%s %s" %(pornstar,title)
+        
+        if elem.find_all('a', class_='inline-block', href=re.compile("/actors/[A-z0-9-]+(?:/|)")):
+            pornstars = elem.find_all('a', class_='inline-block', href=re.compile("/actors/[A-z0-9-]+(?:/|)"))
+            for x, value in enumerate(pornstars):
+                pornstars[x] = value.get_text(strip=True)
+            
+            for star in pornstars:
+                if star in title:
+                    camb = "[COLOR %s] %s[/COLOR]" % (color.get('rating_3',''),value.text.strip())
+                    title = title.replace(value.text.strip(), camb)
+                else:
+                    pornstar = ' & '.join(pornstars)
+                    pornstar = "[COLOR %s] %s[/COLOR]" % (color.get('rating_3',''),pornstar)
+                    title = "%s %s" %(pornstar,title)
         
         url = urlparse.urljoin(item.url,url)
         plot = ""
         itemlist.append(Item(channel=item.channel, action="findvideos", title=title, contentTitle=title, url=url,
                              fanart=thumbnail, thumbnail=thumbnail , plot=plot) )
     
-    if not "page=" in item.url:
-        item.url = "%s?page=1" %host
-    next_page = soup.find_all('a', tabindex='-1')
+    next_page = soup.find('a', attrs={"aria-label": re.compile(r"(?:Next|Siguiente|next)")})
     if next_page:
-        next_page = next_page[-1]['href']
+        next_page = next_page['href']
         next_page = scrapertools.find_single_match(next_page, 'page=(\d+)')
         next_page = re.sub(r"page=\d+", "page={0}".format(next_page), item.url)
         itemlist.append(Item(channel=item.channel, action="lista", title="[COLOR blue]Página Siguiente >>[/COLOR]", url=next_page) )

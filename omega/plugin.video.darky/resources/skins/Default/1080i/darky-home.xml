@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window type="dialog" id="12000">
+  <defaultcontrol always="true">111</defaultcontrol>
+  <controls>
+    <control type="image" id="1">
+      <left>0</left><top>0</top><width>1920</width><height>1080</height>
+      <texture>special://home/addons/plugin.video.darky/resources/images/fanart.jpg</texture><aspectratio>scale</aspectratio>
+    </control>
+<control type="image" id="2">
+      <left>0</left><top>0</top><width>1920</width><height>1080</height>
+      <texture>special://home/addons/plugin.video.darky/resources/images/hero_overlay.png</texture><aspectratio>stretch</aspectratio>
+    </control>
+    <!-- Fanart TMDb en primer plano; Python controla su visibilidad al cargarlo. -->
+    <control type="image" id="5">
+      <left>0</left><top>0</top><width>1920</width><height>1080</height>
+      <texture>special://home/addons/plugin.video.darky/resources/images/fanart.jpg</texture><aspectratio>scale</aspectratio>
+    </control>
+    
+    <control type="image" id="3">
+      <left>0</left><top>0</top><width>1920</width><height>132</height>
+      <texture>special://home/addons/plugin.video.darky/resources/images/nav_bar.png</texture><aspectratio>stretch</aspectratio>
+    </control>
+    <control type="image" id="4">
+      <left>74</left><top>18</top><width>350</width><height>96</height>
+      <texture>special://home/addons/plugin.video.darky/resources/images/logo.png</texture><aspectratio>keep</aspectratio>
+    </control>
+
+    <!-- Navegacion superior: Seguimiento se situa entre Mi lista y Ajustes -->
+    <control type="button" id="110">
+      <left>565</left><top>25</top><width>105</width><height>76</height>
+      <label>Buscar</label><font>font20</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FFFFFFFF</focusedcolor>
+      <texturefocus>special://home/addons/plugin.video.darky/resources/images/nav_focus.png</texturefocus><texturenofocus>special://home/addons/plugin.video.darky/resources/images/nav_idle.png</texturenofocus>
+      <ondown>310</ondown><onleft>117</onleft><onright>111</onright>
+    </control>
+    <control type="button" id="111">
+      <left>675</left><top>25</top><width>128</width><height>76</height>
+      <label>Novedades</label><font>font20</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FFFFFFFF</focusedcolor>
+      <texturefocus>special://home/addons/plugin.video.darky/resources/images/nav_focus.png</texturefocus><texturenofocus>special://home/addons/plugin.video.darky/resources/images/nav_idle.png</texturenofocus>
+      <ondown>310</ondown><onleft>110</onleft><onright>112</onright>
+    </control>
+    <control type="button" id="112">
+      <left>808</left><top>25</top><width>150</width><height>76</height>
+      <label>Recomendadas</label><font>font20</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FFFFFFFF</focusedcolor>
+      <texturefocus>special://home/addons/plugin.video.darky/resources/images/nav_focus.png</texturefocus><texturenofocus>special://home/addons/plugin.video.darky/resources/images/nav_idle.png</texturenofocus>
+      <ondown>310</ondown><onleft>111</onleft><onright>113</onright>
+    </control>
+    <control type="button" id="113">
+      <left>963</left><top>25</top><width>95</width><height>76</height>
+      <label>Series</label><font>font20</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FFFFFFFF</focusedcolor>
+      <texturefocus>special://home/addons/plugin.video.darky/resources/images/nav_focus.png</texturefocus><texturenofocus>special://home/addons/plugin.video.darky/resources/images/nav_idle.png</texturenofocus>
+      <ondown>310</ondown><onleft>112</onleft><onright>114</onright>
+    </control>
+    <control type="button" id="114">
+      <left>1063</left><top>25</top><width>125</width><height>76</height>
+      <label>Películas</label><font>font20</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FFFFFFFF</focusedcolor>
+      <texturefocus>special://home/addons/plugin.video.darky/resources/images/nav_focus.png</texturefocus><texturenofocus>special://home/addons/plugin.video.darky/resources/images/nav_idle.png</texturenofocus>
+      <ondown>310</ondown><onleft>113</onleft><onright>118</onright>
+    </control>
+    <control type="button" id="118">
+      <left>1193</left><top>25</top><width>110</width><height>76</height>
+      <label>Clásicas</label><font>font20</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FFFFFFFF</focusedcolor>
+      <texturefocus>special://home/addons/plugin.video.darky/resources/images/nav_focus.png</texturefocus><texturenofocus>special://home/addons/plugin.video.darky/resources/images/nav_idle.png</texturenofocus>
+      <ondown>310</ondown><onleft>114</onleft><onright>115</onright>
+    </control>
+    <control type="button" id="115">
+      <left>1308</left><top>25</top><width>110</width><height>76</height>
+      <label>Mi lista</label><font>font20</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FFFFFFFF</focusedcolor>
+      <texturefocus>special://home/addons/plugin.video.darky/resources/images/nav_focus.png</texturefocus><texturenofocus>special://home/addons/plugin.video.darky/resources/images/nav_idle.png</texturenofocus>
+      <ondown>310</ondown><onleft>118</onleft><onright>116</onright>
+    </control>
+    <control type="button" id="116">
+      <left>1423</left><top>25</top><width>140</width><height>76</height>
+      <label>Seguimiento</label><font>font20</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FFFFFFFF</focusedcolor>
+      <texturefocus>special://home/addons/plugin.video.darky/resources/images/nav_focus.png</texturefocus><texturenofocus>special://home/addons/plugin.video.darky/resources/images/nav_idle.png</texturenofocus>
+      <ondown>310</ondown><onleft>115</onleft><onright>117</onright>
+    </control>
+    <control type="button" id="117">
+      <left>1568</left><top>25</top><width>140</width><height>76</height>
+      <label>Ajustes</label><font>font20</font><textcolor>FFFFFFFF</textcolor><focusedcolor>FFFFFFFF</focusedcolor>
+      <texturefocus>special://home/addons/plugin.video.darky/resources/images/nav_focus.png</texturefocus><texturenofocus>special://home/addons/plugin.video.darky/resources/images/nav_idle.png</texturenofocus>
+      <ondown>310</ondown><onleft>116</onleft><onright>110</onright>
+    </control>
+
+    <!-- Destacado: sinopsis completa en blanco y negrita -->
+    <control type="label" id="20">
+      <left>88</left><top>137</top><width>1420</width><height>58</height>
+      <font>font36_title</font><textcolor>FFFFD700</textcolor><shadowcolor>DD000000</shadowcolor><label>Tu cine empieza aquí</label><scroll>true</scroll>
+    </control>
+    <control type="label" id="21">
+      <left>92</left><top>195</top><width>1400</width><height>32</height>
+      <font>font20</font><textcolor>FFF1F2F5</textcolor><shadowcolor>DD000000</shadowcolor><label>PELÍCULAS  •  SERIES  •  DESCUBRIMIENTOS</label>
+    </control>
+    <control type="label" id="22">
+      <left>92</left><top>232</top><width>1735</width><height>240</height>
+      <font>font16_title</font><textcolor>FFFFFFFF</textcolor><shadowcolor>DD000000</shadowcolor><label></label>
+      <align>left</align><aligny>top</aligny><wrapmultiline>true</wrapmultiline>
+    </control>
+    
+
+    <!-- Sinopsis inferior para categorías, búsquedas, géneros y Mi lista.
+         En Novedades permanece activa la sinopsis superior (control 22). -->
+    <control type="label" id="24">
+      <left>92</left><top>650</top><width>1735</width><height>285</height>
+      <font>font16_title</font><textcolor>FFFFFFFF</textcolor><shadowcolor>DD000000</shadowcolor><label></label>
+      <align>left</align><aligny>top</aligny><wrapmultiline>true</wrapmultiline>
+    </control>
+
+    <!-- Fila 1: únicamente carátulas, sin título ni año debajo -->
+    <control type="label" id="60">
+      <left>90</left><top>326</top><width>1600</width><height>32</height>
+      <font>font20</font><textcolor>FFFFFFFF</textcolor><label></label><visible>false</visible>
+    </control>
+    <control type="panel" id="310">
+      <left>88</left><top>326</top><width>1760</width><height>270</height>
+      <orientation>horizontal</orientation><scrolltime>180</scrolltime>
+      <onup>111</onup><ondown>320</ondown>
+      <itemlayout width="155" height="264">
+        <control type="image">
+          <left>5</left><top>0</top><width>145</width><height>220</height>
+          <texture>$INFO[ListItem.Art(poster)]</texture><aspectratio>scale</aspectratio>
+        </control>
+      </itemlayout>
+      <focusedlayout width="155" height="264">
+        <control type="image">
+          <left>0</left><top>0</top><width>155</width><height>226</height>
+          <texture>$INFO[ListItem.Art(poster)]</texture><aspectratio>scale</aspectratio>
+          <bordertexture border="3">white.png</bordertexture><bordersize>2</bordersize>
+        </control>
+      </focusedlayout>
+    </control>
+<!-- Fila 2: series; únicamente carátulas -->
+    <control type="label" id="61">
+      <left>90</left><top>638</top><width>1600</width><height>32</height>
+      <font>font20</font><textcolor>FFFFFFFF</textcolor><label></label><visible>false</visible>
+    </control>
+    <control type="panel" id="320">
+      <left>88</left><top>638</top><width>1760</width><height>270</height>
+      <orientation>horizontal</orientation><scrolltime>180</scrolltime>
+      <onup>310</onup><ondown>400</ondown>
+      <itemlayout width="155" height="264">
+        <control type="image">
+          <left>5</left><top>0</top><width>145</width><height>220</height>
+          <texture>$INFO[ListItem.Art(poster)]</texture><aspectratio>scale</aspectratio>
+        </control>
+      </itemlayout>
+      <focusedlayout width="155" height="264">
+        <control type="image">
+          <left>0</left><top>0</top><width>155</width><height>226</height>
+          <texture>$INFO[ListItem.Art(poster)]</texture><aspectratio>scale</aspectratio>
+          <bordertexture border="3">white.png</bordertexture><bordersize>2</bordersize>
+        </control>
+      </focusedlayout>
+    </control>
+    <!-- Barra inferior: géneros sin rótulo -->
+<control type="panel" id="400">
+      <left>88</left><top>970</top><width>1760</width><height>70</height>
+      <orientation>horizontal</orientation><scrolltime>180</scrolltime>
+      <onup>310</onup><ondown>400</ondown>
+      <itemlayout width="155" height="62">
+        <control type="image"><left>2</left><top>2</top><width>151</width><height>58</height>
+          <texture>special://home/addons/plugin.video.darky/resources/images/chip_idle.png</texture><aspectratio>stretch</aspectratio>
+        </control>
+        <control type="label"><left>7</left><top>5</top><width>141</width><height>52</height>
+          <font>font14</font><textcolor>FFFFFFFF</textcolor><label>$INFO[ListItem.Label]</label>
+          <align>center</align><aligny>center</aligny><wrapmultiline>true</wrapmultiline>
+        </control>
+      </itemlayout>
+      <focusedlayout width="155" height="62">
+        <control type="image"><left>0</left><top>0</top><width>155</width><height>62</height>
+          <texture>special://home/addons/plugin.video.darky/resources/images/chip_focus.png</texture><aspectratio>stretch</aspectratio>
+        </control>
+        <control type="label"><left>5</left><top>3</top><width>145</width><height>56</height>
+          <font>font14</font><textcolor>FF0A0D14</textcolor><label>$INFO[ListItem.Label]</label>
+          <align>left</align><aligny>center</aligny><wrapmultiline>false</wrapmultiline>
+          <scroll>true</scroll><scrollspeed>42</scrollspeed>
+        </control>
+      </focusedlayout>
+    </control>
+  </controls>
+</window>

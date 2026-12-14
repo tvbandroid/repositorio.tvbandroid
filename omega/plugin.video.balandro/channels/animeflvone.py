@@ -19,6 +19,14 @@ def do_downloadpage(url, post=None, headers=None):
 
     data = httptools.downloadpage(url, post=post, headers=headers).data
 
+    if not data:
+        if not '/animes?buscar=' in url:
+            if config.get_setting('channels_re_charges', default=True): platformtools.dialog_notification('AnimeFlvOne', '[COLOR cyan]Re-Intentando acceso[/COLOR]')
+
+            timeout = config.get_setting('channels_repeat', default=30)
+
+            data = httptools.downloadpage(url, post=post, headers=headers, timeout=timeout).data
+
     return data
 
 
@@ -121,14 +129,14 @@ def list_all(item):
         season = 1
 
         if 'Temporada' in title or 'Season' in title:
-            if '2nd' in title: season = 2
-            elif '3rd' in title: season = 3
-            elif '4th' in title: season = 4
-            elif '5th' in title: season = 5
-            elif '6th' in title: season = 6
-            elif '7th' in title: season = 7
-            elif '8th' in title: season = 8
-            elif '9th' in title: season = 9
+            if '2nd' in title or 'Season 2' in title: season = 2
+            elif '3rd' in title or 'Season 3' in title: season = 3
+            elif '4th' in title or 'Season 4' in title: season = 4
+            elif '5th' in title or 'Season 5' in title: season = 5
+            elif '6th' in title or 'Season 6' in title: season = 6
+            elif '7th' in title or 'Season 7' in title: season = 7
+            elif '8th' in title or 'Season 8' in title: season = 8
+            elif '9th' in title or 'Season 9' in title: season = 9
             else:
                season = scrapertools.find_single_match(title, 'Temporada (.*?) ').strip()
                if not season: season = scrapertools.find_single_match(title, 'Season(.*?)Capítulo').strip()
@@ -231,14 +239,14 @@ def list_last(item):
             season = 1
 
             if 'Temporada' in title or 'Season' in title:
-                if '2nd' in title: season = 2
-                elif '3rd' in title: season = 3
-                elif '4th' in title: season = 4
-                elif '5th' in title: season = 5
-                elif '6th' in title: season = 6
-                elif '7th' in title: season = 7
-                elif '8th' in title: season = 8
-                elif '9th' in title: season = 9
+                if '2nd' in title or 'Season 2' in title: season = 2
+                elif '3rd' in title or 'Season 3' in title: season = 3
+                elif '4th' in title or 'Season 4' in title: season = 4
+                elif '5th' in title or 'Season 5' in title: season = 5
+                elif '6th' in title or 'Season 6' in title: season = 6
+                elif '7th' in title or 'Season 7' in title: season = 7
+                elif '8th' in title or 'Season 8' in title: season = 8
+                elif '9th' in title or 'Season 9' in title: season = 9
                 else:
                    season = scrapertools.find_single_match(title, 'Temporada (.*?) ').strip()
                    if not season: season = scrapertools.find_single_match(title, 'Season(.*?)Capítulo').strip()
@@ -305,25 +313,28 @@ def last_epis(item):
         season = 1
 
         if 'Temporada' in title or 'Season' in title:
-            if '2nd' in title: season = 2
-            elif '3rd' in title: season = 3
-            elif '4th' in title: season = 4
-            elif '5th' in title: season = 5
-            elif '6th' in title: season = 6
-            elif '7th' in title: season = 7
-            elif '8th' in title: season = 8
-            elif '9th' in title: season = 9
+            if '2nd' in title or 'Season 2' in title: season = 2
+            elif '3rd' in title or 'Season 3' in title: season = 3
+            elif '4th' in title or 'Season 4' in title: season = 4
+            elif '5th' in title or 'Season 5' in title: season = 5
+            elif '6th' in title or 'Season 6' in title: season = 6
+            elif '7th' in title or 'Season 7' in title: season = 7
+            elif '8th' in title or 'Season 8' in title: season = 8
+            elif '9th' in title or 'Season 9' in title: season = 9
 
         epis = scrapertools.find_single_match(match, '<u>Episodio (.*?)</u>').strip()
         if not epis: epis = 1
 
         title = 'Episodio ' + str(epis) + ' ' + title
 
-        title = title.replace('Episodio', '[COLOR goldenrod]Epis.[/COLOR]').replace('episodio', '')
+        title = title.replace('Episodio', '').replace('episodio', '')
 
         title = title.replace('Season', '[COLOR tan]Temp.[/COLOR]').replace('season', '[COLOR tan]Temp.[/COLOR]')
 
-        if 'Pelicula' in title: title = title.replace('Pelicula', '[COLOR deepskyblue]Pelicula[/COLOR]')
+        if 'Pelicula' in title:
+           title = title.replace('Pelicula', '[COLOR deepskyblue]Pelicula[/COLOR]')
+        else:
+           title = '[COLOR goldenrod]Epis.[/COLOR] ' + str(season) + 'x' + str(epis) + '  ' + title
 
         thumb = scrapertools.find_single_match(match, 'src="(.*?)"')
 
@@ -334,8 +345,10 @@ def last_epis(item):
 
         SerieName = SerieName.replace(str(epis), '').strip()
 
-        itemlist.append(item.clone( action='findvideos', url = url, title = title, thumbnail=thumb, infoLabels={'year': year},
-                                    contentSerieName = SerieName, contentType = 'episode', contentSeason=season, contentEpisodeNumber=epis))
+        itemlist.append(item.clone( action='findvideos', url = url, title = title, thumbnail=thumb,
+                                    infoLabels={'year': year},
+                                    contentSerieName = SerieName, contentType = 'episode',
+                                    contentSeason=season, contentEpisodeNumber=epis))
 
     tmdb.set_infoLabels(itemlist)
 
@@ -495,10 +508,8 @@ def findvideos(item):
 
             if '.eyJs' in encrypt: age = ''
 
-            elif 'POW_CHALLENGE' in data1:
-                cpow = scrapertools.find_single_match(data1, "POW_CHALLENGE\s*=\s*'([^']+)';" +
-                                                             "\s*\w*\s*POW_DIFFICULTY\s*=\s*(\d+);" +
-                                                             "\s*\w*\s*POW_SALT\s*=\s*'([^']+)';")
+            elif 'CHALLENGE' in data1:
+                cpow = scrapertools.find_single_match(data1, "CHALLENGE = '([^']+)';.*?SALT = '([^']+)';")
                 if cpow: age = ''
 
             if not config.get_setting('developer_mode', default=False):
@@ -617,13 +628,15 @@ def play(item):
                     url = ''
 
             elif item.cpow:
-                res_pow = {"challenge": item.cpow[0], "difficulty": int(item.cpow[1]), "salt": item.cpow[2]}
+                res_pow = {"challenge": item.cpow[0], "salt": item.cpow[1]}
 
                 resolve_pow = decrypters.decode_pow(res_pow)
-                aes_clave = resolve_pow.get("aes_key", "")
 
-                if aes_clave:
-                    url = decrypters.decode_decipher(crypto, aes_clave)
+                aes_clave = scrapertools.find_single_match(str(resolve_pow), "'aes_key':.*?'(.*?)'")
+
+                aes_clave = str(aes_clave).replace('^', '').strip()
+
+                if aes_clave: url = decrypters.decode_decipher(crypto, aes_clave)
 
         if not url:
             if bytes:

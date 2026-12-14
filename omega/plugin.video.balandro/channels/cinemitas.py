@@ -6,6 +6,8 @@ from platformcode import config, logger, platformtools
 from core.item import Item
 from core import httptools, scrapertools, servertools, tmdb
 
+from lib import serverpls
+
 
 host = 'https://cinemitas.org/'
 
@@ -441,7 +443,7 @@ def episodios(item):
 
         if not epis: epis = 1
 
-        titulo = str(item.contentSeason) + 'x' + str(epis) + ' ' + title
+        titulo = str(item.contentSeason) + 'x' + str(epis) + '  ' + item.contentSerieName.replace('&#038;', '&').replace('&#8217;', "'") + '  ' + title
 
         titulo = titulo.replace('Episode', '[COLOR goldenrod]Epis.[/COLOR]').replace('episode', '[COLOR goldenrod]Epis.[/COLOR]')
         titulo = titulo.replace('Episodio', '[COLOR goldenrod]Epis.[/COLOR]').replace('episodio', '[COLOR goldenrod]Epis.[/COLOR]')
@@ -464,6 +466,30 @@ def findvideos(item):
     if not matches: matches = scrapertools.find_multiple_matches(data, "id='player-option-(.*?)</li>")
 
     ses = 0
+
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
 
     for match in matches:
         ses += 1
@@ -536,6 +562,7 @@ def findvideos(item):
 
                 other = ''
                 if servidor == 'various': other = servertools.corregir_other(url)
+                elif servidor == 'zures': other = servertools.corregir_zures(url)
 
                 itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, title = '', url = url,
                                       language = lang, other = other ))
@@ -562,6 +589,7 @@ def findvideos(item):
 
         other = ''
         if servidor == 'various': other = servertools.corregir_other(embed)
+        elif servidor == 'zures': other = servertools.corregir_zures(embed)
 
         itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, title = '', url = embed,
                               language = lang, other = other ))

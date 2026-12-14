@@ -9,7 +9,9 @@ import re, os
 
 from platformcode import logger, config, platformtools
 from core.item import Item
-from core import httptools, scrapertools, tmdb
+from core import httptools, scrapertools, servertools, tmdb
+
+from lib import serverpls
 
 from lib import decrypters
 
@@ -439,10 +441,35 @@ def findvideos(item):
     logger.info()
     itemlist = []
 
+    ses = 0
+
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
+
     if item.contentType == 'episode':
         itemlist.append(Item( channel = item.channel, action = 'play', title = '', url = item.url, server = 'torrent',
                               language = item.language, quality = item.quality, other = item.size ))
-
         return itemlist
 
     headers = {'Referer': item.ref}
@@ -452,6 +479,8 @@ def findvideos(item):
     links = scrapertools.find_multiple_matches(str(data), '"quality":"(.*?)".*?"size":"(.*?)".*?"download_link":"(.*?)".*?"language":"(.*?)"')
 
     for qlty, size, link, lang in links:
+        ses += 1
+
         lang = clean_title(lang)
 
         lang = lang.replace('\\/', '/')
@@ -471,12 +500,21 @@ def findvideos(item):
         itemlist.append(Item( channel = item.channel, action = 'play', title = '', url = link, server = 'torrent',
                               language = lang, quality = qlty, other = size ))
 
+    if not itemlist:
+        if not ses == 0:
+            platformtools.dialog_notification(config.__addon_name, '[COLOR tan][B]Sin enlaces Soportados[/B][/COLOR]')
+            return
+
     return itemlist
 
 
 def play(item):
     logger.info()
     itemlist = []
+
+    if not item.server == 'torrent':
+        itemlist.append(item.clone( url = item.url, server = item.server ))
+        return itemlist
 
     url = item.url
 

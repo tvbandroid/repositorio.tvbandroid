@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+from core import urlparse as alfa_urlparse
 import re
 
 from core import httptools
@@ -7,22 +8,20 @@ from core import urlparse
 from platformcode import logger
 from bs4 import BeautifulSoup
 
-kwargs = {
-    "set_tls": None,
-    "set_tls_min": False,
-    "retries_cloudflare": 1,
-    "ignore_response_code": True,
-    "cf_assistant": False,
-}
+
+kwargs = {'set_tls': None, 'set_tls_min': False, 'retries_cloudflare': 1, 'ignore_response_code': True, 
+          'timeout': 5, 'cf_assistant': False}
 
 
 def test_video_exists(page_url):
     logger.info("(page_url='%s')" % page_url)
     
-    global data, host, server
-    data = httptools.downloadpage(page_url, **kwargs).data
+    global data, host, server, response
+    
+    response = httptools.downloadpage(page_url, **kwargs)
+    data = response.data
     domain = scrapertools.get_domain_from_url(page_url)
-    host = "https://%s" % domain
+    host = alfa_urlparse.urlunsplit(('https', u'{}'.format(domain), "", "", ""))
     server = domain.split(".")[-2]
     # server = scrapertools.get_domain_from_url(page_url).split(".")[-2]
     # server = scrapertools.find_single_match(page_url, '//(?:www.|es.|)([A-z0-9-]+).(?:com|net|nl|xxx|cz)')
@@ -35,7 +34,7 @@ def get_video_url(page_url, video_password):
     logger.info("(page_url='%s')" % page_url)
     video_urls = []
     
-    global data, host, server
+    global data, host, server, response
     
     if "var sources =" in data:
         patron = '"src":"([^"]+)","desc":"(\d+p)"'
@@ -92,7 +91,7 @@ def get_video_url(page_url, video_password):
                 headers = httptools.default_headers.copy() 
                
                 if not "xxdbx" in page_url:
-                    url += "|%s&Referer=%s/&Origin=%s" % (urlparse.urlencode(headers), host,host)
+                    url = alfa_urlparse.add_url_headers(url, headers, {'Referer': u'{}/'.format(u'{}'.format(host)), 'Origin': u'{}'.format(host)})
                     
                 video_urls.append(["[%s] %s" % (server, quality), url])
     

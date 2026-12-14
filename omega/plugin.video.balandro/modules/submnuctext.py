@@ -88,6 +88,7 @@ host_filmaffinity = 'https://www.filmaffinity.com/es/'
 
 thumb_filmaffinity = os.path.join(config.get_runtime_path(), 'resources', 'media', 'channels', 'thumb', 'filmaffinity.jpg')
 thumb_tmdb = os.path.join(config.get_runtime_path(), 'resources', 'media', 'channels', 'thumb', 'tmdb.jpg')
+thumb_imdb = os.path.join(config.get_runtime_path(), 'resources', 'media', 'channels', 'thumb', 'imdb.jpg')
 
 
 context_buscar = []
@@ -304,6 +305,12 @@ def submnu_news(item):
         if  item.mnupral == 'main':
              itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[B]Favoritos[/B]', context=context_cfg_search, thumbnail=config.get_thumb('star'), fanart=fanart, text_color='plum' ))
 
+    if not item.extra == 'adult':
+        if not item.extra == 'anime':
+            if not item.extra == 'tales':
+                if config.get_setting('sub_mnu_mas_players', default=False):
+                    itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
+
     if not item.noopc_buscar:
         itemlist.append(item.clone( action='submnu_channels', title='[COLOR yellow][B]Buscar[/B][/COLOR]', context=context_buscar, extra = item.extra, thumbnail=config.get_thumb('search'), fanart=fanart ))
 
@@ -455,6 +462,9 @@ def submnu_genres(item):
         if  item.mnupral == 'main':
              itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[B]Favoritos[/B]', context=context_cfg_search, thumbnail=config.get_thumb('star'), fanart=fanart, text_color='plum' ))
 
+    if config.get_setting('sub_mnu_mas_players', default=False):
+        itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
+
     if not item.noopc_buscar:
         itemlist.append(item.clone( action='submnu_news', title='[B]Novedades[/B]', extra = 'all', thumbnail=config.get_thumb('novedades'), text_color='darksalmon' ))
 
@@ -474,8 +484,10 @@ def submnu_genres(item):
 
     itemlist.append(item.clone( channel='filters', action='with_proxies', title= '- [B]Canales que podrían necesitar Nuevamente [COLOR red]Proxies[/COLOR][/B]', thumbnail=config.get_thumb('stack'), fanart=fanart, text_color='coral' ))
 
-    if config.get_setting('memorize_channels_proxies', default=True):
+    if config.get_setting('memorize_channels_proxies', default=True):        
         itemlist.append(item.clone( channel='helper', action='channels_with_proxies_memorized', title= ' - Qué [COLOR red][B]Canales[/B][/COLOR] tiene con proxies Memorizados', new_proxies=True, memo_proxies=True, test_proxies=True, thumbnail=config.get_thumb('stack'), fanart=fanart ))
+
+        itemlist.append(item.clone( channel='proxysearch', action='proxysearch_all', title=' - Configurar proxies a usar [COLOR plum][B](en los canales que los Necesiten)[/B][/COLOR]', thumbnail=config.get_thumb('flame'), fanart=fanart ))
 
     return itemlist
 
@@ -497,11 +509,14 @@ def submnu_special(item):
         if  item.mnupral == 'main':
              itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[B]Favoritos[/B]', context=context_cfg_search, thumbnail=config.get_thumb('star'), fanart=fanart, text_color='plum' ))
 
+    if config.get_setting('sub_mnu_mas_players', default=False):
+        itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
+
     if not item.noopc_buscar:
         itemlist.append(item.clone( action='submnu_channels', title='[COLOR yellow][B]Buscar[/B][/COLOR]', context=context_buscar, extra = item.extra, thumbnail=config.get_thumb('search') ))
 
     if item.extra == 'all' or item.extra == 'movies':
-        itemlist.append(item.clone( action='', title= '[B]Cartelera:[/B]', folder=False, text_color='palegreen' ))
+        itemlist.append(item.clone( action='', title= '[B]Cartelera:[/B]', folder=False, text_color='palevioletred' ))
 
         itemlist.append(item.clone( channel='tmdblists', action='listado', title= ' - [COLOR deepskyblue]Películas[/COLOR] en [COLOR violet]TMDB[/COLOR]', thumbnail=thumb_tmdb, search_type='movie', extra = 'now_playing' ))
 
@@ -510,9 +525,9 @@ def submnu_special(item):
     if item.extra == 'all' or item.extra == 'mixed' or item.extra == 'movies':
         itemlist.append(item.clone( action='', title = '[COLOR deepskyblue][B]Películas Recomendadas:[/B][/COLOR]', thumbnail=config.get_thumb('movie'), folder=False ))
 
-        itemlist.append(item.clone( channel='tmdblists', action='listado', search_type='movie', extra = 'popular', title=' - Más populares', thumbnail=config.get_thumb('besttvshows'), text_color='slateblue' ))
+        itemlist.append(item.clone( channel='tmdblists', action='listado', search_type='movie', extra = 'popular', title=' - Más populares', thumbnail=config.get_thumb('besttvshows'), text_color='paleturquoise' ))
 
-        itemlist.append(item.clone( channel='tmdblists', action='listado', search_type='movie', extra = 'top_rated', title=' - Mejor valoradas', thumbnail=config.get_thumb('besttvshows'), text_color='darkcyan' ))
+        itemlist.append(item.clone( channel='tmdblists', action='listado', search_type='movie', extra = 'top_rated', title=' - Más valoradas', thumbnail=config.get_thumb('besttvshows'), text_color='tan' ))
 
         thumb_cinedeantes = os.path.join(config.get_runtime_path(), 'resources', 'media', 'channels', 'thumb', 'cinedeantes.jpg')
         itemlist.append(item.clone( channel='cinedeantes', action='list_all', title=' - Joyas del cine clásico', url = 'https://cinedeantes2.weebly.com/joyas-del-cine.html', thumbnail=thumb_cinedeantes, search_type = 'movie', text_color='dodgerblue' ))
@@ -520,12 +535,8 @@ def submnu_special(item):
         thumb_zoowomaniacos = os.path.join(config.get_runtime_path(), 'resources', 'media', 'channels', 'thumb', 'zoowomaniacos.jpg')
         itemlist.append(item.clone( channel='zoowomaniacos', action='_las1001', title=' - Las 1001 que hay que ver', thumbnail=thumb_zoowomaniacos, search_type = 'movie', text_color='cyan' ))
 
-        itemlist.append(item.clone( channel='zoowomaniacos', action='_culto', title=' - Cine de culto', thumbnail=thumb_zoowomaniacos, search_type = 'movie', text_color='moccasin' ))
-
-        itemlist.append(item.clone( channel='zoowomaniacos', action='generos', title=' - Géneros (Zoowomaniacos)', thumbnail=thumb_zoowomaniacos, search_type = 'movie', text_color='thistle' ))
-
         thumb_sigloxx = os.path.join(config.get_runtime_path(), 'resources', 'media', 'channels', 'thumb', 'sigloxx.jpg')
-        itemlist.append(item.clone( channel='sigloxx', action='youtubes', title=' - Seleccion YouTube', thumbnail=thumb_sigloxx, search_type = 'movie', text_color='olivedrab' ))
+        itemlist.append(item.clone( channel='sigloxx', action='mainlist', title=' - Seleccion YouTube', thumbnail=thumb_sigloxx, only_tubes = True, search_type = 'movie', text_color='moccasin' ))
 
         presentar = False
         if config.get_setting('mnu_simple', default=False): presentar = True
@@ -567,11 +578,9 @@ def submnu_special(item):
         itemlist.append(item.clone( action='', title = '[COLOR hotpink][B]Series Recomendadas:[/B][/COLOR]', thumbnail=config.get_thumb('tvshow'), folder=False ))
 
         thumb_tvseries = os.path.join(config.get_runtime_path(), 'resources', 'media', 'channels', 'thumb', 'tvseries.jpg')
-        itemlist.append(item.clone( channel='tvseries', title = '[COLOR olivedrab] - Seleccion YouTube [/COLOR][COLOR hotpink]Animación[/COLOR]', action = 'youtubes', thumbnail=thumb_tvseries ))
+        itemlist.append(item.clone( channel='tvseries',  action='mainlist', title = '[COLOR moccasin] - Seleccion YouTube [/COLOR]', only_tubes = True, thumbnail=thumb_tvseries ))
 
         if not item.extra == 'infantil':
-            itemlist.append(item.clone( channel='tvseries', title = '[COLOR olivedrab] - Seleccion YouTube [/COLOR][COLOR hotpink]Humor[/COLOR]', action = 'youtubes2', thumbnail=thumb_tvseries ))
-
             presentar = False
             if config.get_setting('mnu_simple', default=False): presentar = True
             elif config.get_setting('mnu_series', default=True): presentar = True
@@ -588,10 +597,10 @@ def submnu_special(item):
     if item.extra == 'all' or item.extra == 'mixed' or item.extra == 'documentaries':
         itemlist.append(item.clone( action='', title = '[COLOR cyan][B]Documentales Recomendados:[/B][/COLOR]', thumbnail=config.get_thumb('documentary'), folder=False ))
 
-        itemlist.append(item.clone( channel='filmaffinitylists', title = ' - Los mejores', action = 'list_sel', url = host_filmaffinity +  'topgen.php?country=%s&genre%s5s&fromyear=%s&toyear=%s&notvse=1', cod_genre = 'DO', thumbnail=config.get_thumb('bestdocumentaries'), search_type = 'all', text_color='moccasin' ))
+        itemlist.append(item.clone( channel='filmaffinitylists', title = ' - Los mejores', action = 'list_sel', url = host_filmaffinity +  'topgen.php?country=%s&genre%s5s&fromyear=%s&toyear=%s&notvse=1', cod_genre = 'DO', thumbnail=config.get_thumb('bestdocumentaries'), search_type = 'all', text_color='palegreen' ))
 
         thumb_youtubedocs = os.path.join(config.get_runtime_path(), 'resources', 'media', 'channels', 'thumb', 'youtubedocs.jpg')
-        itemlist.append(item.clone( channel='youtubedocs', title = '[COLOR olivedrab] - Seleccion YouTube[/COLOR]', action = 'mainlist', thumbnail=thumb_youtubedocs ))
+        itemlist.append(item.clone( channel='youtubedocs', title = '[COLOR moccasin] - Seleccion YouTube[/COLOR]', action = 'mainlist', thumbnail=thumb_youtubedocs ))
 
     return itemlist
 
@@ -605,6 +614,12 @@ def submnu_channels(item):
     if item.extra == 'movies':
         if config.get_setting('sub_mnu_cfg_search', default=True):
             itemlist.append(item.clone( action='submnu_search', title=' - [B]Personalizar búsquedas[/B]', context=context_cfg_search, extra = 'movies', thumbnail=config.get_thumb('help'), text_color='moccasin' ))
+
+        if config.get_setting('sub_mnu_favoritos', default=False):
+            itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[B]Favoritos[/B]', context=context_cfg_search, thumbnail=config.get_thumb('star'), fanart=fanart, text_color='plum' ))
+
+        if config.get_setting('search_plslinks', default=True):
+            itemlist.append(item.clone( channel='tmdblists', action='players_extras', title= '[B]Localizar Players Extras[/B] en [COLOR violet][B]IMDB Pls[/B][/COLOR]', extra = 'movies', thumbnail=thumb_imdb, plot = 'Buscar Películas en la base de datos de IMDB', text_color='palegreen' ))
 
         titulo = '[B]Búsquedas por Titulo:[/B]'
         if config.get_setting('search_extra_main', default=False) or config.get_setting('channels_link_pyse', default=False): titulo = '[B]Búsquedas por Título en los Canales:[/B]'
@@ -667,6 +682,12 @@ def submnu_channels(item):
         if config.get_setting('sub_mnu_cfg_search', default=True):
             itemlist.append(item.clone( action='submnu_search', title=' - [B]Personalizar búsquedas[/B]', context=context_cfg_search, extra = 'documentaries', thumbnail=config.get_thumb('help'), text_color='moccasin' ))
 
+        if config.get_setting('sub_mnu_favoritos', default=False):
+            itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[B]Favoritos[/B]', context=context_cfg_search, thumbnail=config.get_thumb('star'), fanart=fanart, text_color='plum' ))
+
+        if config.get_setting('search_plslinks', default=True):
+            itemlist.append(item.clone( channel='tmdblists', action='players_extras', title= '[B]Localizar Players Extras[/B] en [COLOR violet][B]IMDB Pls[/B][/COLOR]', extra = 'documentaries', thumbnail=thumb_imdb, plot = 'Buscar Documentales en la base de datos de IMDB', text_color='palegreen' ))
+
         titulo = '[B]Búsquedas por Titulo:[/B]'
         if config.get_setting('search_extra_main', default=False) or config.get_setting('channels_link_pyse', default=False): titulo = '[B]Búsquedas por Título en los Canales:[/B]'
 
@@ -692,6 +713,12 @@ def submnu_channels(item):
     elif item.extra == 'mixed':
         if config.get_setting('sub_mnu_cfg_search', default=True):
             itemlist.append(item.clone( action='submnu_search', title=' - [B]Personalizar búsquedas[/B]', context=context_cfg_search, extra = 'mixed', thumbnail=config.get_thumb('help'), text_color='moccasin' ))
+
+        if config.get_setting('sub_mnu_favoritos', default=False):
+            itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[B]Favoritos[/B]', context=context_cfg_search, thumbnail=config.get_thumb('star'), fanart=fanart, text_color='plum' ))
+
+        if config.get_setting('search_plslinks', default=True):
+            itemlist.append(item.clone( channel='tmdblists', action='players_extras', title= '[B]Localizar Players Extras[/B] en [COLOR violet][B]IMDB Pls[/B][/COLOR]', extra = 'mixed', thumbnail=thumb_imdb, plot = 'Buscar Películas y/ó Series en la base de datos de IMDB', text_color='palegreen' ))
 
         titulo = '[B]Búsquedas por Titulo:[/B]'
         if config.get_setting('search_extra_main', default=False) or config.get_setting('channels_link_pyse', default=False): titulo = '[B]Búsquedas por Título en los Canales:[/B]'
@@ -728,6 +755,12 @@ def submnu_channels(item):
     elif item.extra == 'torrents':
         if config.get_setting('sub_mnu_cfg_search', default=True):
             itemlist.append(item.clone( action='submnu_search', title=' - [B]Personalizar búsquedas[/B]', context=context_cfg_search, extra = 'torrents', thumbnail=config.get_thumb('help'), text_color='moccasin' ))
+
+        if config.get_setting('sub_mnu_favoritos', default=False):
+            itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[B]Favoritos[/B]', context=context_cfg_search, thumbnail=config.get_thumb('star'), fanart=fanart, text_color='plum' ))
+
+        if config.get_setting('search_plslinks', default=True):
+            itemlist.append(item.clone( channel='tmdblists', action='players_extras', title= '[B]Localizar Players Extras[/B] en [COLOR violet][B]IMDB Pls[/B][/COLOR]', extra = 'torrents', thumbnail=thumb_imdb, plot = 'Buscar Películas y/ó Series en la base de datos de IMDB', text_color='palegreen' ))
 
         titulo = '[B]Búsquedas por Titulo:[/B]'
         if config.get_setting('search_extra_main', default=False) or config.get_setting('channels_link_pyse', default=False): titulo = '[B]Búsquedas por Título en los Canales:[/B]'
@@ -771,6 +804,12 @@ def submnu_channels(item):
         if config.get_setting('sub_mnu_cfg_search', default=True):
             itemlist.append(item.clone( action='submnu_search', title=' - [B]Personalizar búsquedas[/B]', context=context_cfg_search, extra = 'mixed', thumbnail=config.get_thumb('help'), text_color='moccasin' ))
 
+        if config.get_setting('sub_mnu_favoritos', default=False):
+            itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[B]Favoritos[/B]', context=context_cfg_search, thumbnail=config.get_thumb('star'), fanart=fanart, text_color='plum' ))
+
+        if config.get_setting('search_plslinks', default=True):
+            itemlist.append(item.clone( channel='tmdblists', action='players_extras', title= '[B]Localizar Players Extras[/B] en [COLOR violet][B]IMDB Pls[/B][/COLOR]', thumbnail=thumb_imdb, plot = 'Buscar Películas y/ó Series en la base de datos de IMDB', text_color='palegreen' ))
+
         titulo = '[B]Búsquedas por Titulo:[/B]'
         if config.get_setting('search_extra_main', default=False) or config.get_setting('channels_link_pyse', default=False): titulo = '[B]Búsquedas por Título en los Canales:[/B]'
 
@@ -803,6 +842,9 @@ def submnu_channels(item):
     elif item.extra == 'tales':
         if config.get_setting('sub_mnu_cfg_search', default=True):
             itemlist.append(item.clone( action='submnu_search', title=' - [B]Personalizar búsquedas[/B]', context=context_cfg_search, extra = 'tvshows', thumbnail=config.get_thumb('help'), text_color='moccasin' ))
+
+        if config.get_setting('sub_mnu_favoritos', default=False):
+            itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[B]Favoritos[/B]', context=context_cfg_search, thumbnail=config.get_thumb('star'), fanart=fanart, text_color='plum' ))
 
         titulo = '[B]Búsquedas por Titulo:[/B]'
         if config.get_setting('search_extra_main', default=False) or config.get_setting('channels_link_pyse', default=False): titulo = '[B]Búsquedas por Título en los Canales:[/B]'
@@ -863,6 +905,12 @@ def submnu_channels(item):
     else:
         if config.get_setting('sub_mnu_cfg_search', default=True):
             itemlist.append(item.clone( action='submnu_search', title=' - [B]Personalizar búsquedas[/B]', context=context_cfg_search, extra = 'all', thumbnail=config.get_thumb('help'), text_color='moccasin' ))
+
+        if config.get_setting('sub_mnu_favoritos', default=False):
+            itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[B]Favoritos[/B]', context=context_cfg_search, thumbnail=config.get_thumb('star'), fanart=fanart, text_color='plum' ))
+
+        if config.get_setting('search_plslinks', default=True):
+            itemlist.append(item.clone( channel='tmdblists', action='players_extras', title= '[B]Localizar Players Extras[/B] en [COLOR violet][B]IMDB Pls[/B][/COLOR]', thumbnail=thumb_imdb, plot = 'Buscar Películas y/ó Series en la base de datos de IMDB', text_color='palegreen' ))
 
         titulo = '[B]Búsquedas por Titulo:[/B]'
         if config.get_setting('search_extra_main', default=False) or config.get_setting('channels_link_pyse', default=False): titulo = '[B]Búsquedas por Título en los Canales:[/B]'
@@ -999,6 +1047,8 @@ def show_infos(item):
 
     itemlist.append(item.clone( action='', title='[COLOR fuchsia][B]PERSONALIZAR Cuestiones Preliminares:[/B][/COLOR]', thumbnail=config.get_thumb('news') ))
 
+    itemlist.append(item.clone( channel='submnuteam', action='resumen_canales', title= ' - [COLOR gold][B]Resumen y Distribución Canales[/B][/COLOR]', thumbnail=config.get_thumb('stack') ))
+
     itemlist.append(item.clone( channel='helper', action='show_help_bucle', title=' - Las Búsquedas hacen [COLOR yellow][B]Bucle [COLOR yellowgreen](piden de nuevo el texto a buscar)[/COLOR][/B]', thumbnail=config.get_thumb('news') ))
 
     itemlist.append(item.clone( channel='helper', action='show_help_search', title=' - [COLOR green][B]Información [COLOR yellow]Búsquedas[/B][/COLOR]', thumbnail=config.get_thumb('news') ))
@@ -1009,8 +1059,6 @@ def show_infos(item):
 
     if config.get_setting('mnu_torrents', default=True):
         itemlist.append(item.clone( channel='helper', action='show_help_semillas', title= ' - [COLOR green][B]Información[/B][/COLOR] archivos Torrent [COLOR gold][B]Semillas[/B][/COLOR]', thumbnail=config.get_thumb('news') ))
-
-    itemlist.append(item.clone( channel='submnuteam', action='resumen_canales', title= ' - [COLOR green][B]Información[/B][/COLOR] Resumen y Distribución Canales', thumbnail=config.get_thumb('stack') ))
 
     if con_incidencias:
         itemlist.append(item.clone( channel='submnuteam', action='resumen_incidencias', title=' - [COLOR green][B]Información[/B][/COLOR] Canales[COLOR tan][B] Con Incidencias[/B][/COLOR]', thumbnail=config.get_thumb('stack') ))
@@ -1225,9 +1273,7 @@ def _dominio_vigente(item):
 def _dominio_memorizado(item):
     from modules import domains
 
-    if item.from_channel == 'animeonline': domains.manto_domain_animeonline(item)
-
-    elif item.from_channel == 'animeyt': domains.manto_domain_animeyt(item)
+    if item.from_channel == 'animeyt': domains.manto_domain_animeyt(item)
 
     elif item.from_channel == 'cinecalidad': domains.manto_domain_cinecalidad(item)
 
@@ -1242,8 +1288,6 @@ def _dominio_memorizado(item):
     elif item.from_channel == 'divxtotal': domains.manto_domain_divxtotal(item)
 
     elif item.from_channel == 'dontorrents': domains.manto_domain_dontorrents(item)
-
-    elif item.from_channel == 'dontorrentsin': domains.manto_domain_dontorrentsin(item)
 
     elif item.from_channel == 'elifilms': domains.manto_domain_elifilms(item)
 
@@ -1267,6 +1311,8 @@ def _dominio_memorizado(item):
 
     elif item.from_channel == 'peliculaspro': domains.manto_domain_peliculaspro(item)
 
+    elif item.from_channel == 'pelisflix': domains.manto_domain_pelisflix(item)
+
     elif item.from_channel == 'pelisforte': domains.manto_domain_pelisforte(item)
 
     elif item.from_channel == 'pelismart': domains.manto_domain_pelismart(item)
@@ -1288,8 +1334,6 @@ def _dominio_memorizado(item):
     elif item.from_channel == 'srnovelas': domains.manto_domain_srnovelas(item)
 
     elif item.from_channel == 'subtorrents': domains.manto_domain_subtorrents(item)
-
-    elif item.from_channel == 'todotorrents': domains.manto_domain_todotorrents(item)
 
     else:
         platformtools.dialog_notification(config.__addon_name + '[B][COLOR yellow] ' + item.from_channel.capitalize() + '[/COLOR][/B]', '[B][COLOR %s]Ajuste No Permitido[/B][/COLOR]' % color_alert)
@@ -1376,13 +1420,6 @@ def _proxies(item):
 
         if config.get_setting('channel_animejl_proxies') is None: refrescar = False
 
-    elif item.from_channel == 'animeonline':
-        from channels import animeonline
-        item.channel = 'animeonline'
-        animeonline.configurar_proxies(item)
-
-        if config.get_setting('channel_animeonline_proxies') is None: refrescar = False
-
     elif item.from_channel == 'cinecalidad':
         from channels import cinecalidad
         item.channel = 'cinecalidad'
@@ -1446,13 +1483,6 @@ def _proxies(item):
 
         if config.get_setting('channel_cuevanavip_proxies') is None: refrescar = False
 
-    elif item.from_channel == 'divxatope':
-        from channels import divxatope
-        item.channel = 'divxatope'
-        divxatope.configurar_proxies(item)
-
-        if config.get_setting('channel_divxatope_proxies') is None: refrescar = False
-
     elif item.from_channel == 'divxtotal':
         from channels import divxtotal
         item.channel = 'divxtotal'
@@ -1460,26 +1490,12 @@ def _proxies(item):
 
         if config.get_setting('channel_divxtotal_proxies') is None: refrescar = False
 
-    elif item.from_channel == 'dontorrent21':
-        from channels import dontorrent21
-        item.channel = 'dontorrent21'
-        dontorrent21.configurar_proxies(item)
-
-        if config.get_setting('channel_dontorrent21_proxies') is None: refrescar = False
-
     elif item.from_channel == 'dontorrents':
         from channels import dontorrents
         item.channel = 'dontorrents'
         dontorrents.configurar_proxies(item)
 
         if config.get_setting('channel_dontorrents_proxies') is None: refrescar = False
-
-    elif item.from_channel == 'dontorrentsin':
-        from channels import dontorrentsin
-        item.channel = 'dontorrentsin'
-        dontorrentsin.configurar_proxies(item)
-
-        if config.get_setting('channel_dontorrentsin_proxies') is None: refrescar = False
 
     elif item.from_channel == 'doramasyt':
         from channels import doramasyt
@@ -1495,12 +1511,19 @@ def _proxies(item):
 
         if config.get_setting('channel_elifilms_proxies') is None: refrescar = False
 
-    elif item.from_channel == 'elitedivx':
-        from channels import elitedivx
-        item.channel = 'elitedivx'
-        elitedivx.configurar_proxies(item)
+    elif item.from_channel == 'elitetorrent':
+        from channels import elitetorrent
+        item.channel = 'elitetorrent'
+        elitetorrent.configurar_proxies(item)
 
-        if config.get_setting('channel_elitedivx_proxies') is None: refrescar = False
+        if config.get_setting('channel_elitetorrent_proxies') is None: refrescar = False
+
+    elif item.from_channel == 'elitetorrentnz':
+        from channels import elitetorrentnz
+        item.channel = 'elitetorrentnz'
+        elitetorrentnz.configurar_proxies(item)
+
+        if config.get_setting('channel_elitetorrentnz_proxies') is None: refrescar = False
 
     elif item.from_channel == 'entrepeliculasyseries':
         from channels import entrepeliculasyseries
@@ -1537,13 +1560,6 @@ def _proxies(item):
 
         if config.get_setting('channel_grantorrent_proxies') is None: refrescar = False
 
-    elif item.from_channel == 'hdcinema':
-        from channels import hdcinema
-        item.channel = 'hdcinema'
-        hdcinema.configurar_proxies(item)
-
-        if config.get_setting('channel_hdcinema_proxies') is None: refrescar = False
-
     elif item.from_channel == 'hdfull':
         from channels import hdfull
         item.channel = 'hdfull'
@@ -1579,12 +1595,12 @@ def _proxies(item):
 
         if config.get_setting('channel_latanime_proxies') is None: refrescar = False
 
-    elif item.from_channel == 'megaserie':
-        from channels import megaserie
-        item.channel = 'megaserie'
-        megaserie.configurar_proxies(item)
+    elif item.from_channel == 'megadedeoficial':
+        from channels import megadedeoficial
+        item.channel = 'megadedeoficial'
+        megadedeoficial.configurar_proxies(item)
 
-        if config.get_setting('channel_megaserie_proxies') is None: refrescar = False
+        if config.get_setting('channel_megadedeoficial_proxies') is None: refrescar = False
 
     elif item.from_channel == 'mejortorrentapp':
         from channels import mejortorrentapp
@@ -1592,13 +1608,6 @@ def _proxies(item):
         mejortorrentapp.configurar_proxies(item)
 
         if config.get_setting('channel_mejortorrentapp_proxies') is None: refrescar = False
-
-    elif item.from_channel == 'mejortorrentin':
-        from channels import mejortorrentin
-        item.channel = 'mejortorrentin'
-        mejortorrentin.configurar_proxies(item)
-
-        if config.get_setting('channel_mejortorrentin_proxies') is None: refrescar = False
 
     elif item.from_channel == 'mundodonghua':
         from channels import mundodonghua
@@ -1621,26 +1630,12 @@ def _proxies(item):
 
         if config.get_setting('channel_pasateatorrent_proxies') is None: refrescar = False
 
-    elif item.from_channel == 'pediatorrent':
-        from channels import pediatorrent
-        item.channel = 'pediatorrent'
-        pediatorrent.configurar_proxies(item)
-
-        if config.get_setting('channel_pediatorrent_proxies') is None: refrescar = False
-
     elif item.from_channel == 'peliculaspro':
         from channels import peliculaspro
         item.channel = 'peliculaspro'
         peliculaspro.configurar_proxies(item)
 
         if config.get_setting('channel_peliculaspro_proxies') is None: refrescar = False
-
-    elif item.from_channel == 'pelis28re':
-        from channels import pelis28re
-        item.channel = 'pelis28re'
-        pelis28re.configurar_proxies(item)
-
-        if config.get_setting('channel_pelis28re_proxies') is None: refrescar = False
 
     elif item.from_channel == 'pelisforte':
         from channels import pelisforte
@@ -1691,26 +1686,12 @@ def _proxies(item):
 
         if config.get_setting('channel_pelisyseries_proxies') is None: refrescar = False
 
-    elif item.from_channel == 'plushd':
-        from channels import plushd
-        item.channel = 'plushd'
-        plushd.configurar_proxies(item)
-
-        if config.get_setting('channel_plushd_proxies') is None: refrescar = False
-
     elif item.from_channel == 'poseidonhd2':
         from channels import poseidonhd2
         item.channel = 'poseidonhd2'
         poseidonhd2.configurar_proxies(item)
 
         if config.get_setting('channel_poseidonhd2_proxies') is None: refrescar = False
-
-    elif item.from_channel == 'reinventorrent':
-        from channels import reinventorrent
-        item.channel = 'reinventorrent'
-        reinventorrent.configurar_proxies(item)
-
-        if config.get_setting('channel_reinventorrent_proxies') is None: refrescar = False
 
     elif item.from_channel == 'repelishd':
         from channels import repelishd
@@ -1725,6 +1706,13 @@ def _proxies(item):
         seriesgato.configurar_proxies(item)
 
         if config.get_setting('channel_seriesgato_proxies') is None: refrescar = False
+
+    elif item.from_channel == 'seriesmetron':
+        from channels import seriesmetron
+        item.channel = 'seriesmetron'
+        seriesmetron.configurar_proxies(item)
+
+        if config.get_setting('channel_seriesmetron_proxies') is None: refrescar = False
 
     elif item.from_channel == 'seriespapayato':
         from channels import seriespapayato
@@ -1774,20 +1762,6 @@ def _proxies(item):
         tiodonghua.configurar_proxies(item)
 
         if config.get_setting('channel_tiodonghua_proxies') is None: refrescar = False
-
-    elif item.from_channel == 'todotorrents':
-        from channels import todotorrents
-        item.channel = 'todotorrents'
-        todotorrents.configurar_proxies(item)
-
-        if config.get_setting('channel_todotorrents_proxies') is None: refrescar = False
-
-    elif item.from_channel == 'tomadivx':
-        from channels import tomadivx
-        item.channel = 'tomadivx'
-        tomadivx.configurar_proxies(item)
-
-        if config.get_setting('channel_tomadivx_proxies') is None: refrescar = False
 
     elif item.from_channel == 'tubepelis':
         from channels import tubepelis

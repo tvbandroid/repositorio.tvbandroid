@@ -12,6 +12,8 @@ from platformcode import config, logger, platformtools
 from core.item import Item
 from core import httptools, scrapertools, servertools, tmdb
 
+from lib import serverpls
+
 
 host = 'https://www2.pelisyseries.net/'
 
@@ -447,6 +449,30 @@ def findvideos(item):
 
     ses = 0
 
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
+
     # Descargas
     matches = scrapertools.find_multiple_matches(data, "<tr id='link-(.*?)</tr>")
 
@@ -586,15 +612,16 @@ def play(item):
                 return itemlist
 
     elif item.server:
-        data = do_downloadpage(url)
+        if not item.age:
+            data = do_downloadpage(url)
 
-        url = scrapertools.find_single_match(data, '<a id="link".*?href="(.*?)"')
+            url = scrapertools.find_single_match(data, '<a id="link".*?href="(.*?)"')
 
-        url = url.replace('&#038;', '&').replace('&amp;', '&')
+            url = url.replace('&#038;', '&').replace('&amp;', '&')
 
-        if item.server == 'upstream':
-            if 'dl?op=download_orig' in url:
-                return 'Upstream download [COLOR tan]No soportado[/COLOR]'
+            if item.server == 'upstream':
+                if 'dl?op=download_orig' in url:
+                    return 'Upstream download [COLOR tan]No soportado[/COLOR]'
 
     if url:
         if url.endswith('.torrent'):

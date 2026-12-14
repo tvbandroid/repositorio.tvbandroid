@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
 
-import re, base64
+import ast, re, base64
 
 from platformcode import config, logger, platformtools
 from core.item import Item
 from core import httptools, scrapertools, servertools, tmdb
 
+from lib import serverpls
 
 from lib.pyberishaes import GibberishAES
 from lib import decrypters
@@ -158,6 +159,8 @@ def mainlist_pelis(item):
 
     itemlist.append(item.clone( title = 'Catálogo', action = 'list_all', url = host + 'peliculas?page=1', search_type = 'movie' ))
 
+    itemlist.append(item.clone( title = 'Más vistas', action = 'list_all', url = host + 'peliculas/populares?page=1', search_type = 'movie' ))
+
     itemlist.append(item.clone( title = 'Por género', action = 'generos', search_type = 'movie' ))
     itemlist.append(item.clone( title = 'Por año', action = 'anios', search_type = 'movie' ))
 
@@ -173,6 +176,8 @@ def mainlist_series(item):
     itemlist.append(item.clone( title = 'Buscar serie ...', action = 'search', search_type = 'tvshow', text_color = 'hotpink' ))
 
     itemlist.append(item.clone( title = 'Catálogo', action = 'list_all', url = host + 'series?page=1', search_type = 'tvshow' ))
+
+    itemlist.append(item.clone( title = 'Más vistas', action = 'list_all', url = host + 'series/populares?page=1', search_type = 'tvshow' ))
 
     if config.get_setting('mnu_doramas', default=False):
         itemlist.append(item.clone( title = 'Doramas', action = 'list_all', url = host + 'generos/dorama/series?page=1', search_type = 'tvshow', text_color = 'firebrick' ))
@@ -195,6 +200,8 @@ def mainlist_animes(item):
     itemlist.append(item.clone( title = 'Buscar anime ...', action = 'search', search_type = 'tvshow', text_color = 'springgreen' ))
 
     itemlist.append(item.clone( title = 'Catálogo', action = 'list_all', url = host + 'animes?page=1', search_type = 'tvshow' ))
+
+    itemlist.append(item.clone( title = 'Más vistos', action = 'list_all', url = host + 'animes/populares?page=1', search_type = 'tvshow' ))
 
     itemlist.append(item.clone( title = 'Por género', action = 'generos', group = 'animes', search_type = 'tvshow' ))
     itemlist.append(item.clone( title = 'Por año', action = 'anios', group = 'animes', search_type = 'tvshow' ))
@@ -391,15 +398,9 @@ def episodios(item):
     data = do_downloadpage(item.url)
     data = re.sub(r'\n|\r|\t|\s{2}|&nbsp;', '', data)
 
-    bloque = scrapertools.find_single_match(data, 'data-toggle="tab">Temporada.*?' + str(item.contentSeason) + '(.*?)<div class="clear"></div>')
-    if not bloque: bloque = scrapertools.find_single_match(data, 'data-toggle="tab">TEMPORADA.*?' + str(item.contentSeason) + '(.*?)<div class="clear"></div>')
+    bloque = scrapertools.find_single_match(data, 'id="temporada-' + str(item.contentSeason) + '"(.*?)</div>')
 
-    if bloque:
-        bloque = scrapertools.find_single_match(bloque, 'id="pills-vertical-' + str(item.pills) + '(.*?)</div>')
-
-        if not bloque: bloque = scrapertools.find_single_match(bloque, 'id="pills-vertical-' + str(item.contentSeason) + '(.*?)</div>')
-
-    matches = re.compile('<a href="(.*?)".*?">(.*?):(.*?)</a>', re.DOTALL).findall(bloque)
+    matches = re.compile('<a href="(.*?)".*?data-episode="(.*?)".*?:(.*?)</a>', re.DOTALL).findall(bloque)
 
     num_matches = len(matches)
 
@@ -448,14 +449,10 @@ def episodios(item):
                     item.perpage = sum_parts
                 else: item.perpage = 50
 
-    for url, temp_epis, title in matches:
+    for url, episode, title in matches:
+        if url.startswith("/"): url = host[:-1] + url
+
         if not title: continue
-
-        if url.startswith('/'): url = host[:-1] + url
-
-        episode = scrapertools.find_single_match(temp_epis, ".*?-(.*?)$").strip()
-
-        episode = episode.replace('E', '').strip()
 
         ord_epis = str(episode)
 
@@ -465,7 +462,7 @@ def episodios(item):
         else:
             if num_matches > 50: ord_epis = '0' + ord_epis
 
-        titulo = str(item.contentSeason) + 'x' + str(episode) + ' ' + title
+        titulo = str(item.contentSeason) + 'x' + str(episode) + ' ' + title.strip()
 
         if 'episodie' in titulo.lower() or 'episodio' in titulo.lower() or 'capítulo' in titulo.lower() or 'capitulo' in titulo.lower():
             titulo = titulo + ' ' + item.contentSerieName.replace('&#038;', '&').replace('&#8217;', "'")
@@ -474,18 +471,28 @@ def episodios(item):
         titulo = titulo.replace('Episodio', '[COLOR goldenrod]Epis.[/COLOR]').replace('episodio', '[COLOR goldenrod]Epis.[/COLOR]')
         titulo = titulo.replace('Capítulo', '[COLOR goldenrod]Epis.[/COLOR]').replace('capítulo', '[COLOR goldenrod]Epis.[/COLOR]').replace('Capitulo', '[COLOR goldenrod]Epis.[/COLOR]').replace('capitulo', '[COLOR goldenrod]Epis.[/COLOR]')
 
+        if '#' in url: url = url.split("#")[1]
+
+        trk = scrapertools.find_single_match(url, '-e(.*?)$')
+
+        url = url.replace('#', '').replace('s', '/').replace('-', '').replace('e', '/')
+
+        url = item.url + '/episodio' + url + '?track=' + trk
+
         if num_matches > 50:
             tab_epis.append([ord_epis, url, titulo, episode])
         else:
             itemlist.append(item.clone( action='findvideos', url = url, title = titulo,
-                                        contentType = 'episode', contentSeason = item.contentSeason, contentEpisodeNumber=episode, orden = ord_epis ))
+                                        contentType = 'episode', contentSeason = item.contentSeason,
+                                        contentEpisodeNumber=episode, orden = ord_epis ))
 
     if num_matches > 50:
         tab_epis = sorted(tab_epis, key=lambda x: x[0])
 
         for orden, url, tit, epi in tab_epis[item.page * item.perpage:]:
             itemlist.append(item.clone( action = 'findvideos', url = url, title = tit,
-                                        orden = orden, contentType = 'episode', contentSeason = item.contentSeason, contentEpisodeNumber = epi ))
+                                        orden = orden, contentType = 'episode',
+                                        contentSeason = item.contentSeason, contentEpisodeNumber = epi ))
 
             if len(itemlist) >= item.perpage:
                 break
@@ -494,7 +501,7 @@ def episodios(item):
 
         if itemlist:
             if num_matches > ((item.page + 1) * item.perpage):
-                itemlist.append(item.clone( title = "Siguientes ...", action = "episodios", data_epi = item.data_epi, orden = '10000',
+                itemlist.append(item.clone( title = "Siguientes ...", action = "episodios", orden = '10000',
                                             page = item.page + 1, perpage = item.perpage, text_color = 'coral' ))
 
         return itemlist
@@ -509,13 +516,144 @@ def findvideos(item):
     logger.info()
     itemlist = []
 
-    IDIOMAS = {'0': 'Lat', '1': 'Esp', '2': 'Vose'}
+    IDIOMAS = {'0': 'Lat', '1': 'Esp', '2': 'Vose', '3': 'Jap'}
 
     lang = 'Lat'
 
-    data = do_downloadpage(item.url)
+    headers = {'Referer': item.url, 'X-Requested-With': 'XMLHttpRequest'}
+
+    data = do_downloadpage(item.url, headers = headers)
 
     ses = 0
+
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
+
+    if item.contentType == 'episode':
+        data = data.replace('\\/', '/')
+
+        data = data.replace('=\\', '="').replace('\\"', '"')
+
+        ematch = scrapertools.find_single_match(str(data), '"Embed69","url":"(.*?)"')
+
+        if not ematch: return itemlist
+
+        datae = do_downloadpage(ematch)
+
+        dataLink = scrapertools.find_single_match(datae, 'dataLink =(.*?);')
+
+        e_bytes = scrapertools.find_single_match(datae, "bytes =.*?'(.*?)'")
+        if not e_bytes: e_bytes = scrapertools.find_single_match(datae, "safeServer =.*?'(.*?)'")
+
+        e_links = dataLink.replace(']},', '"type":"file"').replace(']}]', '"type":"file"')
+
+        age = ''
+        if not dataLink or not e_bytes: age = 'crypto'
+
+        clave, datae = decrypters.decode_embed69(datae)
+
+        dataLinkString = scrapertools.find_single_match(datae, "dataLink\s*=\s*([^;]+)")
+        if not dataLinkString: return itemlist
+
+        dataLinkString = dataLinkString.replace("\/", "/")
+        dataLinks = ast.literal_eval(dataLinkString)
+
+        if dataLinks:
+            dataLinks = str(dataLinks).replace("'type': 'video'", '"type":"file"').replace("'type': 'download'", '"type":"file"')
+
+            dataLinks = str(dataLinks).replace(']},', '<FILES_FIN>').replace(']}]', '<FILES_FIN>')
+
+            langs = scrapertools.find_multiple_matches(str(dataLinks), "'video_language':" + '(.*?)<FILES_FIN>')
+        else:
+            langs = scrapertools.find_multiple_matches(str(e_links), '"video_language":(.*?)"type":"file"')
+
+        for lang in langs:
+            ses += 1
+
+            links = scrapertools.find_multiple_matches(str(lang), '"servername":"(.*?)","link":"(.*?)".*?"type":"file"')
+            if not links: links = scrapertools.find_multiple_matches(str(lang), "'servername':.*?'(.*?)'.*?'link':.*?'(.*?)'" + '.*?"type":"file"')
+
+            if 'SUB' in lang: lang = 'Vose'
+            elif 'LAT' in lang: lang = 'Lat'
+            elif 'ESP' in lang: lang = 'Esp'
+            elif 'JAP' in lang: lang = 'Jap'
+            else: lang = '?'
+
+            for srv, link in links:
+                ses += 1
+
+                srv = srv.lower().strip()
+
+                if not srv: continue
+                elif host in link: continue
+
+                elif '1fichier.' in srv: continue
+                elif 'plustream' in srv: continue
+                elif 'embedsito' in srv: continue
+                elif 'disable2' in srv: continue
+                elif 'disable' in srv: continue
+                elif 'xupalace' in srv: continue
+                elif 'uploadfox' in srv: continue
+
+                elif srv == 'download': continue
+                elif srv == 'up2box': continue
+
+                servidor = servertools.corregir_servidor(srv)
+
+                if servertools.is_server_available(servidor):
+                    if not servertools.is_server_enabled(servidor): continue
+                else:
+                    if not config.get_setting('developer_mode', default=False): continue
+
+                other = ''
+                cpow = ''
+
+                if servidor == 'various': other = servertools.corregir_other(srv)
+
+                if '.eyJs' in link: age = ''
+
+                elif 'CHALLENGE' in datae:
+                   cpow = scrapertools.find_single_match(datae, "CHALLENGE = '([^']+)';.*?SALT = '([^']+)';")
+                   if cpow: age = ''
+
+                crypto = link
+
+                url = ''
+                if 'http' in link:
+                    url = link
+                    cryto = ''
+
+                itemlist.append(Item( channel = item.channel, action = 'play', server=servidor, title = '',
+                                      url=url, crypto=cryto, bytes=e_bytes, age=age, cpow=cpow,
+                                      language=lang, other=other ))
+
+        if not itemlist:
+            if not ses == 0:
+                platformtools.dialog_notification(config.__addon_name, '[COLOR tan][B]Sin enlaces Soportados[/B][/COLOR]')
+                return
+
+        return itemlist
 
     matches = scrapertools.find_multiple_matches(data, '<a href="#option(.*?)">(.*?)</a>')
 
@@ -540,29 +678,43 @@ def findvideos(item):
 
             datae = do_downloadpage(url)
 
-            dataLink = scrapertools.find_single_match(datae, 'const dataLink =(.*?);')
-            if not dataLink: dataLink = scrapertools.find_single_match(datae, 'dataLink(.*?);')
+            dataLink = scrapertools.find_single_match(datae, 'dataLink =(.*?);')
 
-            e_bytes = scrapertools.find_single_match(datae, "const bytes =.*?'(.*?)'")
-            if not e_bytes: e_bytes = scrapertools.find_single_match(datae, "const safeServer =.*?'(.*?)'")
+            e_bytes = scrapertools.find_single_match(datae, "bytes =.*?'(.*?)'")
+            if not e_bytes: e_bytes = scrapertools.find_single_match(datae, "safeServer =.*?'(.*?)'")
 
             e_links = dataLink.replace(']},', '"type":"file"').replace(']}]', '"type":"file"')
 
             age = ''
             if not dataLink or not e_bytes: age = 'crypto'
 
-            langs = scrapertools.find_multiple_matches(str(e_links), '"video_language":(.*?)"type":"file"')
+            clave, datae = decrypters.decode_embed69(datae)
+
+            dataLinkString = scrapertools.find_single_match(datae, "dataLink\s*=\s*([^;]+)")
+            if not dataLinkString: continue
+
+            dataLinkString = dataLinkString.replace("\/", "/")
+            dataLinks = ast.literal_eval(dataLinkString)
+
+            if dataLinks:
+                dataLinks = str(dataLinks).replace("'type': 'video'", '"type":"file"').replace("'type': 'download'", '"type":"file"')
+
+                dataLinks = str(dataLinks).replace(']},', '<FILES_FIN>').replace(']}]', '<FILES_FIN>')
+
+                langs = scrapertools.find_multiple_matches(str(dataLinks), "'video_language':" + '(.*?)<FILES_FIN>')
+            else:
+                langs = scrapertools.find_multiple_matches(str(e_links), '"video_language":(.*?)"type":"file"')
 
             for lang in langs:
                 ses += 1
 
-                lang = lang + '"type":"video"'
-
-                links = scrapertools.find_multiple_matches(str(lang), '"servername":"(.*?)","link":"(.*?)".*?"type":"video"')
+                links = scrapertools.find_multiple_matches(str(lang), '"servername":"(.*?)","link":"(.*?)".*?"type":"file"')
+                if not links: links = scrapertools.find_multiple_matches(str(lang), "'servername':.*?'(.*?)'.*?'link':.*?'(.*?)'" + '.*?"type":"file"')
 
                 if 'SUB' in lang: lang = 'Vose'
                 elif 'LAT' in lang: lang = 'Lat'
                 elif 'ESP' in lang: lang = 'Esp'
+                elif 'JAP' in lang: lang = 'Jap'
                 else: lang = '?'
 
                 for srv, link in links:
@@ -598,14 +750,20 @@ def findvideos(item):
 
                     if '.eyJs' in link: age = ''
 
-                    elif 'POW_CHALLENGE' in datae:
-                       cpow = scrapertools.find_single_match(datae, "POW_CHALLENGE\s*=\s*'([^']+)';" +
-                                                                    "\s*\w*\s*POW_DIFFICULTY\s*=\s*(\d+);" +
-                                                                    "\s*\w*\s*POW_SALT\s*=\s*'([^']+)';")
+                    elif 'CHALLENGE' in datae:
+                       cpow = scrapertools.find_single_match(datae, "CHALLENGE = '([^']+)';.*?SALT = '([^']+)';")
                        if cpow: age = ''
 
+                    crypto = link
+
+                    url = ''
+                    if 'http' in link:
+                        url = link
+                        cryto = ''
+
                     itemlist.append(Item( channel = item.channel, action = 'play', server=servidor, title = '',
-                                      crypto=link, bytes=e_bytes, age=age, cpow=cpow, language=lang, other=other ))
+                                          url=url, crypto=cryto, bytes=e_bytes, age=age, cpow=cpow,
+                                          language=lang, other=other ))
 
                 continue
 
@@ -645,9 +803,11 @@ def findvideos(item):
 
                 servidor = servertools.get_server_from_url(link)
 
-                if lng == '1': lang = 'Esp'
+                if lng == '0': lang = 'Lat'
+                elif lng == '1': lang = 'Esp'
                 elif lng == '2': lang = 'Vose'
-
+                elif lng == '3': lang = 'Jap'
+                else: lang = '?'
                 other = ''
 
                 if srv2 == 'plusvip':
@@ -705,7 +865,8 @@ def findvideos(item):
                         else:
                             if not config.get_setting('developer_mode', default=False): continue
 
-                        itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, title = '', url = url, language=lang ))
+                        itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, title = '',
+                                              url = url, language=lang ))
 
                     continue
 
@@ -738,8 +899,8 @@ def findvideos(item):
                         other = ''
                         if servidor == 'various': other = servertools.corregir_other(matchx)
 
-                        itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, title = '', url = matchx,
-                                             language=lang, other=other ))
+                        itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, title = '',
+                                              url = matchx, language=lang, other=other ))
 
                     continue
 
@@ -763,7 +924,8 @@ def findvideos(item):
                     else:
                         if not config.get_setting('developer_mode', default=False): continue
 
-                    itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, title = '', url = url, language=lang ))
+                    itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, title = '',
+                                          url = url, language=lang ))
 
                 continue
 
@@ -796,8 +958,8 @@ def findvideos(item):
                     other = ''
                     if servidor == 'various': other = servertools.corregir_other(url)
 
-                    itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, title = '', url = matchx,
-                                          language=lang, other=other ))
+                    itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, title = '',
+                                          url = matchx, language=lang, other=other ))
 
                 continue
 
@@ -864,13 +1026,15 @@ def play(item):
                     url = ''
 
             elif item.cpow:
-                res_pow = {"challenge": item.cpow[0], "difficulty": int(item.cpow[1]), "salt": item.cpow[2]}
+                res_pow = {"challenge": item.cpow[0], "salt": item.cpow[1]}
 
                 resolve_pow = decrypters.decode_pow(res_pow)
-                aes_clave = resolve_pow.get("aes_key", "")
 
-                if aes_clave:
-                    url = decrypters.decode_decipher(crypto, aes_clave)
+                aes_clave = scrapertools.find_single_match(str(resolve_pow), "'aes_key':.*?'(.*?)'")
+
+                aes_clave = str(aes_clave).replace('^', '').strip()
+
+                if aes_clave: url = decrypters.decode_decipher(crypto, aes_clave)
 
         if not url:
             if bytes:

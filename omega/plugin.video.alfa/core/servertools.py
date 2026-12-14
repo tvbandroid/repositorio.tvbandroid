@@ -273,6 +273,9 @@ def resolve_video_urls_for_playing(server, url, video_password="", muestra_dialo
     @return: devuelve la url del video
     @rtype: list
     """
+    import base64
+    import xbmcgui
+    window = xbmcgui.Window(10000)
     logger.info("Server: %s, Url: %s" % (server, url))
 
     server = server.lower()
@@ -283,6 +286,9 @@ def resolve_video_urls_for_playing(server, url, video_password="", muestra_dialo
     opciones = []
     proxy_data = dict()
     url_proxy = url
+    proxy__ = ""
+    proxy__resp = False
+    proxy__kwargs = False
 
     if httptools.channel_proxy_list(url):
         opt = {'forced_proxy': None, 'force_proxy_get': True}
@@ -344,9 +350,70 @@ def resolve_video_urls_for_playing(server, url, video_password="", muestra_dialo
         logger.error("No se ha podido importar el servidor: %s" % server)
         logger.error(traceback.format_exc())
 
+    # Si se ha activado el proxy de Kodi y se acepta su uso en Alfa, 
+    # se inyecta en los accesos sucesivos del server
+    try:
+        if config.get_setting("use_kodi_proxy", server='torrent', default=False):
+            proxy_addr = ""
+            kodi_params = config.get_kodi_setting("", total=True)
+            if kodi_params.get("network.usehttpproxy", False):
+                proxy_types = {"0": "http", "1": "socks4", "2": "socks4a", "3": "socks5", "4": "socks5h", "5": "https"}
+                proxy_addr += str(kodi_params.get('network.httpproxyusername', ""))
+                proxy_addr += (":%s" % kodi_params.get('network.httpproxypassword', "")) if kodi_params.get('network.httpproxypassword', "") else ""
+                if proxy_addr: proxy_addr += "@"
+                proxy_addr += kodi_params.get('network.httpproxyserver', "")
+                proxy_addr += (":%s" % kodi_params.get('network.httpproxyport', "")) \
+                               if kodi_params.get('network.httpproxyport', "") else ""
+            if proxy_addr:
+                proxy_type = proxy_types.get(str(kodi_params.get('network.httpproxytype', "0")))
+                proxy__ = "ProxyDirect|%s://%s" % (proxy_type, proxy_addr)
+                if server_module.kwargs.get('kodi_proxy', True):
+                    server_module.kwargs['proxy_addr_forced'] = {
+                        "https": "%s://%s" % (proxy_type, proxy_addr), 
+                        "http": "%s://%s" % (proxy_type, proxy_addr)
+                    }
+                    proxy__kwargs = True
+                else:
+                    proxy__ = ""
+    except Exception:
+        pass
+
+    # Si está activo el proxy TOR y se fuerza su uso desde el server,
+    # se inyecta en los accesos sucesivos del server
+    try:
+        if not proxy__ and server_module.kwargs.get('kodi_proxy', False):
+            proxy__kwargs = True
+            if window.getProperty("alfa_cached_TOR_proxy") and window.getProperty("alfa_cached_TOR_proxy") != 'NO':
+                proxy__ = "ProxyDirect|%s" % window.getProperty("alfa_cached_TOR_proxy")
+                server_module.kwargs['proxy_addr_forced'] = {
+                    "https": window.getProperty("alfa_cached_TOR_proxy"), 
+                    "http": window.getProperty("alfa_cached_TOR_proxy")
+                }
+    except Exception:
+        pass
+
+    # Si hay un dominio generico para el server en la lista de dominio bloqueados,
+    # se inyecta el proxy disponible en los accesos sucesivos del server
+    try:
+        if not proxy__ and "'%s.xyz'" % server in base64.b64decode(config.get_setting('proxy_channel_bloqued')).decode('utf-8'):
+            if window.getProperty("alfa_cached_TOR_proxy") and window.getProperty("alfa_cached_TOR_proxy") != 'NO':
+                proxy__ = "ProxyDirect|%s" % window.getProperty("alfa_cached_TOR_proxy")
+                server_module.kwargs['proxy_addr_forced'] = {
+                    "https": window.getProperty("alfa_cached_TOR_proxy"), 
+                    "http": window.getProperty("alfa_cached_TOR_proxy")
+                }
+                proxy__kwargs = True
+            else:
+                server_module.kwargs['forced_proxy'] = "ProxyWeb:croxyproxy.com"
+                server_module.kwargs['proxy_addr_forced'] = None
+                proxy__kwargs = True
+    except Exception:
+        pass
+
     # Si tiene una función para ver si el vídeo existe, lo comprueba ahora
     if hasattr(server_module, 'test_video_exists'):
         logger.info("Invocando a %s.test_video_exists" % server)
+
         try:
             video_exists, message = server_module.test_video_exists(page_url=url)
 
@@ -361,6 +428,31 @@ def resolve_video_urls_for_playing(server, url, video_password="", muestra_dialo
 
     # Si el video existe y el modo free está disponible, obtenemos la url
     if video_exists:
+
+        # Si un enlace del server está activado con proxy, 
+        # se inyecta el proxy reportado en los accesos sucesivos del server
+        try:
+            if server_module.response.proxy__:
+                proxy__resp = True
+                proxy__ = server_module.response.proxy__.rstrip('|').replace('|retry', '').rstrip('|')
+                server_module.kwargs["preferred_proxy_ip"] = proxy__.split('|')[-1].replace("socks5h://", "")
+                if "ProxyDirect" in proxy__:
+                    server_module.kwargs['proxy_addr_forced'] = {
+                        "https": proxy__.split('|')[-1], 
+                        "http": proxy__.split('|')[-1]
+                    }
+                elif "ProxyWeb" in proxy__:
+                    server_module.kwargs['forced_proxy'] = "ProxyWeb:croxyproxy.com"
+                    server_module.kwargs['proxy_addr_forced'] = None
+                proxy__kwargs = True
+
+                if server_module.kwargs.get('kodi_proxy', True) is False:
+                    proxy__ = ""
+                    server_module.kwargs["preferred_proxy_ip"] = ""
+                    server_module.kwargs['proxy_addr_forced'] = ""
+        except Exception:
+            pass
+
         for opcion in opciones:
             # Opcion free y premium propio usa el mismo server
             if opcion == "free" or opcion == server:
@@ -411,6 +503,63 @@ def resolve_video_urls_for_playing(server, url, video_password="", muestra_dialo
             # Si ya tenemos URLS, dejamos de buscar
             if video_urls and config.get_setting("resolve_stop") is True:
                 break
+
+        if proxy__:
+            # Si existe un proxy se muta la URL con la del proxy-server local.
+            # El proxy-server solo admite un enlace.
+            # Se selecciona uno de calidad media.
+            # Si los enlaces no muestran la calidad, se selecciona el primero disponible.
+
+            try:
+                if not PY3:
+                    from core.proxytools import loop_up_proxy
+                else:
+                    from core.proxytools_py3 import loop_up_proxy
+
+                hls_max_height = (
+                    "480p" if proxy__.startswith('ProxyWeb')
+                    else "720p"
+                )
+
+                if proxy__resp:
+                    proxy__ = server_module.response
+
+                if proxy__:
+                    # Seleccionar 720p; si no existe, 480p; si tampoco, el primero.
+
+                    video_url = next(
+                        (
+                            item for item in video_urls
+                            if hls_max_height in item[0] or hls_max_height in item[1]
+                        ),
+                        None
+                    )
+
+                    if video_url is None and hls_max_height == "720p":
+                        video_url = next(
+                            (
+                                item for item in video_urls
+                                if "480p" in item[0] or "480p" in item[1]
+                            ),
+                            None
+                        )
+
+                    if video_url is None and video_urls:
+                        video_url = video_urls[0]
+
+                    if video_url:
+                        # Crear una copia independiente del enlace.
+                        selected_url = list(video_url)
+
+                        selected_url[1] = loop_up_proxy(
+                            selected_url[1],
+                            proxy__
+                        )
+
+                        video_urls = [selected_url]
+            except Exception:
+                logger.error("Error en el servidor: %s: %s" % (server, video_urls))
+                logger.error(traceback.format_exc())
 
         # Cerramos el progreso
         if muestra_dialogo:

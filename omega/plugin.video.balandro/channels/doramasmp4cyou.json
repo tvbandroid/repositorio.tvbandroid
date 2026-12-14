@@ -1,0 +1,17 @@
+{
+  "id": "doramasmp4cyou",
+  "name": "DoramasMp4Cyou",
+  "thumbnail": "doramasmp4cyou.jpg",
+
+  "active": true,
+
+  "searchable": false,
+  "search_types": ["all", "movie", "tvshow"],
+
+  "categories": ["movie", "tvshow"],
+  "language": ["vose", "Vo"],
+
+  "clusters": ["dorama", "imdbpls"],
+
+  "notes": "Canal dedicada exclusivamente al dorama"
+}

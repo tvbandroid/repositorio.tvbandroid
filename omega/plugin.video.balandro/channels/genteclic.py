@@ -280,38 +280,19 @@ def findvideos(item):
         url = servertools.normalize_url(servidor, url)
 
         other = ''
-        if '.bitchute.' in url:
-            servidor = ''
-            other = 'Bitchute'
+        if servidor == 'various': other = servertools.corregir_other(url)
+        elif servidor == 'zures': other = servertools.corregir_zures(url)
 
         lang = item.languages
         if not lang: lang = 'Lat'
 
-        itemlist.append(Item(channel = item.channel, action = 'play', server = servidor, title = '', url = url, language = lang, other = other ))
+        itemlist.append(Item (channel = item.channel, action = 'play', server = servidor, title = '', url = url,
+                              language = lang, other = other ))
 
     if not itemlist:
         if not ses == 0:
             platformtools.dialog_notification(config.__addon_name, '[COLOR tan][B]Sin enlaces Soportados[/B][/COLOR]')
             return
-
-    return itemlist
-
-
-def play(item):
-    logger.info()
-    itemlist = []
-
-    url = item.url
-
-    if item.server:
-        itemlist.append(item.clone(server = item.server, url = url))
-    else:
-        data = do_downloadpage(url)
-
-        vid = scrapertools.find_single_match(data, "var media_url = '(.*?)'")
-
-        if vid:
-            itemlist.append(item.clone(server = 'directo', url = vid))
 
     return itemlist
 

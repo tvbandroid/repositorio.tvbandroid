@@ -6,6 +6,8 @@ from platformcode import config, logger, platformtools
 from core.item import Item
 from core import httptools, scrapertools, tmdb, servertools
 
+from lib import serverpls
+
 
 host = 'https://www.cinetecagay.com/'
 
@@ -89,7 +91,7 @@ def list_all(item):
 
         title = title.replace('CIne LGBT Gratis', '').replace('Cine Gay Online', '').replace('Cine Gay', '').replace('CIne Gay', '').replace('LGBT', '').replace('Peliculas', '').replace('Documental', '').replace('Gratis', '').replace('Latinas', '').replace('Online', '').replace('CIne', '').replace('Gay', '').strip()
 
-        title = title.replace('&#8217;', "'").replace('&#8211;', '').replace('&#8230;', '').strip()
+        title = title.replace('&#8217;', "'").replace('&#8211;', '').replace('&#8230;', '').replace('VOSE', '').strip()
 
         if 'id="post-' in article: year = scrapertools.find_single_match(title, '(\d{4})')
         else: year = scrapertools.find_single_match(article, '(\d{4})')
@@ -145,6 +147,30 @@ def findvideos(item):
     data = do_downloadpage(item.url)
 
     ses = 0
+
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
 
     matches = re.compile('<iframe.*?src="(.*?)".*?</iframe>', re.DOTALL).findall(data)
 

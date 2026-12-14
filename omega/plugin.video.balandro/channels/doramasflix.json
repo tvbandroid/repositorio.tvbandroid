@@ -11,7 +11,7 @@
   "categories": ["movie", "tvshow"],
   "language": ["cast", "lat", "vose"],
 
-  "clusters": ["clons", "dorama"],
+  "clusters": ["clons", "imdbpls", "dorama"],
 
   "notes": "Web dedicada exclusivamente al dorama"
 }

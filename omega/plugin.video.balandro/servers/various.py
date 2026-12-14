@@ -32,7 +32,7 @@ def import_libs(module):
     addon_xml = filetools.read(filetools.join(path, "addon.xml"))
 
     if addon_xml:
-        require_addons = scrapertools.find_multiple_matches(addon_xml, '(<import addon="[^"]+"[^\/]+\/>)')
+        require_addons = scrapertools.find_multiple_matches(addon_xml, '(<import addon="[^"]+"[^\\/]+\\/>)')
         require_addons = list(filter(lambda x: not 'xbmc.python' in x and 'optional="true"' not in x, require_addons))
 
         for addon in require_addons:
@@ -70,10 +70,10 @@ def get_video_url(page_url, url_referer=''):
     elif 'yandex' in page_url: txt_server = 'Yandex'
     elif 'fastupload' in page_url: txt_server = 'Fastupload'
 
-    elif 'dropload' in page_url:
+    elif 'dropload' in page_url or 'dr0pstream' in page_url:
           txt_server = 'Dropload'
 
-          page_url = page_url.replace('/dropload.io/', '/dr0pstream.com/')
+          page_url = page_url.replace('/dropload.co/', '/dr0pstream.com/')
 
           page_url = page_url.replace('/embed-', '/')
 
@@ -112,20 +112,19 @@ def get_video_url(page_url, url_referer=''):
                   page_url = page_url.replace('/goodstream.one/embed-', '/goodstream.uno/video/embed/')
 
                   page_url = page_url.replace('.html', '')
- 
+
               if not '/video/embed/' in page_url:
                   page_url = page_url.replace('/goodstream.uno/', '/goodstream.uno/video/embed/')
                   page_url = page_url.replace('/goodstream.one/', '/goodstream.uno/video/embed/')
 
                   page_url = page_url.replace('.html', '')
 
-    elif 'filemoon' in page_url or 'fmoonembed' in page_url or 'embedmoon' in page_url or 'moonjscdn' in page_url or 'l1afav' in page_url or 'byseqekaho' in page_url or 'bysedikamoum' in page_url or 'bysevepoin' in page_url or 'byseraguci' in page_url or 'bysewihe' in page_url or 'bysejikuar' in page_url or 'embedplaybyse' in page_url or 'bysekoze' in page_url or 'byse' in page_url:
-          # ~ 19/1/26  Anulado en ResolveUrl
-          # ~ txt_server = 'Filemoon'
-
+    elif 'filemoon' in page_url or 'filemooon' in page_url or 'fmoonembed' in page_url or 'embedmoon' in page_url or 'moonjscdn' in page_url or 'l1afav' in page_url or 'byseqekaho' in page_url or 'bysedikamoum' in page_url or 'bysevepoin' in page_url or 'byseraguci' in page_url or 'bysewihe' in page_url or 'bysejikuar' in page_url or 'embedplaybyse' in page_url or 'bysekoze' in page_url or 'bysebuho' in page_url or 'bysefujedu' in page_url or 'byse' in page_url:
           txt_server = 'Byse'
 
-          page_url = page_url.replace('/filemoon.to/', '/filemoon.sx/').replace('/filemoon.in/', '/filemoon.sx/').replace('/filemoon.nl/', '/filemoon.sx/').replace('/filemoon.wf/', '/filemoon.sx/').replace('/filemoon.eu/', '/filemoon.sx/').replace('/filemoon.art/', '/filemoon.sx/').replace('/filemoon.link/', '/filemoon.sx/').replace('/filemoon.top/', '/filemoon.sx/').replace('/filemoon.lat/', '/filemoon.sx/').replace('/filemoon.org/', '/filemoon.sx/').replace('/filemoon.online/', '/filemoon.sx/')
+          if '/filemoon.org/' in page_url: txt_server = 'Filemoon'
+
+          page_url = page_url.replace('/filemoon.to/', '/filemoon.sx/').replace('/filemoon.in/', '/filemoon.sx/').replace('/filemoon.nl/', '/filemoon.sx/').replace('/filemoon.wf/', '/filemoon.sx/').replace('/filemoon.eu/', '/filemoon.sx/').replace('/filemoon.art/', '/filemoon.sx/').replace('/filemoon.link/', '/filemoon.sx/').replace('/filemoon.top/', '/filemoon.sx/').replace('/filemoon.lat/', '/filemoon.sx/').replace('/filemoon.online/', '/filemoon.sx/')
 
           page_url = page_url.replace('/fmoonembed.pro/', '/filemoon.sx/').replace('/embedmoon.xyz/', '/filemoon.sx/').replace('/moonjscdn.info/', '/filemoon.sx/').replace('/l1afav.net/', '/filemoon.sx/').replace('/byseqekaho.com/', '/filemoon.sx/')
 
@@ -135,7 +134,13 @@ def get_video_url(page_url, url_referer=''):
 
           page_url = page_url.replace('/bysesukior.com/', '/filemoon.sx/').replace('/byselapuix.com/', '/filemoon.sx/').replace('/bysezoxexe.com/', '/filemoon.sx/')
 
-          page_url = page_url.replace('/embedplaybyse.top/', '/filemoon.sx/').replace('/bysekoze.com/', '/filemoon.sx/')
+          page_url = page_url.replace('/embedplaybyse.top/', '/filemoon.sx/').replace('/bysekoze.com/', '/filemoon.sx/').replace('/bysebuho.com/', '/filemoon.sx/')
+
+          page_url = page_url.replace('/bysefujedu.com/', '/filemoon.sx/')
+
+          if '/byse' in page_url:
+               old_url = scrapertools.find_single_match(page_url, 'https://(.*?)/')
+               page_url = page_url.replace('/' + old_url + '/', '/filemoon.sx/')
 
     elif 'streamhub' in page_url:
           txt_server = 'Streamhub'
@@ -168,7 +173,7 @@ def get_video_url(page_url, url_referer=''):
 
           page_url = page_url.replace('//yadi.ru', '/yadi.sk/').replace('//yadi.com', '/yadi.sk/').replace('//yadi.disk', '/yadi.sk/')
 
-    elif 'streamwish' in page_url or 'strwish' in page_url or 'embedwish' in page_url or 'wishembed' in page_url or 'awish' in page_url or 'dwish' in page_url or 'mwish' in page_url or 'wishfast' in page_url or 'sfastwish' in page_url or 'doodporn' in page_url or 'flaswish' in page_url or 'obeywish' in page_url or 'cdnwish' in page_url or 'asnwish' in page_url or 'flastwish' in page_url or 'jodwish' in page_url or 'swhoi' in page_url or 'fsdcmo' in page_url or 'swdyu' in page_url or 'wishonly' in page_url or 'playerwish' in page_url or 'hlswish' in page_url or 'wish' in page_url or 'iplayerhls' in page_url or 'hlsflast' in page_url or 'ghbrisk' in page_url or 'cybervynx' in page_url or 'streamhg' in page_url or 'hlsflex' in page_url or 'dhcplay' in page_url or 'stbhg' in page_url or 'gradehgplus' in page_url or 'tryzendm' in page_url or 'hglink' in page_url or 'hailindihg' in page_url or 'guxhag' in page_url or 'habetar' in page_url or 'yuguaab' in page_url  or 'xenolyzb' in page_url or 'hgplaycdn' in page_url or 'davioad' in page_url or 'haxloppd' in page_url or 'dumbalag' in page_url or 'kravaxxa' in page_url or 'hgbazooka' in page_url or 'uasopt' in page_url or 'hgcloud' in page_url or 'vibuxer' in page_url or 'hanerix' in page_url or 'masukestin' in page_url:
+    elif 'streamwish' in page_url or 'strwish' in page_url or 'embedwish' in page_url or 'wishembed' in page_url or 'awish' in page_url or 'dwish' in page_url or 'mwish' in page_url or 'wishfast' in page_url or 'sfastwish' in page_url or 'doodporn' in page_url or 'flaswish' in page_url or 'obeywish' in page_url or 'cdnwish' in page_url or 'asnwish' in page_url or 'flastwish' in page_url or 'jodwish' in page_url or 'swhoi' in page_url or 'fsdcmo' in page_url or 'swdyu' in page_url or 'wishonly' in page_url or 'playerwish' in page_url or 'hlswish' in page_url or 'wish' in page_url or 'iplayerhls' in page_url or 'hlsflast' in page_url or 'ghbrisk' in page_url or 'cybervynx' in page_url or 'streamhg' in page_url or 'hlsflex' in page_url or 'dhcplay' in page_url or 'stbhg' in page_url or 'gradehgplus' in page_url or 'tryzendm' in page_url or 'hglink' in page_url or 'hailindihg' in page_url or 'guxhag' in page_url or 'habetar' in page_url or 'yuguaab' in page_url  or 'xenolyzb' in page_url or 'hgplaycdn' in page_url or 'davioad' in page_url or 'haxloppd' in page_url or 'dumbalag' in page_url or 'kravaxxa' in page_url or 'hgbazooka' in page_url or 'uasopt' in page_url or 'hgcloud' in page_url or 'vibuxer' in page_url or 'hanerix' in page_url or 'masukestin' in page_url or 'vsembed' in page_url:
           txt_server = 'Streamwish'
 
           page_url = page_url.replace('/streamwish.com/', '/streamwish.to/').replace('/streamwish.top/', '/streamwish.to/').replace('/streamwish.site/', '/streamwish.to/').replace('/strwish.xyz/', '/streamwish.to/').replace('/strwish.com/', '/streamwish.to/').replace('/embedwish.com/', '/streamwish.to/').replace('/wishembed.pro/', '/streamwish.to/')
@@ -197,7 +202,7 @@ def get_video_url(page_url, url_referer=''):
 
           page_url = page_url.replace('/vibuxer.com/', '/streamwish.to/').replace('/hanerix.com/', '/streamwish.to/').replace('/masukestin.com/', '/streamwish.to/')
 
-          page_url = page_url.replace('/audinifer.com/', '/streamwish.to/')
+          page_url = page_url.replace('/audinifer.com/', '/streamwish.to/').replace('/vsembed.com/', '/streamwish.to/')
 
     elif 'desiupload' in page_url:
           txt_server = 'Desiupload'
@@ -256,12 +261,13 @@ def get_video_url(page_url, url_referer=''):
 
           page_url = page_url.replace('/vidguard.to/', '/vgembed.com/').replace('/vgfplay.com/', '/vgembed.com/').replace('/vgfplay.xyz/', '/vgembed.com/').replace('/vgplayer.xyz/', '/vgembed.com/').replace('/v6embed.xyz/', '/vgembed.com/').replace('/vembed.net/', '/vgembed.com/').replace('/vembed.org/', '/vgembed.com/').replace('/vid-guard.com/', '/vgembed.com/').replace('/embedv.net/', '/vgembed.com/').replace('/bembed.net/', '/vgembed.com/')
 
-    elif 'lulustream' in page_url or 'luluvdo' in page_url or 'luluvid' in page_url or 'streamhihi' in page_url or 'luluvdoo' in page_url or 'lulu' in page_url or 'ponmi' in page_url or 'd00ds.site' in page_url:
+    elif 'lulustream' in page_url or 'luluvdo' in page_url or 'luluvid' in page_url or 'streamhihi' in page_url or 'luluvdoo' in page_url or 'luluvido' in page_url or 'lplaygo' in page_url or 'lulu' in page_url or 'ponmi' in page_url or 'd00ds.site' in page_url:
           txt_server = 'Lulustream'
 
           page_url = page_url.replace('/luluvdo.com/', '/lulustream.com/').replace('/luluvid.com/', '/lulustream.com/')
           page_url = page_url.replace('/streamhihi.com/', '/lulustream.com/').replace('/luluvdoo/', '/lulustream.com/')
-          page_url = page_url.replace('/lulu.st/', '/lulustream.com/').replace('/ponmi.sbs/', '/lulustream.com/')
+          page_url = page_url.replace('/luluvido.com/', '/lulustream.com/').replace('/lplaygo.com/', '/lulustream.com/')
+          page_url = page_url.replace('/lulust.com/', '/lulustream.com/').replace('/ponmi.sbs/', '/lulustream.com/')
           page_url = page_url.replace('/d00ds.site/', '/lulustream.com/')
 
     elif 'turboviplay' in page_url or 'emturbovid' in page_url or 'tuborstb' in page_url or 'stbturbo' in page_url or 'turbovidhls' in page_url:
@@ -281,6 +287,8 @@ def get_video_url(page_url, url_referer=''):
 
           page_url = page_url.replace('/vidspeed.cc/', '/www.vidspeed.org/').replace('/vidspeeds.org/', '/www.vidspeed.org/').replace('/vidroba/', '/www.vidspeed.org/')
 
+          page_url = page_url.replace('/vidspeeds.cyou/', '/www.vidspeed.org/')
+
           page_url = page_url.replace('/embed-', '/')
 
     elif 'vkspeed' in page_url or 'vkspeed7' in page_url:
@@ -294,9 +302,6 @@ def get_video_url(page_url, url_referer=''):
           page_url = page_url.replace('/player.twitch.tv/', '/www.twitch.tv/')
 
     elif 'vidhide' in page_url or 'stblion' in page_url or 'dhtpre' in page_url or 'dramacool' in page_url or 'morencius' in page_url:
-          # ~ 8/11/25  Anulado en ResolveUrl
-          # ~ txt_server = 'Vidhidepro'
-
           txt_server = 'Filelions'
 
           page_url = page_url.replace('/vidhide.com/', '/vidhidepro.com/').replace('/vidhidevip.com/', '/vidhidepro.com/')
@@ -315,14 +320,24 @@ def get_video_url(page_url, url_referer=''):
 
     elif txt_server == 'Unknow': return 'Desconocido'
 
-    # ~ FILELIONS
+    # ~ BYSE  24/10/2026  Anulado pq ResolveUrl Funciona
+    # ~ if txt_server == 'Byse':
+        # ~ if config.get_setting('servers_time', default=True):
+        # ~     platformtools.dialog_notification('Accediendo a', '[COLOR cyan][B]Filemooon[/B][/COLOR]')
+
+        # ~ videos = byse(page_url)
+
+        # ~ if videos:
+        # ~     if 'non_exist' in str(videos):
+        # ~        return 'Archivo inexistente ó eliminado'
+
+    # ~ FILELIONS  18/11/2026  pq falla ResolveUrl  
     if txt_server == 'Filelions':
-        # ~ 28/8/2025  FILELIONS pq falla ResolveUrl
-        page_url = page_url.replace('/filelions.to/', '/taylorplayer.com/')
+        page_url = page_url.replace('/filelions.to/', '/callistanise.com/')
 
         page_url = page_url.replace("|Referer=", '$$')
 
-    # ~ STREAMWISH
+    # ~ STREAMWISH  10/4/2025  pq falla ResolveUrl
     elif txt_server == 'Streamwish':
         if config.get_setting('servers_time', default=True):
             platformtools.dialog_notification('Accediendo a', '[COLOR cyan][B]' + txt_server + '[/B][/COLOR]')
@@ -333,7 +348,6 @@ def get_video_url(page_url, url_referer=''):
             if 'non_exist' in str(videos):
                 return 'Archivo inexistente ó eliminado'
 
-            # ~ 10/4/2025  STREAMWISH pq falla ResolveUrl
             video_urls = videos
             return video_urls
 
@@ -381,6 +395,7 @@ def get_video_url(page_url, url_referer=''):
         import traceback
         logger.error(traceback.format_exc())
 
+        # ~ HEXUPLOAD  23/5/2025  pq falla ResolveUrl
         if txt_server == 'Hexupload':
              if config.get_setting('servers_time', default=True):
                  platformtools.dialog_notification('Accediendo a', '[COLOR cyan][B]' + txt_server + '[/B][/COLOR]')
@@ -388,12 +403,12 @@ def get_video_url(page_url, url_referer=''):
              url = hexupload(ini_page_url)
 
              if url:
-                 # ~ 23/5/2025  HEXUPLOAD pq falla ResolveUrl
                  video_urls.append(['mp4', url])
                  return video_urls
 
         if 'resolveurl.resolver.ResolverError:' in traceback.format_exc():
             trace = traceback.format_exc()
+
             if 'File Removed' in trace or 'File Not Found' in trace or 'The requested video was not found' in trace or 'File deleted' in trace or 'No video found' in trace or 'No playable video found' in trace or 'Video cannot be located' in trace or 'file does not exist' in trace or 'Video not found' in trace or 'Video removed' in trace or 'Stream not found' in trace:
                 return 'Archivo inexistente ó eliminado'
 
@@ -402,6 +417,9 @@ def get_video_url(page_url, url_referer=''):
 
             elif 'Unable to solve captcha' in trace:
                 return 'Unable Solve Captcha'
+
+            elif '2Captcha API key' in trace:
+                return 'Cloudflare reCAPTCHA'
 
             elif 'Cloudflare challenge' in trace:
                 return 'Cloudflare Challenge Check'
@@ -418,7 +436,43 @@ def get_video_url(page_url, url_referer=''):
         elif '<urlopen error' in traceback.format_exc():
             return 'No se puede establecer la conexión'
 
+        elif 'socket.timeout' in traceback.format_exc():
+            return 'Tiempo Máximo de Acceso Excedido'
+
+        elif 'TimeoutError' in traceback.format_exc():
+            return 'Tiempo Máximo de Acceso Excedido'
+
         return 'Sin Respuesta ' + txt_server
+
+
+def byse(page_url):
+    # ~ BYSE  14/9/2026  Acceso a FILEMOOON  pq ResolveUrl tarda en responder
+    videos = []
+
+    if '/filemoon.sx/' in page_url:
+        match = page_url.replace('https://filemoon.sx/', '').replace('e/', '').replace('d/', '').replace('download/', '').replace('/', '')
+    else:
+        old_url = scrapertools.find_single_match(page_url, 'https://(.*?)/')
+        page_url = page_url.replace('/' + old_url + '/', '/filemoon.sx/')
+
+        match = page_url.replace('https://filemoon.sx/', '').replace('e/', '').replace('d/', '').replace('download/', '').replace('/', '')
+
+    if match:
+        playback = 'https://filemooon.link/api/videos/%s/embed/playback' % match
+    else:
+        return videos
+
+    headers = {'Referer': page_url}
+
+    try:
+        data = httptools.downloadpage(playback, headers = headers).data
+    except Exception as e:
+        return videos
+
+    if '"error":' in str(data):
+        return 'non_exist'
+
+    return videos
 
 
 def hexupload(page_url):
@@ -436,11 +490,10 @@ def hexupload(page_url):
 
 
 def wish(page_url):
-    # ~ 7/8/2025  Cambio de Dominio pq falla ResolveUrl
-
+    # ~ STREAMWISH  7/8/2025  Cambio de Dominio pq falla ResolveUrl
     videos = []
 
-    _page_url = page_url.replace('/streamwish.to/', '/yuguaab.com/')
+    _page_url = page_url.replace('/streamwish.to/', '/vsembed.com/')
 
     _page_url = page_url.replace('\\', '').strip()
 

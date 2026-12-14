@@ -30,6 +30,7 @@ host_filmaffinity = 'https://www.filmaffinity.com/es/'
 
 thumb_filmaffinity = os.path.join(config.get_runtime_path(), 'resources', 'media', 'channels', 'thumb', 'filmaffinity.jpg')
 thumb_tmdb = os.path.join(config.get_runtime_path(), 'resources', 'media', 'channels', 'thumb', 'tmdb.jpg')
+thumb_imdb = os.path.join(config.get_runtime_path(), 'resources', 'media', 'channels', 'thumb', 'imdb.jpg')
 
 descartar_xxx = config.get_setting('descartar_xxx', default=False)
 descartar_anime = config.get_setting('descartar_anime', default=False)
@@ -410,6 +411,9 @@ def mainlist(item):
         if config.get_setting('sub_mnu_favoritos', default=False):
             itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[B]Favoritos[/B]', context=context_cfg_search, thumbnail=config.get_thumb('star'), text_color='plum' ))
 
+        if config.get_setting('sub_mnu_mas_players', default=False):
+            itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
+
         if config.get_setting('sub_mnu_news', default=True):
             presentar = False
             if config.get_setting('mnu_simple', default=False): presentar = True
@@ -484,9 +488,12 @@ def mainlist(item):
     if presentar:
         itemlist.append(item.clone( title = '[B]IDIOMAS (Audios en los canales):[/B]', action = '', context=context_menu, thumbnail=config.get_thumb('idiomas'), text_color='yellowgreen' ))
 
-        if config.get_setting('sub_mnu_favoritos', default=False):
-            if  item.mnupral == 'main':
-                 itemlist.append(item.clone( channel='favoritos', action='mainlist', title=' - [COLOR plum][B]Favoritos[/B][/COLOR]', context=context_cfg_search, thumbnail=config.get_thumb('star') ))
+        if item.mnupral == 'main':
+            if config.get_setting('sub_mnu_favoritos', default=False):
+                itemlist.append(item.clone( channel='favoritos', action='mainlist', title=' - [COLOR plum][B]Favoritos[/B][/COLOR]', context=context_cfg_search, thumbnail=config.get_thumb('star') ))
+
+            if config.get_setting('sub_mnu_mas_players', default=False):
+                itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
 
         itemlist.append(item.clone( channel='submnuctext', action='submnu_news', title=' - [COLOR darksalmon][B]Novedades[/B][/COLOR]', context=context_cfg_search, extra = 'all', thumbnail=config.get_thumb('novedades') ))
 
@@ -542,6 +549,9 @@ def submnu_news(item):
 
         if config.get_setting('sub_mnu_favoritos', default=False):
             itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[COLOR plum][B]Favoritos[/B][/COLOR]', context=context_cfg_search, thumbnail=config.get_thumb('star') ))
+
+        if config.get_setting('sub_mnu_mas_players', default=False):
+            itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
 
         itemlist.append(item.clone( channel='submnuctext', action='submnu_channels', title='[COLOR yellow][B]Buscar[/B][/COLOR]', context=context_buscar, extra = 'mixed', thumbnail=config.get_thumb('search') ))
 
@@ -641,6 +651,9 @@ def submnu_alls(item):
     if config.get_setting('sub_mnu_favoritos', default=False):
         itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[COLOR plum][B]Favoritos[/B][/COLOR]', context=context_cfg_search, thumbnail=config.get_thumb('star') ))
 
+    if config.get_setting('sub_mnu_mas_players', default=False):
+        itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
+
     itemlist.append(item.clone( title = '[B][COLOR gold]Canales[/COLOR] Novedades Películas[/B]', channel='novelty', action='mainlist', context=context_usual, thumbnail=config.get_thumb('movie'), extra = 'movies', search_type = 'movie', text_color='deepskyblue' ))
 
     itemlist.append(item.clone( title = '[B][COLOR gold]Canales[/COLOR] Novedades Series[/B]', channel='novelty', action='mainlist', context=context_usual, thumbnail=config.get_thumb('tvshow'), extra = 'tvshows', search_type = 'tvshow', text_color='hotpink' ))
@@ -677,10 +690,15 @@ def submnu_alls(item):
 
     itemlist.append(item.clone( title = '   - Con temas Bíblicos', action = 'ch_groups', group = 'bibles', extra = 'all' ))
 
-    itemlist.append(item.clone( title = '   - Con Años', action = 'ch_groups', group = 'years', extra = 'all' ))
+    itemlist.append(item.clone( title = '   - Con Años películas', action = 'ch_groups', group = 'years', extra = 'movies' ))
+    itemlist.append(item.clone( title = '   - Con Años series', action = 'ch_groups', group = 'years', extra = 'tvshows' ))
 
     if config.get_setting('mnu_idiomas', default=True):
-        itemlist.append(item.clone( title = '   - Con Idiomas', action = 'ch_groups', group = 'languages', extra = 'all' ))
+        itemlist.append(item.clone( title = '   - Con Idiomas películas', action = 'ch_groups', group = 'languages', extra = 'movies' ))
+        itemlist.append(item.clone( title = '   - Con Idiomas series', action = 'ch_groups', group = 'languages', extra = 'tvshows' ))
+
+    itemlist.append(item.clone( title = '   - Con Calidades películas', action = 'ch_groups', group = 'qualityes', extra = 'movies' ))
+    itemlist.append(item.clone( title = '   - Con Calidades series', action = 'ch_groups', group = 'qualityes', extra = 'tvshows' ))
 
     presentar = False
     if config.get_setting('channels_link_pyse', default=False): presentar = True
@@ -701,6 +719,9 @@ def submnu_pelis(item):
 
     if config.get_setting('sub_mnu_favoritos', default=False):
         itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[COLOR plum][B]Favoritos[/B][/COLOR]', context=context_cfg_search, thumbnail=config.get_thumb('star') ))
+
+    if config.get_setting('sub_mnu_mas_players', default=False):
+        itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
 
     itemlist.append(item.clone( title = '[B][COLOR gold]Canales[/COLOR] Novedades Películas[/B]', channel='novelty', action='mainlist', context=context_usual, thumbnail=config.get_thumb('movie'), extra = 'movies', search_type = 'movie', text_color='deepskyblue' ))
 
@@ -733,7 +754,6 @@ def submnu_pelis(item):
         itemlist.append(item.clone( title = '   - Con Idiomas', action = 'ch_groups', group = 'languages', extra = 'movies' ))
 
     itemlist.append(item.clone( title = '   - Con Años', action = 'ch_groups', group = 'years', extra = 'movies' ))
-    itemlist.append(item.clone( title = '   - Con Épocas', action = 'ch_groups', group = 'epochs', extra = 'movies' ))
     itemlist.append(item.clone( title = '   - Con Calidades', action = 'ch_groups', group = 'qualityes', extra = 'movies' ))
 
     presentar = False
@@ -754,6 +774,9 @@ def submnu_series(item):
 
     if config.get_setting('sub_mnu_favoritos', default=False):
         itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[COLOR plum][B]Favoritos[/B][/COLOR]', context=context_cfg_search, thumbnail=config.get_thumb('star') ))
+
+    if config.get_setting('sub_mnu_mas_players', default=False):
+        itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
 
     itemlist.append(item.clone( title = '[B][COLOR gold]Canales[/COLOR] Novedades Series[/B]', channel='novelty', action='mainlist', context=context_usual, thumbnail=config.get_thumb('tvshow'), extra = 'tvshows', search_type = 'tvshow', text_color='hotpink' ))
 
@@ -789,6 +812,8 @@ def submnu_series(item):
 
     itemlist.append(item.clone( title = '   - Con Años', action = 'ch_groups', group = 'years', extra = 'tvshows' ))
 
+    itemlist.append(item.clone( title = '   - Con Calidades', action = 'ch_groups', group = 'qualityes', extra = 'tvshows' ))
+
     presentar = False
     if config.get_setting('channels_link_pyse', default=False): presentar = True
     elif config.get_setting('mnu_series', default=True): presentar = True
@@ -807,6 +832,9 @@ def submnu_docs(item):
 
     if config.get_setting('sub_mnu_favoritos', default=False):
         itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[COLOR plum][B]Favoritos[/B][/COLOR]', context=context_cfg_search, thumbnail=config.get_thumb('star') ))
+
+    if config.get_setting('sub_mnu_mas_players', default=False):
+        itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
 
     itemlist.append(item.clone( title = '[B][COLOR gold]Canales[/COLOR] Novedades Documentales[/B]', channel='novelty', action='mainlist', context=context_usual, news='news', thumbnail=config.get_thumb('documentary'), extra = 'documentaries', search_type = 'documentary', text_color='cyan' ))
 
@@ -829,6 +857,9 @@ def submnu_doramas(item):
 
     if config.get_setting('sub_mnu_favoritos', default=False):
         itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[COLOR plum][B]Favoritos[/B][/COLOR]', context=context_cfg_search, thumbnail=config.get_thumb('star') ))
+
+    if config.get_setting('sub_mnu_mas_players', default=False):
+        itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
 
     itemlist.append(item.clone( title = '[B][COLOR gold]Canales[/COLOR] Novedades Episodios Doramas[/B]', channel='novelty', action='mainlist', context=context_usual, news='epis', thumbnail=config.get_thumb('computer'), extra = 'doramas', search_type = 'tvshow', text_color='firebrick' ))
 
@@ -918,6 +949,9 @@ def submnu_diversos(item):
     if config.get_setting('sub_mnu_favoritos', default=False):
         itemlist.append(item.clone( channel='favoritos', action='mainlist', title='[COLOR plum][B]Favoritos[/B][/COLOR]', context=context_cfg_search, thumbnail=config.get_thumb('star') ))
 
+    if config.get_setting('sub_mnu_mas_players', default=False):
+        itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
+
     itemlist.append(item.clone( channel='submnuctext', action='submnu_channels', title='[COLOR yellow][B]Buscar[/B][/COLOR]', context=context_buscar, extra = 'all', thumbnail=config.get_thumb('search') ))
 
     itemlist.append(item.clone( title = '[B][I]Canales:[/I][/B]', action = '', context=context_usual, thumbnail=config.get_thumb('stack'), text_color='tan' ))
@@ -950,6 +984,9 @@ def submnu_audios(item):
 
     if config.get_setting('sub_mnu_favoritos', default=False):
         itemlist.append(item.clone( channel='favoritos', action='mainlist', title=' - [COLOR plum][B]Favoritos[/B][/COLOR]', context=context_cfg_search, thumbnail=config.get_thumb('star') ))
+
+    if config.get_setting('sub_mnu_mas_players', default=False):
+        itemlist.append(item.clone( channel='tmdblists', action='players_extras', title='[B]Players Extras IMDB[/B]', thumbnail=thumb_imdb, fanart=fanart, text_color='palegreen' ))
 
     itemlist.append(item.clone( channel='submnuctext', action='submnu_news', title=' - [COLOR darksalmon][B]Novedades[/B][/COLOR]', context=context_cfg_search, extra = 'all', thumbnail=config.get_thumb('novedades') ))
 
@@ -990,30 +1027,25 @@ def ch_groups(item):
 
     elif item.group == 'genres' or item.group == 'generos':
          if item.extra == 'movies': search_type = 'movie'
-         else: search_type = 'tvshow'
+         elif item.extra == 'tvshows': search_type = 'tvshow'
 
     elif item.group == 'languages':
          accion = 'idiomas'
-         search_type = 'movie'
+
+         if item.extra == 'movies': search_type = 'movie'
+         elif item.extra == 'tvshows': search_type = 'tvshow'
 
     elif item.group == 'years':
-         if item.extra == 'movies':
-            accion = 'anios'
-            search_type = 'movie'
-         else:
-            accion = 'anios'
-            search_type = 'tvshow'
+         accion = 'anios'
 
-    elif item.group == 'epochs':
-         search_type = 'movie'
+         if item.extra == 'movies': search_type = 'movie'
+         elif item.extra == 'tvshows': search_type = 'tvshow'
 
     elif item.group == 'countries':
-         if item.extra == 'movies':
-             accion = 'paises'
-             search_type = 'movie'
-         else:
-             accion = 'mainlist_series'
-             search_type = 'tvshow'
+         accion = 'paises'
+
+         if item.extra == 'movies': search_type = 'movie'
+         elif item.extra == 'tvshows': search_type = 'tvshow'
 
     elif item.group == 'qualityes':
          accion = 'calidades'
@@ -1048,6 +1080,13 @@ def ch_groups(item):
 
         if item.group == 'years':
             if not 'years' in ch['clusters']: continue
+
+            search_types = ch['search_types']
+
+            if item.extra == 'movies':
+                if not 'movie' in search_types: continue
+            else:
+                if not 'tvshow' in search_types: continue
 
         elif item.group == 'classic':
             if item.extra == 'movies':
@@ -1187,7 +1226,9 @@ def ch_groups(item):
                 if 'adults' in agrupaciones: continue
 
         if config.get_setting('mnu_simple', default=False):
-            if str(ch['search_types']) == "['documentary']": continue
+            if str(ch['search_types']) == "['documentary']":
+                if not config.get_setting('mnu_documentales', default=True): continue
+
             elif 'enlaces torrent exclusivamente' in ch['notes']: continue
             elif 'dedicada exclusivamente al dorama' in ch['notes']: continue
 
@@ -1222,6 +1263,63 @@ def ch_groups(item):
             if item.only == 'adults':
                 if 'adults' in ch['clusters']:
                     if not '+18' in ch['notes']: continue
+
+        if item.extra == 'tvshows':
+            if item.group == 'languages':
+                if ch['id'] == 'allpeliculasse': continue
+                elif ch['id'] == 'asialive': continue
+                elif ch['id'] == 'cineplus': continue
+                elif ch['id'] == 'elitetorrent': continue
+                elif ch['id'] == 'elitetorrentnz': continue
+                elif ch['id'] == 'hacktorrent': continue
+                elif ch['id'] == 'mitorrent': continue
+                elif ch['id'] == 'pelispanda': continue
+                elif ch['id'] == 'pelisyseries': continue
+
+            elif item.group == 'years':
+                if ch['id'] == 'asialive': continue
+                elif ch['id'] == 'bloghorror': continue
+                elif ch['id'] == 'cinecalidad': continue
+                elif ch['id'] == 'cinecalidadla': continue
+                elif ch['id'] == 'cinecalidadlol': continue
+                elif ch['id'] == 'cinecalidadrs': continue
+                elif ch['id'] == 'cinelibreonline': continue
+                elif ch['id'] == 'cinemitas': continue
+                elif ch['id'] == 'cinemundo': continue
+                elif ch['id'] == 'cineplay': continue
+                elif ch['id'] == 'cuevanavip': continue
+                elif ch['id'] == 'elitetorrent': continue
+                elif ch['id'] == 'elitetorrentnz': continue
+                elif ch['id'] == 'flizzmovies': continue
+                elif ch['id'] == 'homecinema': continue
+                elif ch['id'] == 'mejortorrentapp': continue
+                elif ch['id'] == 'pediatorrent': continue
+                elif ch['id'] == 'peliculaspro': continue
+                elif ch['id'] == 'pelis28re': continue
+                elif ch['id'] == 'pelisforte': continue
+                elif ch['id'] == 'pelisyseries': continue
+                elif ch['id'] == 'repelishd': continue
+                elif ch['id'] == 'sigloxx': continue
+                elif ch['id'] == 'tubeonline': continue
+                elif ch['id'] == 'tubepelis': continue
+                elif ch['id'] == 'ultrapelis': continue
+                elif ch['id'] == 'verpelis': continue
+                elif ch['id'] == 'zoowomaniacos': continue
+
+            elif item.group == 'qualityes':
+                if ch['id'] == 'allpeliculasse': continue
+                elif ch['id'] == 'divxtotal': continue
+                elif ch['id'] == 'dontorrents': continue
+                elif ch['id'] == 'elitetorrent': continue
+                elif ch['id'] == 'elitetorrentnz': continue
+                elif ch['id'] == 'grantorrent': continue
+                elif ch['id'] == 'mejortorrentapp': continue
+                elif ch['id'] == 'mitorrent': continue
+                elif ch['id'] == 'pelisyseries': continue
+                elif ch['id'] == 'subtorrents': continue
+
+            elif item.group == 'countries':
+                if ch['id'] == 'pelisyseries': continue
 
         context = []
 
@@ -1609,10 +1707,20 @@ def ch_groups(item):
                      if item.extra == 'movies': grupo = 'Géneros Películas'
                      elif item.extra == 'tvshows': grupo = 'Géneros Series'
 
-                elif item.group == 'languages': grupo = 'Idiomas'
-                elif item.group == 'years': grupo = 'Años'
-                elif item.group == 'epochs': grupo = 'Épocas'
-                elif item.group == 'qualityes': grupo = 'Calidades'
+                elif item.group == 'languages':
+                     grupo = 'Idiomas'
+                     if item.extra == 'movies': grupo = 'Idiomas Películas'
+                     elif item.extra == 'tvshows': grupo = 'Idiomas Series'
+
+                elif item.group == 'years':
+                     grupo = 'Años'
+                     if item.extra == 'movies': grupo = 'Años Películas'
+                     elif item.extra == 'tvshows': grupo = 'Años Series'
+
+                elif item.group == 'qualityes':
+                     grupo = 'Calidades'
+                     if item.extra == 'movies': grupo = 'Calidades Películas'
+                     elif item.extra == 'tvshows': grupo = 'Calidades Series'
 
                 elif item.group == 'countries':
                      grupo = 'Países'

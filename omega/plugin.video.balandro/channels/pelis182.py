@@ -6,6 +6,8 @@ from platformcode import config, logger, platformtools
 from core.item import Item
 from core import httptools, scrapertools, servertools, tmdb
 
+from lib import serverpls
+
 
 host = 'https://pelis182.net/'
 
@@ -40,7 +42,9 @@ def mainlist_pelis(item):
 
     itemlist.append(item.clone( title = 'Buscar película ...', action = 'search', search_type = 'movie', text_color = 'deepskyblue' ))
 
-    itemlist.append(item.clone( title = 'Catálogo', action = 'list_all', url = host + '?p182_catalog=movies', search_type = 'movie' ))
+    itemlist.append(item.clone( title = 'Catálogo', action = 'list_all', url = host + 'catalogo/', search_type = 'movie' ))
+
+    itemlist.append(item.clone( title = 'Más vistas', action = 'list_all', url = host + 'catalogo/?orden=tendencias', search_type = 'movie' ))
 
     itemlist.append(item.clone( title = 'Por género', action = 'generos', search_type = 'movie' ))
 
@@ -85,7 +89,7 @@ def list_all(item):
     matches = scrapertools.find_multiple_matches(data, '<article(.*?)</article>')
 
     for match in matches:
-        url = scrapertools.find_single_match(match, '<a href="([^"]+)"')
+        url = scrapertools.find_single_match(match, '<a href="(.*?)"')
 
         title = scrapertools.find_single_match(match, 'title="(.*?)"')
 
@@ -100,7 +104,7 @@ def list_all(item):
         year = scrapertools.find_single_match(match, '<div class="p182-card__meta"><span>(.*?)</span>')
         if not year: year = '-'
 
-        tipo = 'tvshow' if '-temporada-' in url else 'movie'
+        tipo = 'tvshow' if '-temporada-' in url or '>SERIE<' in match else 'movie'
         sufijo = '' if item.search_type != 'all' else tipo
 
         if tipo == 'movie':
@@ -136,8 +140,8 @@ def list_all(item):
     if itemlist:
          next_page = ''
 
-         if '<nav class="pagination">' in data:
-             next_page = scrapertools.find_single_match(str(data), '<nav class="pagination">.*?class="page-numbers current">.*?href="(.*?)".*?</nav>')
+         if '<nav class="pagination"' in data:
+             next_page = scrapertools.find_single_match(str(data), '<nav class="pagination".*?class="page-numbers current">.*?href="(.*?)".*?</nav>')
 
          elif '<nav class="navigation pagination"' in data:
              next_page = scrapertools.find_single_match(str(data), '<nav class="navigation pagination".*?class="page-numbers current">.*?href="(.*?)".*?</nav>')
@@ -238,17 +242,45 @@ def findvideos(item):
     logger.info()
     itemlist = []
 
+    data = do_downloadpage(item.url)
+
+    matches = scrapertools.find_multiple_matches(data, '<iframe.*?src="(.*?)".*?</iframe>')
+
+    ses = 0
+
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
+
     if item.contentEpisodeNumber:
         itemlist.append(Item(channel = item.channel, action = 'play', server='', title='', url=item.url,
                              language=item.languages, other='M3u8', force_input = True))
 
         return itemlist
 
-    data = do_downloadpage(item.url)
-
-    matches = scrapertools.find_multiple_matches(data, '<iframe.*?src="(.*?)".*?</iframe>')
-
     for url in matches:
+        ses += 1
+
         if url.startswith("//"): url = 'https:' + url
 
         servidor = servertools.get_server_from_url(url)
@@ -260,7 +292,12 @@ def findvideos(item):
             itemlist.append(Item(channel = item.channel, action = 'play', server=servidor, title='', url=url,
                                  language=item.languages, quality=item.qualities) )
 
-        return itemlist
+    if not itemlist:
+        if not ses == 0:
+            platformtools.dialog_notification(config.__addon_name, '[COLOR tan][B]Sin enlaces Soportados[/B][/COLOR]')
+            return
+
+    return itemlist
 
 
 def play(item):
@@ -301,7 +338,7 @@ def get_video_url(url):
     if "NOT FOUND!" in data: return "error" 
 
     try:
-        headers = '|Referer=https://barmonrey.com/'
+        headers = '|Referer=https://paulinito.com/'
 
         video = scrapertools.find_single_match(data, 'sources:\s+\[\{"file":"([^"]+)')
 

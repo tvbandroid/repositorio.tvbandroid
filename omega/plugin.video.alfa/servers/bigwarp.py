@@ -1,6 +1,7 @@
 # Conector bigwarp By Alfa development Group
 # --------------------------------------------------------
 
+from core import urlparse as alfa_urlparse
 import re
 from core import httptools
 from core import scrapertools
@@ -13,7 +14,7 @@ kwargs = {'set_tls': True, 'set_tls_min': True, 'retries_cloudflare': 1, 'ignore
 
 def test_video_exists(page_url):
     logger.info("(page_url='%s')" % page_url)
-    global data
+    global data, response
     response = httptools.downloadpage(page_url, **kwargs)
     data = response.data
     if response.code == 404 or "has been deleted" in response.data:
@@ -27,7 +28,7 @@ def get_video_url(page_url, premium=False, user="", password="", video_password=
         sources = 'sources\:\s*\[\{(?:file|src):"([^"]+)"'
         matches = re.compile(sources, re.DOTALL).findall(data)
         for url in matches:
-            url += "|Referer=%s" %page_url
+            url = alfa_urlparse.add_url_headers(url, {'Referer': u'{}'.format(page_url)})
             video_urls.append(['[bigwarp] mp4', url])
     except Exception:
         logger.debug(data)

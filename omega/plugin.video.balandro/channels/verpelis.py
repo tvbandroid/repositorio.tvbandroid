@@ -6,6 +6,11 @@ from platformcode import config, logger, platformtools
 from core.item import Item
 from core import httptools, scrapertools, servertools, tmdb
 
+from lib import serverpls
+
+
+# ~  28/11/26  Los Episodios no devuelven Embed
+
 
 host = 'https://verpelis.gratis/'
 
@@ -110,7 +115,7 @@ def list_all(item):
 
         if not url or not title: continue
 
-        title = title.replace('&#039;s', "'s").replace('&#038;', '').replace('&#8211;', '').replace('&#8217;', "'").replace('&amp;', '&').strip()
+        title = title.replace('&#039;s', "'s").replace('&#038;', '').replace('&#8211;', '').replace('&#8230;', '').replace('&#8217;', "'").replace('&amp;', '&').strip()
 
         thumb = scrapertools.find_single_match(article, '<img src="(.*?)"')
 
@@ -272,6 +277,30 @@ def findvideos(item):
 
     ses = 0
 
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
+
     matches = re.compile("<li id='player-option-(.*?)</li>", re.DOTALL).findall(data)
 
     for option in matches:
@@ -370,6 +399,7 @@ def findvideos(item):
             if '/1fichier.' in url: continue
             elif '.fireload.' in url: continue
             elif '/ranoz.' in url: continue
+            elif '/transfer.' in url: continue
 
             servidor = servertools.get_server_from_url(url)
 

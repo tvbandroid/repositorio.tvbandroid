@@ -6,6 +6,8 @@ from platformcode import logger, config, platformtools
 from core.item import Item
 from core import httptools, scrapertools, tmdb, servertools
 
+from lib import serverpls
+
 
 host = 'https://smartpelis.tv/'
 
@@ -324,7 +326,35 @@ def findvideos(item):
 
     matches = scrapertools.find_multiple_matches(data, '<div id="options-(.*?)".*?src="(.*?)"')
 
+    ses = 0
+
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
+
     for opt, url in matches:
+        ses += 1
+
         idioma = scrapertools.find_single_match(data, 'href="#options-' + str(opt) + '".*?<span class="server">(.*?)</span>').strip()
         idioma = idioma.lower()
 
@@ -334,6 +364,11 @@ def findvideos(item):
         else: lang = idioma
 
         itemlist.append(Item( channel = item.channel, action = 'play', server = 'directo', title = '', url = url, language = lang, other = 'Fastream' ))
+
+    if not itemlist:
+        if not ses == 0:
+            platformtools.dialog_notification(config.__addon_name, '[COLOR tan][B]Sin enlaces Soportados[/B][/COLOR]')
+            return
 
     return itemlist
 
@@ -356,6 +391,11 @@ def play(item):
 
     item.url = item.url.replace('&#038;', '&')
 
+    if not item.server == 'directo':
+        itemlist.append(item.clone(server = item.server, url = item.url))
+
+        return itemlist
+
     data = do_downloadpage(item.url)
 
     url = scrapertools.find_single_match(data, '<IFRAME SRC="(.*?)"')
@@ -374,7 +414,7 @@ def play(item):
             url = resuelve_dame_toma(url)
 
             if url:
-                itemlist.append(item.clone(url=url , server='directo'))
+                itemlist.append(item.clone(url=url , server = 'directo'))
                 return itemlist
 
         elif "peliscloud" in url:

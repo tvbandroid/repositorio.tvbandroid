@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<settings>
+    <category label="Reproducción">
+        <setting type="lsep" label="Al elegir un título"/>
+        <setting id="link_mode" type="enum" label="Si hay varias versiones" values="Preguntarme cuál quiero|Reproducir la mejor automáticamente" default="0"/>
+        <setting id="max_quality" type="enum" label="Calidad máxima" values="Sin límite (4K)|Hasta 1080p|Hasta 720p (conexiones lentas)" default="0"/>
+        <setting type="lsep" label="Series"/>
+        <setting id="upnext" type="bool" label="Pasar al siguiente episodio automáticamente" default="true"/>
+        <setting id="upnext_seconds" type="labelenum" label="Cuenta atrás antes del siguiente episodio (segundos)" values="5|10|15|20|30" default="10" visible="eq(-1,true)"/>
+    </category>
+    <category label="Listas">
+        <setting id="page_size" type="labelenum" label="Títulos por página" values="30|50|100|200|Todos" default="50"/>
+        <setting id="hide_watched" type="bool" label="Ocultar en las listas las películas que ya he visto" default="false"/>
+        <setting id="show_random" type="bool" label="Mostrar «Sorpréndeme» en los menús" default="true"/>
+    </category>
+    <category label="Catálogo">
+        <setting id="setup_wizard" type="action" label="Asistente de configuración" action="RunPlugin(plugin://plugin.video.nebula/?action=setup)" option="close"/>
+        <setting type="sep"/>
+        <setting id="auto_update" type="enum" label="Buscar novedades automáticamente" values="Nunca|Cada hora|Cada 2 horas|Cada 6 horas" default="2"/>
+        <setting id="reload_catalog" type="action" label="Actualizar catálogo ahora" action="RunPlugin(plugin://plugin.video.nebula/?action=reload_catalog)" option="close"/>
+    </category>
+    <category label="Cuenta">
+        <setting id="accounts" type="action" label="Gestionar cuenta AllDebrid (QR, comprobar, desvincular)" action="RunPlugin(plugin://plugin.video.nebula/?action=accounts)" option="close"/>
+        <setting type="lsep" label="AllDebrid"/>
+        <setting id="auth_ad" type="action" label="Vincular AllDebrid con código QR" action="RunPlugin(plugin://plugin.video.nebula/?action=auth_ad)" option="close"/>
+        <setting id="alldebrid_apikey" type="text" option="hidden" label="Clave API de AllDebrid" default=""/>
+        <setting id="test_alldebrid" type="action" label="Comprobar cuenta AllDebrid" action="RunPlugin(plugin://plugin.video.nebula/?action=test_alldebrid)"/>
+    </category>
+    <category label="Avanzado">
+        <setting id="clear_progress" type="action" label="Borrar historial de reproducción y vistos" action="RunPlugin(plugin://plugin.video.nebula/?action=clear_progress)"/>
+        <setting id="search_clear" type="action" label="Borrar búsquedas recientes" action="RunPlugin(plugin://plugin.video.nebula/?action=search_clear)"/>
+        <setting id="setup_done" type="bool" default="false" visible="false"/>
+    </category>
+</settings>

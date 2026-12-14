@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<addon id="plugin.video.darky" name="[COLOR FFFDF0DD][B]DARKY[/B][/COLOR]" version="4.2.1" provider-name="DaRkToWeR">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0" />
+    <import addon="script.module.requests" version="2.22.0" />
+    <import addon="service.upnext" version="1.1.9+matrix.1" />
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="default.py">
+    <provides>video</provides>
+  </extension>
+  <extension point="xbmc.service" library="service.py" start="startup" />
+  <extension point="xbmc.addon.metadata">
+    <summary lang="es_ES">DARKY cedido para Acción Mutante.</summary>
+    <description lang="es_ES">Catálogo de películas y series con metadatos TMDb. Funciona con cuentas Debrid/Torbox, proveedores torrent y de streaming e integrando tu cuenta Telegram como fuente; necesita Elementum para reproducir torrents.</description>
+    <disclaimer lang="es_ES">Este producto utiliza la API de TMDb, pero no está respaldado ni certificado por TMDb. Este addon es totalmente gratuito y todo el contenido está alojado en internet.</disclaimer>
+    <platform>all</platform>
+    <license>GPL-3.0-or-later</license>    
+    <assets>
+      <icon>resources/images/icon.png</icon>
+      <fanart>resources/images/fanart.jpg</fanart>
+    </assets>
+  </extension>
+</addon>

@@ -10,7 +10,9 @@ import re, os, base64
 
 from platformcode import logger, config, platformtools
 from core.item import Item
-from core import httptools, scrapertools, tmdb
+from core import httptools, scrapertools, servertools, tmdb
+
+from lib import serverpls
 
 from lib import decrypters
 
@@ -193,9 +195,9 @@ def generos(item):
 
     data = do_downloadpage(host + 'peliculas/')
 
-    bloque = scrapertools.find_single_match(data, '<div id="bloque_cat"(.*?)</div>')
+    bloque = scrapertools.find_single_match(data, '<div id=bloque_cat(.*?)</div></div>')
 
-    matches = scrapertools.find_multiple_matches(bloque, "href='(.*?)'.*?'>(.*?)</button>")
+    matches = scrapertools.find_multiple_matches(bloque, "href='(.*?)'.*?>.*?>(.*?)</button>")
 
     for url, title in matches:
         if title == 'Españolas': continue
@@ -242,6 +244,9 @@ def list_all(item):
 
         title = scrapertools.find_single_match(match, 'title="(.*?)"')
 
+        if not title:
+            title = scrapertools.find_single_match(match, 'title=(.*?)rel=bookmark>').strip()
+
         if not url or not title: continue
 
         if not host in url: continue
@@ -251,6 +256,10 @@ def list_all(item):
 
         title = title.replace('- pelicula torrent', '').strip()
         title = title.replace("&#8217;", "'").replace("&#8230;", ':').replace("&#8211;", ':')
+
+        year = scrapertools.find_single_match(title, '(\d{4})')
+        if not year: year = '-'
+        else: title = title.replace('(' + year + ')', '').strip()
 
         titulo = title
 
@@ -288,6 +297,8 @@ def list_all(item):
 
     if itemlist:
         next_url = scrapertools.find_single_match(data, '<ul class="pagination">.*?' + "<li class='active'>" + '.*?</span></a></li><li>' + "<a href='(.*?)'")
+
+        if not next_url: next_url = scrapertools.find_single_match(data, '<ul class=pagination>.*?<li class=active>.*?</span></a></li><li>' + "<a href='(.*?)'")
 
         if next_url:
             if '/page/' in next_url:
@@ -406,17 +417,45 @@ def findvideos(item):
 
     link4 = scrapertools.find_multiple_matches(data, '<a class=linktorrent.*?data-src="(.*?)"')
 
-    if item.match:
-        if not link4:link4 = scrapertools.find_multiple_matches(data, '<a class=linktorrent.*?data-src=(.*?)href=')
+    links = link1 + link2 + link3 + link4
+
+    if not links:
+        link4 = scrapertools.find_multiple_matches(data, '<a class=linktorrent.*?data-src=(.*?)href=')
 
     links = link1 + link2 + link3 + link4
 
     ses = 0
 
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
+
     for link in links:
         ses += 1
 
         if link.startswith('??'): continue
+
+        link = link.replace('target=_blank' , '').strip()
 
         other = ''
 
@@ -442,6 +481,10 @@ def findvideos(item):
 def play(item):
     logger.info()
     itemlist = []
+
+    if not item.other == 'Directo':
+        itemlist.append(item.clone( url = item.url, server = item.server ))
+        return itemlist
 
     if item.other == 'Directo':
         new_url = host + 'download_tt.php?u=' + item.url

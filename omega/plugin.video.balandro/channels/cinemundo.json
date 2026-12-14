@@ -11,7 +11,7 @@
   "categories": ["movie"],
   "language": ["cast", "lat", "vose"],
 
-  "clusters": ["onlyone", "classic", "rankings", "years", "docs", "vos"],
+  "clusters": ["onlyone", "imdbpls", "classic", "rankings", "years", "docs", "vos"],
 
   "notes": "Películas clásicas y cine independiente."
 }

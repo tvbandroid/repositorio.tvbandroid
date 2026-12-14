@@ -220,6 +220,7 @@ def save_download(item):
     try:
         if item.action == 'findvideos':
             if item.channel == 'tracking': canal = __import__('modules.' + item.channel, fromlist=[''])
+            elif item.channel == 'actions': canal = __import__('modules.' + item.channel, fromlist=[''])
             else: canal = __import__('channels.' + item.channel, fromlist=[''])
             itemlist = canal.findvideos(item)
 
@@ -262,6 +263,14 @@ def save_download(item):
                     break
                 else:
                     # ~ Si el canal tiene play propio
+                    if itemlist[seleccion].channel == 'actions':
+                        ok_play = download_video(itemlist[seleccion], item)
+
+                        if ok_play: break
+                        else:
+                           erroneos.append(seleccion)
+                           break
+
                     canal_play = __import__('channels.' + itemlist[seleccion].channel, fromlist=[''])
 
                     if hasattr(canal_play, 'play'):

@@ -3,7 +3,7 @@
   "name": "Various",
 
   "active": true,
-  "notes": "Alternative vía: Script.Module.ResolveUrl (Azipcdn,  Bembed,  Desiupload,  Doodporn,  Drop,  Dropload,  Embedgram,  Embedrise,  Emturbovid,  Fastupload,  Filelions,  Filemoon,  Fileupload,  Goodstream,  Hxfile,  Hexupload,  Krakenfiles,  Lulustream,  Moonplayer,  Mvidoo,  Qiwi,  Rumble,  Rutube,  Streamhub,  Streamruby,  Streamsilk,  Streamwish,  Terabox,  Tubeload,  Turboviplay,  Twitch,  Uploaddo,  Uploadever,  Uploadraja,  Userload,  Vidello,  Videowood,  Vidguard,  Vidhide,  Vidspeed,  Vkspeed,  Vudeo,  Yandex,  Youdbox)",
+  "notes": "Alternative vía: Script.Module.ResolveUrl (Azipcdn,  Bembed,  hdlink,  Desiupload,  Doodporn,  Drop,  Dropload,  Embedgram,  Embedrise,  Emturbovid,  Fastupload,  Filelions,  Filemoon,  Fileupload,  Goodstream,  Hxfile,  Hexupload,  Krakenfiles,  Lulustream,  Moonplayer,  Mvidoo,  Qiwi,  Rumble,  Rutube,  Streamhub,  Streamruby,  Streamsilk,  Streamwish,  Terabox,  Tubeload,  Turboviplay,  Twitch,  Uploaddo,  Uploadever,  Uploadraja,  Userload,  Vidello,  Videowood,  Vidguard,  Vidhide,  Vidspeed,  Vkspeed,  Vudeo,  Yandex,  Youdbox)",
 
   "find_videos": {
     "ignore_urls": [],
@@ -25,8 +25,16 @@
         "url": "\\1"
       },
       {
-        "pattern": "(https://filemoon.(?:sx|to|in|nl|wf|eu|art|link|top|lat|org|online)/(?:e/|d/|download/)[0-9a-zA-Z]+)",
+        "pattern": "(https://filemoon.org/(?:e/|d/|download/|es/|en/)[0-9a-zA-Z]+)",
         "url": "\\1"
+      },
+      {
+        "pattern": "(https://filemoon.(?:sx|to|in|nl|wf|eu|art|link|top|lat|online)/(?:e/|d/|download/)[0-9a-zA-Z]+)",
+        "url": "\\1"
+      },
+      {
+        "pattern": "(https://filemooon.(?:link|top)/(?:e/|d/|download/)[0-9a-zA-Z]+)",
+        "url": "https://filemoon.sx/e/\\2"
       },
       {
         "pattern": "https://fmoonembed.pro/(?:e/|d/|download/)([0-9a-zA-Z]+)",
@@ -97,8 +105,20 @@
         "url": "https://filemoon.sx/e/\\1"
       },
       {
+        "pattern": "https://bysebuho.com/(?:e/|d/|download/)([0-9a-zA-Z]+)",
+        "url": "https://filemoon.sx/e/\\1"
+      },
+      {
+        "pattern": "https://bysefujedu.com/(?:e/|d/|download/)([0-9a-zA-Z]+)",
+        "url": "https://filemoon.sx/e/\\1"
+      },
+      {
         "pattern": "https://byse.sx/(?:e/|d/|download/)([0-9a-zA-Z]+)",
         "url": "https://filemoon.sx/e/\\1"
+      },
+      {
+        "pattern": "(https://byse)(?:com|top|pro|net|xyz)/(?:e/|d/|download/)([0-9a-zA-Z]+)",
+        "url": "\\1"
       },
       {
         "pattern": "(https://disk.yandex.(?:ru|com|sk|disk)/(?:d/|i/)[A-z0-9]+)",
@@ -142,23 +162,23 @@
       },
       {
         "pattern": "(https://dropload.io/)(?:embed-|e/|d/)([0-9a-zA-Z]+)",
-        "url": "https://dropload.io/\\2"
+        "url": "https://dropload.co/\\2"
       },
       {
         "pattern": "(https://dropload.tv/)(?:embed-|e/|d/)([0-9a-zA-Z]+)",
-        "url": "https://dropload.io/\\2"
+        "url": "https://dropload.co/\\2"
       },
       {
         "pattern": "(https://dropload.pro/)(?:embed-|e/|d/)([0-9a-zA-Z]+)",
-        "url": "https://dropload.io/\\2"
+        "url": "https://dropload.co/\\2"
       },
       {
         "pattern": "(https://dropload.co/)(?:embed-|e/|d/)([0-9a-zA-Z]+)",
-        "url": "https://dropload.io/\\2"
+        "url": "https://dropload.co/\\2"
       },
       {
         "pattern": "(https://dr0pstream.com/)(?:embed-|e/|d/)([0-9a-zA-Z]+)",
-        "url": "https://dropload.io/\\2"
+        "url": "https://dropload.co/\\2"
       },
       {
         "pattern": "(https://streamwish.)(?:com|to|top|site|fun)/(?:e/|f/|d/)([0-9a-zA-Z]+)",
@@ -166,7 +186,7 @@
       },
       {
         "pattern": "(https://streamwish.)(?:com|to|top|site|fun)/([0-9a-zA-Z]+)",
-        "url": "https://streamwish.to/\\2"
+        "url": "https://streamwish.to/\\1"
       },
       {
         "pattern": "https://strwish.xyz/(?:e/|f/|d/)([0-9a-zA-Z]+)",
@@ -513,6 +533,10 @@
         "url": "https://streamwish.to/f/\\1"
       },
       {
+        "pattern": "https://vsembed.com/(?:e/|f/|d/)([0-9a-zA-Z]+)",
+        "url": "https://streamwish.to/f/\\1"
+      },
+      {
         "pattern": "https://(?:wish.(.*))/(?:e/|f/|d/)([0-9a-zA-Z]+)",
         "url": "https://streamwish.to/\\1"
       },
@@ -709,7 +733,7 @@
         "url": "https://lulustream.com/e/\\1"
       },
       {
-        "pattern": "https://lulu.st/(?:e/|d/)([0-9a-zA-Z]+)",
+        "pattern": "https://lulust.com/(?:e/|d/)([0-9a-zA-Z]+)",
         "url": "https://lulustream.com/e/\\1"
       },
       {
@@ -722,6 +746,14 @@
       },
       {
         "pattern": "https://luluvdoo.com/(?:e/|d/)([0-9a-zA-Z]+)",
+        "url": "https://lulustream.com/e/\\1"
+      },
+      {
+        "pattern": "https://luluvido.com/(?:e/|d/)([0-9a-zA-Z]+)",
+        "url": "https://lulustream.com/e/\\1"
+      },
+      {
+        "pattern": "https://lplaygo.com/(?:e/|d/)([0-9a-zA-Z]+)",
         "url": "https://lulustream.com/e/\\1"
       },
       {
@@ -796,6 +828,11 @@
         "pattern": "https://vidspeed.org/(?:embed-|)([0-9a-zA-Z]+)",
         "url": "https://vidspeeds.com/\\1"
       },
+      {
+        "pattern": "https://vidspeed.cyou/(?:embed-|)([0-9a-zA-Z]+)",
+        "url": "https://vidspeeds.com/\\1"
+      },
+
       {
         "pattern": "https://vidroba.com/(?:embed-|)([0-9a-zA-Z]+)",
         "url": "https://vidspeeds.com/\\1"
@@ -878,26 +915,26 @@
       },
       {
         "pattern": "(https://goodstream.)(?:uno|one)/embed-([0-9a-zA-Z]+)",
-        "url": "https://goodstream.uno/\\2"
+        "url": "https://goodstream.uno/embed-\\2"
       },
       {
         "pattern": "(https://goodstream.)(?:uno|one)/e/([0-9a-zA-Z]+)",
-        "url": "https://goodstream.uno/\\2"
+        "url": "https://goodstream.uno/e/\\2"
       },
       {
         "pattern": "(https://goodstream.)(?:uno|one)/d/([0-9a-zA-Z]+)",
-        "url": "https://goodstream.uno/\\2"
+        "url": "https://goodstream.uno/d/\\2"
       },
       {
-        "pattern": "(https://goodstream.)(?:uno|one)/(?:video/embed/)([0-9a-zA-Z]+)",
-        "url": "https://goodstream.uno/\\2"
+        "pattern": "(https://goodstream.)(?:uno|one)/video/embed/([0-9a-zA-Z]+)",
+        "url": "https://goodstream.uno/video/embed/\\2"
       },
       {
         "pattern": "(https://goodstream.)(?:uno|one)/([0-9a-zA-Z]+)",
         "url": "https://goodstream.uno/\\2"
       },
       {
-        "pattern": "https://rumble.com/(?:embed/)([0-9a-zA-Z]+)",
+        "pattern": "https://rumble.com/(?:embed/|d/)([0-9a-zA-Z]+)",
         "url": "https://rumble.com/\\1"
       },
       {

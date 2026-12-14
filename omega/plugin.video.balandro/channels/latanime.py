@@ -258,6 +258,8 @@ def list_all(item):
 
     bloque = scrapertools.find_single_match(data, '<div class="row">(.*?)<nav>')
 
+    if not bloque: bloque = scrapertools.find_single_match(data, '>Resultados(.*?)</footer>')
+
     if not bloque:
         if item.group == 'cats':
             hay_cat = scrapertools.find_single_match(item.url, '&categoria=(.*?)$')
@@ -269,23 +271,29 @@ def list_all(item):
 
         else: bloque = scrapertools.find_single_match(data, '<div class="row">(.*?)</footer>')
 
-    matches = re.compile('<div class="col-md-4 col-lg-3 col-xl-2 col-6 my-3">(.*?)</div></a></div>').findall(bloque)
+    matches = re.compile('<article>(.*?)</article>').findall(bloque)
+
+    if not matches: matches = re.compile('<div class="col-md-4 col-lg-3 col-xl-2 col-6 my-3">(.*?)</div></a></div>').findall(bloque)
 
     for match in matches:
-        url = scrapertools.find_single_match(match, '<a href="(.*?)"')
+        url = scrapertools.find_single_match(match, 'href="(.*?)"')
 
-        title = scrapertools.find_single_match(match, 'class="my-1">(.*?)</h3')
+        title = scrapertools.find_single_match(match, 'alt="(.*?)"')
+
+        if not title: title = scrapertools.find_single_match(match, 'class="my-1">(.*?)</h3>')
 
         if not url or not title: continue
 
-        thumb = scrapertools.find_single_match(match, '<img src="(.*?)"')
+        thumb = scrapertools.find_single_match(match, 'src="(.*?)"')
 
         year = scrapertools.find_single_match(match, '</svg>(.*?)</span>').strip()
 
         if year: title = title.replace('(' + year + ')', '').strip()
         else: year = '-'
 
-        title = title.replace('&#039;s', "'s").replace('&#039;', '').replace('&quot;', '').replace('&amp;', '').strip()
+        title = title.replace('Ver ', '').replace('ver ', '').replace('Online', '').replace('online', '').strip()
+
+        title = title.replace('&#039;s', "'s").replace('&#039;', '').replace('&quot;', '').replace('&amp;', '')
 
         SerieName = corregir_SerieName(title)
 
@@ -313,7 +321,17 @@ def list_all(item):
 
             titulo = titulo.replace(' S9 ', '[COLOR tan] Temp. 9 [/COLOR]')
 
+            titulo = titulo.replace(' Temporada 1', '[COLOR tan] Temp. 1 [/COLOR]').replace(' Temporada 2', '[COLOR tan] Temp. 2 [/COLOR]').replace(' Temporada 3', '[COLOR tan] Temp. 3 [/COLOR]').replace(' Temporada 4', '[COLOR tan] Temp. 4 [/COLOR]')
+
+            titulo = titulo.replace(' Temporada 5', '[COLOR tan] Temp. 5 [/COLOR]').replace(' Temporada 6', '[COLOR tan] Temp. 6 [/COLOR]').replace(' Temporada 7', '[COLOR tan] Temp. 7 [/COLOR]').replace(' Temporada 8', '[COLOR tan] Temp. 8 [/COLOR]')
+
+            titulo = titulo.replace(' Temporada 9', '[COLOR tan] Temp. 9 [/COLOR]')
+
             season = 1
+
+            if 'Temporada' in title:
+                season = scrapertools.find_single_match(title, 'Temporada(.*?)$').strip()
+                if not season: season = 1
 
             if ' S2 ' in title: season = 2
             elif ' S3 ' in title: season = 3
@@ -370,7 +388,17 @@ def last_epis(item):
 
         titulo = titulo.replace(' S9 ', '[COLOR tan] Temp. 9 [/COLOR]')
 
+        titulo = titulo.replace(' Temporada 1', '[COLOR tan] Temp. 1 [/COLOR]').replace(' Temporada 2', '[COLOR tan] Temp. 2 [/COLOR]').replace(' Temporada 3', '[COLOR tan] Temp. 3 [/COLOR]').replace(' Temporada 4', '[COLOR tan] Temp. 4 [/COLOR]')
+
+        titulo = titulo.replace(' Temporada 5', '[COLOR tan] Temp. 5 [/COLOR]').replace(' Temporada 6', '[COLOR tan] Temp. 6 [/COLOR]').replace(' Temporada 7', '[COLOR tan] Temp. 7 [/COLOR]').replace(' Temporada 8', '[COLOR tan] Temp. 8 [/COLOR]')
+
+        titulo = titulo.replace(' Temporada 9', '[COLOR tan] Temp. 9 [/COLOR]')
+
         season = 1
+
+        if 'Temporada' in title:
+            season = scrapertools.find_single_match(title, 'Temporada(.*?)$').strip()
+            if not season: season = 1
 
         if ' S2 ' in title: season = 2
         elif ' S3 ' in title: season = 3
@@ -380,6 +408,8 @@ def last_epis(item):
         elif ' S7 ' in title: season = 7
         elif ' S8 ' in title: season = 8
         elif ' S9 ' in title: season = 9
+
+        titulo = str(season) + 'x' + str(epis) + '  ' + titulo
 
         itemlist.append(item.clone( action='findvideos', url=url, title=titulo, thumbnail=thumb,
                                     contentSerieName=SerieName, contentType='episode',
@@ -400,7 +430,7 @@ def episodios(item):
     data = do_downloadpage(item.url)
     data = re.sub(r'\n|\r|\t|\s{2}|&nbsp;', '', data)
 
-    bloque = scrapertools.find_single_match(data, '>Capítulos<(.*?)</script>')
+    bloque = scrapertools.find_single_match(data, '>Lista de Capítulos(.*?)</script>')
 
     matches = scrapertools.find_multiple_matches(bloque, '<a href="(.*?)".*?alt="(.*?)"')
     if not matches: matches = scrapertools.find_multiple_matches(bloque, '<a href="(.*?)".*?</svg>(.*?)</div>')
@@ -468,6 +498,12 @@ def episodios(item):
 
         titulo = titulo.replace(' S9 ', '[COLOR tan] Temp. 9 [/COLOR]')
 
+        titulo = titulo.replace(' Temporada 1', '[COLOR tan] Temp. 1 [/COLOR]').replace(' Temporada 2', '[COLOR tan] Temp. 2 [/COLOR]').replace(' Temporada 3', '[COLOR tan] Temp. 3 [/COLOR]').replace(' Temporada 4', '[COLOR tan] Temp. 4 [/COLOR]')
+
+        titulo = titulo.replace(' Temporada 5', '[COLOR tan] Temp. 5 [/COLOR]').replace(' Temporada 6', '[COLOR tan] Temp. 6 [/COLOR]').replace(' Temporada 7', '[COLOR tan] Temp. 7 [/COLOR]').replace(' Temporada 8', '[COLOR tan] Temp. 8 [/COLOR]')
+
+        titulo = titulo.replace(' Temporada 9', '[COLOR tan] Temp. 9 [/COLOR]')
+
         itemlist.append(item.clone( action='findvideos', url=url, title=titulo,
                                     contentType = 'episode', contentSeason = item.contentSeason, contentEpisodeNumber=epis ))
 
@@ -512,7 +548,9 @@ def findvideos(item):
 
         url = base64.b64decode(url).decode('utf-8')
 
-        if url.startswith("https://sb"): continue
+        if not 'http' in url: continue
+
+        elif url.startswith("https://sb"): continue
 
         elif '/lvturbo.' in url: continue
         elif 'fembed' in url: continue
@@ -559,6 +597,9 @@ def corregir_SerieName(SerieName):
 
     if 'Season' in SerieName: SerieName = SerieName.split("Season")[0]
     if 'season' in SerieName: SerieName = SerieName.split("season")[0]
+
+    if 'Temporada' in SerieName: SerieName = SerieName.split("Temporada")[0]
+    if 'temporada' in SerieName: SerieName = SerieName.split("temporada")[0]
 
     if ' Live Action' in SerieName: SerieName = SerieName.split(" Live Action")[0]
 

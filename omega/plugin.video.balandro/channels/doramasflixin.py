@@ -6,17 +6,25 @@ PY3 = False
 if sys.version_info[0] >= 3: PY3 = True
 
 
+import base64
+
 from platformcode import config, logger, platformtools
 from core.item import Item
 from core import httptools, jsontools, scrapertools, servertools, tmdb
 
 from core.jsontools import json
 
+from lib import serverpls
+
 
 host = 'https://doramasflix.in/'
 
 
-api = 'https://sv7.fluxcedene.net/graphql'
+api = 'https://user-api.seriesapi.co/graphql'
+
+app_id = "com.asiapp.doramasgo"
+
+access_platform = 'U2NawX0Ich_zzDkRzxRzpw8_ukt9EMTcxNTM2NDAzNQ=='
 
 
 perpage = 20
@@ -25,31 +33,25 @@ perpage = 20
 def do_downloadpage(query):
     post = json.dumps(query)
 
-    headers = {'Referer': host, 'Content-Type': 'application/json'}
+    headers = {'Referer': host, 'Content-Type': 'application/json', 'x-access-platform': access_platform}
 
     resp = httptools.downloadpage(api, headers=headers, post=post)
+
+    if not "searchAll" in query:
+        if len(resp.data) == 0:
+            if config.get_setting('channels_re_charges', default=True): platformtools.dialog_notification('DoramasFlixIn', '[COLOR cyan]Re-Intentanto acceso[/COLOR]')
+
+            timeout = config.get_setting('channels_repeat', default=30)
+
+            resp = httptools.downloadpage(api, headers=headers, post=post, timeout=timeout)
 
     try: return json.loads(resp.data)
     except: return ''
 
 
-def acciones(item):
-    logger.info()
-    itemlist = []
-
-    itemlist.append(item.clone( channel='submnuctext', action='_test_webs', title='Test Web del canal [COLOR yellow][B] ' + host + '[/B][/COLOR]',
-                                from_channel='doramasflixin', folder=False, text_color='chartreuse' ))
-
-    itemlist.append(item.clone( channel='helper', action='show_help_prales', title='[B]Cual es su canal Principal[/B]', pral = True, text_color='turquoise' ))
-
-    return itemlist
-
-
 def mainlist(item):
     logger.info()
     itemlist = []
-
-    itemlist.append(item.clone( action='acciones', title= '[B]Acciones[/B] [COLOR plum](si no hay resultados)[/COLOR]', text_color='goldenrod' ))
 
     itemlist.append(item.clone( title = 'Buscar ...', action = 'search', _type = 'search', search_type = 'all', text_color = 'yellow' ))
 
@@ -64,8 +66,6 @@ def mainlist(item):
 def mainlist_pelis(item):
     logger.info()
     itemlist = []
-
-    itemlist.append(item.clone( action='acciones', title= '[B]Acciones[/B] [COLOR plum](si no hay resultados)[/COLOR]', text_color='goldenrod' ))
 
     itemlist.append(item.clone( title = 'Buscar película ...', action = 'search', _type = 'search', search_type = 'movie', text_color = 'deepskyblue' ))
 
@@ -85,8 +85,6 @@ def mainlist_pelis(item):
 def mainlist_series(item):
     logger.info()
     itemlist = []
-
-    itemlist.append(item.clone( action='acciones', title= '[B]Acciones[/B] [COLOR plum](si no hay resultados)[/COLOR]', text_color='goldenrod' ))
 
     itemlist.append(item.clone( title = 'Buscar serie ...', action = 'search', _type = 'search', search_type = 'tvshow', text_color = 'hotpink' ))
 
@@ -108,8 +106,6 @@ def mainlist_series(item):
 def mainlist_doramas(item):
     logger.info()
     itemlist = []
-
-    itemlist.append(item.clone( action='acciones', title= '[B]Acciones[/B] [COLOR plum](si no hay resultados)[/COLOR]', text_color='goldenrod' ))
 
     itemlist.append(item.clone( title = 'Buscar dorama ...', action = 'search', _type = 'search', search_type = 'tvshow', text_color = 'firebrick' ))
 
@@ -135,27 +131,31 @@ def last_epis(item):
     if item.group == 'doramas': perlast = 65
 
     if config.get_setting('channels_charges', default=True):
-        platformtools.dialog_notification('DoramasFlixIn', '[COLOR cyan]Cargando Todos los elementos[/COLOR]')
+        platformtools.dialog_notification('DoramasFlix', '[COLOR cyan]Cargando Todos los elementos[/COLOR]')
 
     query = {
-            "operationName":"premiereEpisodes",
-            "variables":{"limit": perlast},
-            "query": "query premiereEpisodes($limit: Float!) {\n"
+            "operationName": "premiereEpisodes",
+            "variables": {"limit": perlast},
+            "query": "query premiereEpisodes($limit: Int!) {\n"
             +" premiereEpisodes(limit: $limit) {\n"
             +" _id\n"
+            +" name\n"
             +" air_date\n"
             +" serie_name\n"
             +" serie_name_es\n"
             +" slug\n"
             +" still_path\n"
+            +" still_image\n"
+            +" backdrop\n"
+            +" date_string\n"
+            +" overview\n"
             +" season_number\n"
             +" episode_number\n"
-            +" still_image\n"
             +" __typename\n"
             +" }\n"
             +"}"
             }
-
+        
     return list_query(item, query, 1)
 
 
@@ -307,24 +307,29 @@ def list_all(item):
 
     if item.search_type == 'movie':
         query = {
-                "operationName":"PaginationMovie",
+                "operationName": "PaginationMovie",
                 "variables": {"page": item.page, "limit": perpage, "filter": filters},
                 "query": "query PaginationMovie($sort: SortMovie, $limit: Int, $filter: FilterMoviesInput, $page: Int) {\n"
                 +" paginationMovie(sort: $sort, limit: $limit, filter: $filter, page: $page) {\n"
+                +" count\n"
+                +" pageInfo {\n"
                 +" hasNextPage\n"
+                +" currentPage\n"
+                +" pageCount\n"
+                +" }\n"
                 +" items {\n"
                 +" _id\n"
                 +" name\n"
                 +" name_es\n"
                 +" slug\n"
                 +" languages\n"
+                +" release_date\n"
                 +" poster_path\n"
                 +" poster\n"
                 +" backdrop_path\n"
                 +" backdrop\n"
                 +" __typename\n"
                 +" }\n"
-                +" __typename\n"
                 +" }\n"
                 +"}"
                 }
@@ -333,11 +338,16 @@ def list_all(item):
         filters["isTVShow"] = False if item.group == 'doramas' else True
 
         query = {
-                "operationName":"PaginationDorama",
-                "variables":{"page": item.page, "limit": perpage, "filter": filters},
+                "operationName": "PaginationDorama",
+                "variables": {"page": item.page, "limit": perpage, "filter": filters},
                 "query": "query PaginationDorama($sort: SortDorama, $limit: Int, $filter: FilterDoramasInput, $page: Int) {\n"
                 +" paginationDorama(sort: $sort, limit: $limit, filter: $filter, page: $page) {\n"
+                +" count\n"
+                +" pageInfo {\n"
                 +" hasNextPage\n"
+                +" currentPage\n"
+                +" pageCount\n"
+                +" }\n"
                 +" items {\n"
                 +" _id\n"
                 +" name\n"
@@ -345,13 +355,13 @@ def list_all(item):
                 +" slug\n"
                 +" languages\n"
                 +" isTVShow\n"
+                +" first_air_date\n"
                 +" poster_path\n"
                 +" poster\n"
                 +" backdrop_path\n"
                 +" backdrop\n"
                 +" __typename\n"
                 +" }\n"
-                +" __typename\n"
                 +" }\n"
                 +"}"
                 }
@@ -368,8 +378,8 @@ def seasons(item):
     season = 1 if not item.contentSeason else item.contentSeason
 
     query = {"operationName": "detailSeasonExtra",
-             "variables":{"slug": item.slug, "season_number": season},
-             "query":"query detailSeasonExtra($slug: String!, $season_number: Int!) {\n"
+             "variables": {"slug": item.slug, "season_number": season},
+             "query": "query detailSeasonExtra($slug: String!, $season_number: Int!) {\n"
              +" listSeasons(sort: NUMBER_ASC, filter: {serie_slug: $slug}) {\n"
              +" slug\n"
              +" season_number\n"
@@ -389,7 +399,7 @@ def seasons(item):
              +" __typename\n"
              +" }\n"
              +" listEpisodes(\n"
-			 +" sort: NUMBER_ASC\n"
+             +" sort: NUMBER_ASC\n"
              +" filter: {serie_slug: $slug, season_number: $season_number}\n"
              +" ) {\n"
              +" _id\n"
@@ -412,56 +422,77 @@ def seasons(item):
     if not jdata: return itemlist
 
     # ~ Hay series con temporadas duplicadas
-    clean_seasons(jdata['data']['listSeasons'])
+    try:
+       clean_seasons(jdata['data']['listSeasons'])
+    except:
+       pass
 
-    if not item.contentSeason and len(jdata['data']['listSeasons']) > 1:
-        for season in jdata['data']['listSeasons']:
-            item_args = {}
+    try:
+        tot_seasons = jdata['data']['listSeasons']
+        tot_seasons = len(tot_seasons)
 
-            item_args['channel'] = item.channel
-            item_args['group'] = item.group_type
-            item_args['search_type'] = item.search_type
+        sdata = jdata['data']['listSeasons']
+        nro_season = scrapertools.find_single_match(str(sdata), "'season_number':(.*?),").strip()
+        if not nro_season: nro_season = 0
+    except:
+        tot_seasons = 1
+        nro_season = 0
 
-            item_args['contentType'] = 'tvshow'
-            item_args['contentSerieName'] = season['name']
-            item_args['slug'] = season['slug']
-            item_args['title'] = season['season_number']
-            item_args['action'] = 'seasons'
-            img_path = season['poster_path']
+    if not item.contentSeason:
+        if tot_seasons > 1:
+            for season in jdata['data']['listSeasons']:
+                item_args = {}
 
-            item_args['thumbnail'] = thumb.format(img_path)
+                item_args['channel'] = item.channel
+                item_args['group'] = item.group_type
+                item_args['search_type'] = item.search_type
 
-            item.args['contentSeason'] = season['season_number']
+                item_args['contentType'] = 'tvshow'
+                item_args['contentSerieName'] = season['serie_name']
+                item_args['slug'] = season['slug']
+                item_args['title'] = '[COLOR tan]Temporada ' + str(season['season_number']) + '[/COLOR]'
 
-            new_item = Item(**item_args)
+                img_path = season['poster_path']
+                item_args['thumbnail'] = thumb.format(img_path)
 
-            tmdb.set_infoLabels_item(new_item)
+                item_args['contentSeason'] = season['season_number']
 
-            new_item.infoLabels['year'] = '-'
-            new_item.infoLabels['plot'] = season['overview']
+                item_args['action'] = 'seasons'
 
-            itemlist.append(new_item)
+                new_item = Item(**item_args)
 
-        tmdb.set_infoLabels(itemlist)
+                tmdb.set_infoLabels_item(new_item)
 
-        return itemlist
+                new_item.infoLabels['year'] = '-'
+                new_item.infoLabels['plot'] = season['overview']
+
+                itemlist.append(new_item)
+
+            return itemlist
+
+    if config.get_setting('channels_seasons', default=True):
+        if not nro_season == 0:
+            platformtools.dialog_notification(item.contentSerieName.replace('&#038;', '&').replace('&#8217;', "'"), 'solo [COLOR tan]Temporada ' + str(nro_season) + '[/COLOR]')
 
     infoLabels = item.infoLabels
 
-    for episode in jdata['data']['listEpisodes']:
-        infoLabels['season'] = episode['season_number']
-        infoLabels['episode'] = episode['episode_number']
+    try:
+        for episode in jdata['data']['listEpisodes']:
+            infoLabels['season'] = episode['season_number'] or 1
+            infoLabels['episode'] = episode['episode_number'] or 1
 
-        title = "{}x{} {}".format(infoLabels['season'], infoLabels['episode'], item.contentSerieName)
+            title = "{}x{} {}".format(infoLabels['season'], infoLabels['episode'], item.contentSerieName)
 
-        url = episode['_id']
+            url = episode['_id']
 
-        thumb = thumb.format(episode['still_path'])
+            thumb = thumb.format(episode['still_path'])
 
-        itemlist.append(Item (channel = item.channel, action='findvideos', title=title, url=url, thumbnail=thumb, group=item.group,
-                              contentSerieName=item.contentSerieName, contentType='episode',
-							  contentSeason=infoLabels['season'], contentEpisodeNumber=infoLabels['episode'],
-                              search_type = item.search_type, infoLabels=infoLabels))
+            itemlist.append(Item (channel = item.channel, action='findvideos', title=title, url=url, thumbnail=thumb, group=item.group,
+                                  contentSerieName=item.contentSerieName, contentType='episode',
+							      contentSeason=infoLabels['season'], contentEpisodeNumber=infoLabels['episode'],
+                                  search_type = item.search_type, infoLabels=infoLabels))
+    except:
+        pass
 
     tmdb.set_infoLabels(itemlist)
 
@@ -469,59 +500,113 @@ def seasons(item):
 
 
 def clean_seasons(seasons):
-    season_number = set()
+    try:
+        season_number = set()
 
-    for i in seasons[:]:
-        if i['season_number'] in season_number:
-            seasons.remove(i)
-        else:
-            season_number.add(i['season_number'])
+        for i in seasons[:]:
+            if i['season_number'] in season_number:
+                seasons.remove(i)
+            else:
+                season_number.add(i['season_number'])
+    except:
+        pass
 
 
 def findvideos(item):
     logger.info()
     itemlist = []
 
+    item.extra = 'dorama'
+
     videos = []
 
-    query = {
-            "operationName":"listProblemsItem",
-            "variables":{"problem_id": item.url},
-            "query": "query listProblemsItem($problem_id: ID!) {\n"
-            +" listProblems(\n"
-            +" filter: {problem_id: $problem_id}\n"
-            +" ) {\n"
-            +" server{\n"
-            +" link\n"
-            +" lang\n"
-            +" }\n"
-            +" }\n"
-            +"}"
-            }
+    if item.contentType == 'episode':
+        query = {"operationName": "EpisodeLinksOnline",
+                 "variables": {"episode_id": item.url},
+                 "query": 'query EpisodeLinksOnline($episode_id: ID!) {\n'
+                 +' getEpisodeLinks(id: $episode_id, app: "%s") {\n' % app_id
+                 +" links_online {\n"
+                 +" lang\n"
+                 +" link\n"
+                 +" server\n"
+                 +" is_recommended\n"
+                 +" }\n"
+                 +" }\n"
+                 +"}"
+                 }
+    else:
+        query = {"operationName": "MovieLinks",
+                 "variables": {"movie_id": item.url},
+                 "query": 'query MovieLinks($movie_id: ID!) {\n'
+                 +' getMovieLinks(id: $movie_id, app: "%s") {\n' % app_id
+                 +" links_online {\n"
+                 +" lang\n"
+                 +" link\n"
+                 +" server\n"
+                 +" is_recommended\n"
+                 +" }\n"
+                 +" }\n"
+                 +"}"
+                 }
 
     jdata = do_downloadpage(query)
 
-    if not jdata: return itemlist
-
     ses = 0
 
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
+
+    if not jdata: return itemlist
+
     try:
-       videos = jdata['data']['listProblems']
+       try:
+          videos = jdata['data']['getMovieLinks']['links_online']
+       except:
+          videos = jdata['data']['getEpisodeLinks']['links_online']
     except:
        return itemlist
 
     if not videos: return itemlist
 
     for video in videos:
-        if str(video) == "{'server': None}": continue
-
         ses += 1
 
         lang = scrapertools.find_single_match(str(video), "'lang': '(.*?)'")
-        url = scrapertools.find_single_match(str(video), "'link': '(.*?)'")
+
+        link = scrapertools.find_single_match(str(video), "'embed': '(.*?)'")
+        if not link: link = scrapertools.find_single_match(str(video), "'link': '(.*?)'")
+
+        if not link: continue
+
+        url = decode_link(link)
+
+        if not url: continue
 
         if '/pelisplus.' in url: continue
         elif '/fplayer.' in url: continue
+        elif '/fkplayer.' in url: continue
+        elif '/primeload.' in url: continue
 
         servidor = servertools.get_server_from_url(url)
 
@@ -559,6 +644,38 @@ def findvideos(item):
     return itemlist
 
 
+def decode_link(link):
+    logger.info()
+
+    if not link: return linkk
+
+    if not '/embedshortener.' in link: return link
+
+    try:
+        token = link.rstrip('/').rsplit('/', 1)[-1]
+
+        payload = token.split('.')[1]
+        payload += '=' * (-len(payload) % 4)
+        payload = base64.urlsafe_b64decode(payload)
+
+        if PY3: payload = payload.decode('utf-8', 'replace')
+
+        data = json.loads(payload)
+
+        real_link = data.get('link') or ''
+        real_link += '=' * (-len(real_link) % 4)
+        real_link = base64.b64decode(real_link)
+
+        if PY3: real_link = real_link.decode('utf-8', 'replace')
+
+        if real_link: return real_link
+
+    except Exception as e:
+        logger.error("Enlace sin descodificar{}: {}".format(link[:120], str(e)))
+
+    return link
+
+
 def list_query(item, query, page):
     logger.info()
     itemlist = []
@@ -573,17 +690,34 @@ def list_query(item, query, page):
 
     try:
        if item._type == 'search':
-           datos = jdata['data']['searchDorama']
-           datos.extend(jdata['data']['searchMovie'])
+           datos_p = []
+           datos_s = []
+
+           if item.search_type == 'movie':
+               datos_p = jdata['data']['searchFullMovies']['items']
+               pages = jdata['data']['searchFullMovies']['pageInfo']['hasNextPage']
+
+           elif item.search_type == 'tvshow':
+               datos_s = jdata['data']['searchFullDoramas']['items']
+               pages = jdata['data']['searchFullDoramas']['pageInfo']['hasNextPage']
+
+           else:
+               datos_p = jdata['data']['searchFullMovies']['items']
+               datos_s = jdata['data']['searchFullDoramas']['items']
+
+           datos = datos_p + datos_s
+
        elif item._type == 'lasts':
            datos = jdata['data']['premiereEpisodes']
+
        else:
            if item.search_type == 'movie':
                datos = jdata['data']['paginationMovie']['items']
-               pages = jdata['data']['paginationMovie']['hasNextPage']
+               pages = jdata['data']['paginationMovie']['pageInfo']['hasNextPage']
+
            elif item.search_type == 'tvshow':
                datos = jdata['data']['paginationDorama']['items']
-               pages = jdata['data']['paginationDorama']['hasNextPage']
+               pages = jdata['data']['paginationDorama']['pageInfo']['hasNextPage']
     except:
        return itemlist
 
@@ -596,14 +730,23 @@ def list_query(item, query, page):
         item_args['url'] = match['_id']
         item_args['search_type'] = item.search_type
 
-        if match.get('languages',''):
+        # ~ 5/12/26  No Funciona
+        # ~ tipo = 'movie' if "'__typename': 'Movie'" in match else 'tvshow'
+        # ~ sufijo = '' if item.search_type != 'all' else tipo
+
+        # ~ if item.search_type == 'all': item.args['fmt_sufijo'] = sufijo
+
+        if match.get('languages', ''):
             item_args['language'] = get_languages(match['languages'])
 
         if item._type == 'lasts':
             item_args['contentType'] = 'episode'
             item_args['contentSerieName'] = match['serie_name']
             item_args['action'] = 'findvideos'
-            item_args['title'] = "{}x{} {}".format(match['season_number'], match['episode_number'], match['serie_name'])
+
+            title = "{}x{} {}".format(match['season_number'], match['episode_number'], match['serie_name'])
+            item_args['title'] = '[COLOR goldenrod]Epis.[/COLOR] ' + title
+
             img_path = match['still_path']
         else:
            if item.search_type == 'movie' or "'__typename': 'Movie'" in match:
@@ -717,38 +860,50 @@ def search(item, texto):
     try:
        if not item._type: item._type = 'search'
 
+       page = item.page or 1
+
        query = {
-               "operationName": "searchAll",
-               "variables": {"input": texto},
-               "query": "query searchAll($input: String!) {\n"
-               +" searchDorama(input: $input, limit: 5) {\n"
+               "operationName": "searchFull",
+               "variables": {"input": texto, "page": page, "perPage": perpage},
+               "query": "query searchFull($input: String!, $page: Int, $perPage: Int) {\n"
+               +" searchFullDoramas(input: $input, page: $page, perPage: $perPage) {\n"
+               +" count\n"
+               +" pageInfo {\n"
+               +" hasNextPage\n"
+               +" }\n"
+               +" items {\n"
                +" _id\n"
-               +" slug\n"
-               +" languages\n"
                +" name\n"
                +" name_es\n"
+               +" slug\n"
+               +" languages\n"
+               +" first_air_date\n"
                +" poster_path\n"
-               +" rating\n"
-               +" poster\n"
-               +" episode_time\n"
+               +" backdrop_path\n"
                +" __typename\n"
                +" }\n"
-               +" searchMovie(input: $input, limit: 5) {\n"
+               +" }\n"
+               +" searchFullMovies(input: $input, page: $page, perPage: $perPage) {\n"
+               +" count\n"
+               +" pageInfo {\n"
+               +" hasNextPage\n"
+               +" }\n"
+               +" items {\n"
                +" _id\n"
                +" name\n"
                +" name_es\n"
-               +" languages\n"
                +" slug\n"
-               +" runtime\n"
-               +" rating\n"
+               +" languages\n"
+               +" release_date\n"
                +" poster_path\n"
-               +" poster\n"
+               +" backdrop_path\n"
                +" __typename\n"
+               +" }\n"
                +" }\n"
                +"}"
                }
 
-       return list_query(item, query, 1)
+       return list_query(item, query, page)
     except:
        import sys
        for line in sys.exc_info():

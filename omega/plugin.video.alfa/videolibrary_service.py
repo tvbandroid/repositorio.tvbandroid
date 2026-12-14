@@ -533,9 +533,9 @@ if __name__ == "__main__":
 
     # Identifica la dirección Proxy y la lista de alternativas
     #if PY3: from core import proxytool_py3 as proxytool else from core import proxytool_py2 as proxytool
-    if not PY3: from core.proxytools import get_proxy_list
-    else: from core.proxytools_py3 import get_proxy_list
-    get_proxy_list()
+    if not PY3: from core.proxytools import init_proxy_services
+    else: from core.proxytools_py3 import init_proxy_services
+    init_proxy_services()
 
     if monitor and monitor.waitForAbort(0.1):
         sys.exit()

@@ -146,6 +146,12 @@ if not 'desfasada' in last_ver:
     tit = '[COLOR %s][B]Forzar Actualizaciones Fix[/B][/COLOR]' % color_adver
     context_temas.append({'title': tit, 'channel': 'actions', 'action': 'check_addon_updates_force'})
 
+tit = '[COLOR %s][B]Últimos Cambios Dominios[/B][/COLOR]' % color_exec
+context_temas.append({'title': tit, 'channel': 'actions', 'action': 'show_latest_domains'})
+
+tit = '[COLOR paleturquoise][B]Mensajes Telegram[/B][/COLOR]'
+context_temas.append({'title': tit, 'channel': 'helper', 'action': 'show_msgfixed'})
+
 tit = '[COLOR red][B]Temas NO Contemplados[/B][/COLOR]'
 context_temas.append({'title': tit, 'channel': 'helper', 'action': 'show_not_contemplated'})
 
@@ -175,6 +181,9 @@ context_ayuda.append({'title': tit, 'channel': 'helper', 'action': 'show_help_do
 tit = '[COLOR %s][B]Últimos Cambios Dominios[/B][/COLOR]' % color_exec
 context_ayuda.append({'title': tit, 'channel': 'actions', 'action': 'show_latest_domains'})
 
+tit = '[COLOR paleturquoise][B]Mensajes Telegram[/B][/COLOR]'
+context_ayuda.append({'title': tit, 'channel': 'helper', 'action': 'show_msgfixed'})
+
 tit = '[COLOR %s][B]Información Versión[/B][/COLOR]' % color_infor
 context_ayuda.append({'title': tit, 'channel': 'helper', 'action': 'show_version'})
 
@@ -195,6 +204,9 @@ context_ayuda.append({'title': tit, 'channel': 'actions', 'action': 'check_addon
 
 tit = '[COLOR green][B]Preguntas Frecuentes[/B][/COLOR]'
 context_ayuda.append({'title': tit, 'channel': 'helper', 'action': 'show_help_faq'})
+
+tit = '[COLOR paleturquoise][B]Mensajes Telegram[/B][/COLOR]'
+context_ayuda.append({'title': tit, 'channel': 'helper', 'action': 'show_msgfixed'})
 
 tit = '[COLOR red][B]Temas No Contemplados[/B][/COLOR]'
 context_ayuda.append({'title': tit, 'channel': 'helper', 'action': 'show_not_contemplated'})
@@ -227,6 +239,9 @@ context_usual.append({'title': tit, 'channel': 'helper', 'action': 'show_channel
 
 tit = '[COLOR mediumaquamarine][B]Últimos Cambios Dominios[/B][/COLOR]'
 context_usual.append({'title': tit, 'channel': 'actions', 'action': 'show_latest_domains'})
+
+tit = '[COLOR paleturquoise][B]Mensajes Telegram[/B][/COLOR]'
+context_usual.append({'title': tit, 'channel': 'helper', 'action': 'show_msgfixed'})
 
 tit = '[COLOR yellow][B]Preferencias Buscar[/B][/COLOR]'
 context_usual.append({'title': tit, 'channel': 'helper', 'action': 'show_help_parameters_search'})
@@ -549,6 +564,8 @@ def mainlist(item):
 
     itemlist.append(item.clone( action='submnu_canales', title= ' - [B]Canales[/B]', context=context_usual, text_color='gold', thumbnail=config.get_thumb('stack') ))
 
+    itemlist.append(item.clone( action='submnu_generos', title= ' - [B]Géneros[/B]', context=context_proxy_channels, text_color='thistle', thumbnail=config.get_thumb('genres') ))
+
     itemlist.append(item.clone( action='submnu_domains', title= ' - [B]Dominios[/B]', context=context_usual, text_color='bisque', thumbnail=config.get_thumb('stack') ))
 
     itemlist.append(item.clone( action='submnu_cuentas', title= ' - [B]Cuentas[/B]', context=context_usual, text_color='goldenrod', thumbnail=config.get_thumb('support') ))
@@ -634,7 +651,7 @@ def show_infos(item):
 
     itemlist.append(item.clone( action='show_help_bloqueos', title='[B]Bloqueos Operadoras[/B]', text_color='yellowgreen', thumbnail=config.get_thumb('roadblock') ))
 
-    itemlist.append(item.clone( action='', title='[COLOR gold][I][B]CANALES:[/B][/I][/COLOR]', thumbnail=config.get_thumb('stack') ))
+    itemlist.append(item.clone( action='', title='[COLOR gold][B][I]CANALES:[/B][/I][/COLOR]', thumbnail=config.get_thumb('stack') ))
 
     itemlist.append(item.clone( channel='submnuteam', action='resumen_canales', title= ' - [COLOR gold]Resumen y su Distribución[/COLOR]', thumbnail=config.get_thumb('stack') ))
 
@@ -648,7 +665,7 @@ def show_infos(item):
         if con_problemas:
             itemlist.append(item.clone( channel='submnuteam', action='resumen_con_problemas', title=' - [COLOR tomato][B]Con Problemas[/B][/COLOR]', thumbnail=config.get_thumb('stack') ))
 
-    itemlist.append(item.clone( action='', title='[COLOR fuchsia][I][B]SERVIDORES:[/B][/I][/COLOR]', thumbnail=config.get_thumb('bolt') ))
+    itemlist.append(item.clone( action='', title='[COLOR fuchsia][B][I]SERVIDORES:[/B][/I][/COLOR]', thumbnail=config.get_thumb('bolt') ))
 
     itemlist.append(item.clone( channel='submnuteam', action='resumen_servidores', title= ' - [COLOR fuchsia]Resumen y su Distribución[/COLOR]', thumbnail=config.get_thumb('bolt') ))
 
@@ -879,7 +896,7 @@ def submnu_info(item):
 
     itemlist.append(item.clone( channel='actions', action='show_latest_domains', title=' - [COLOR tomato][B]Últimos Cambios Dominios[/B][/COLOR]', thumbnail=config.get_thumb('stack') ))
 
-    itemlist.append(item.clone( action='', title='[COLOR gold][I][B]CANALES:[/B][/I][/COLOR]' ))
+    itemlist.append(item.clone( action='', title='[COLOR gold][B][I]CANALES:[/B][/I][/COLOR]' ))
 
     itemlist.append(item.clone( channel='submnuteam', action='resumen_canales', title= ' - [COLOR gold]Resúmenes y su Distribución[/COLOR]', thumbnail=config.get_thumb('stack') ))
 
@@ -1089,7 +1106,7 @@ def submnu_canales(item):
     if config.get_setting('developer_mode', default=False):
         itemlist.append(item.clone( action='show_channels_list', title= ' - [COLOR gold][B]Todos[/B][/COLOR] los Canales', tipo = 'all' ))
 
-    itemlist.append(item.clone( action='show_channels_parameters', title=' - Qué [COLOR chocolate][B]Ajustes[/B][/COLOR] tiene en preferencias para Mostrar los Canales', thumbnail=config.get_thumb('news'), _mnu = True ))
+    itemlist.append(item.clone( action='show_channels_parameters', title=' - Qué [COLOR chocolate][B]Ajustes[/B][/COLOR] tiene en preferencias para los Canales', thumbnail=config.get_thumb('news'), _mnu = True ))
 
     itemlist.append(item.clone( action='show_channels_list', title= ' - Qué canales están [COLOR gold][B]Disponibles[/B][/COLOR] (Activos)' ))
     itemlist.append(item.clone( action='show_channels_list', title= ' - Qué canales están [COLOR aquamarine][B]Sugeridos[/B][/COLOR]', suggesteds = True, thumbnail=config.get_thumb('suggested') ))
@@ -1097,7 +1114,7 @@ def submnu_canales(item):
     itemlist.append(item.clone( action='', title= '[B][I]PERSONALIZACIÓN:[/I][/B]', text_color='goldenrod', folder=False ))
     itemlist.append(item.clone( action='channels_prefered', title= '    - Qué canales tiene marcados como [COLOR gold][B]Preferidos[/B][/COLOR]' ))
     itemlist.append(item.clone( action='channels_status', title= '    - Personalizar canales [COLOR gold][B]Preferidos[/B][/COLOR] (Marcar ó Des-marcar)', des_rea = False, _helper = True ))
-    itemlist.append(item.clone( action='channels_no_actives', title= '    - Qué canales tiene marcados como [COLOR gray][B]Desactivados[/B][/COLOR]' ))
+    itemlist.append(item.clone( action='channels_no_actives', title= '    - Qué canales tiene [COLOR gray][B]Desactivados[/COLOR] [COLOR cyan](Descartados)[/B][/COLOR]' ))
     itemlist.append(item.clone( action='channels_status', title= '    - Personalizar canales [COLOR gray][B]Desactivados[/B][/COLOR] (Desactivar ó Re-Activar)', des_rea = True, _helper = True ))
 
     itemlist.append(item.clone( action='show_help_domains', title= '[B]GESTIÓN DOMINIOS[/B]', text_color='goldenrod' ))
@@ -1139,6 +1156,22 @@ def submnu_canales(item):
     if not PY3:
         itemlist.append(item.clone( action='show_channels_list', title= '    - Qué canales son [COLOR violet][B]Incompatibiles[/B][/COLOR] con su Media Center', mismatched = True ))
 
+    itemlist.append(item.clone( action='', title= '[B][I]CANALES CON ENLACES CIFRADOS:[/I][/B]', folder=False, text_color='goldenrod' ))
+
+    itemlist.append(item.clone( action='channels_with_crypto', title= '    - Qué canales requieren [COLOR darksalmon][B]Descifrar Enlaces[/B][/COLOR]', thumbnail=config.get_thumb('stack') ))
+
+    itemlist.append(item.clone( action='', title= '[B][I]CANALES CON ENLACES STREAMING Y TORRENT:[/I][/B]', folder=False, text_color='goldenrod' ))
+
+    itemlist.append(item.clone( action='show_channels_list', title= '    - Qué [COLOR gold][B]Canales[/COLOR] tienen enlaces [COLOR magenta]Streaming y Torrent[/B][/COLOR]', streaminytorrent = True, thumbnail=config.get_thumb('stack') ))
+
+    itemlist.append(item.clone( action='', title= '[B][I]CANALES CON PLAYERS EXTRAS:[/I][/B]', folder=False, text_color='goldenrod' ))
+
+    itemlist.append(item.clone( action='show_channels_list', title= '    - Qué [COLOR gold][B]Canales[/COLOR] Tratan de Obtener [COLOR deepskyblue][B]Players Extras[/B][/COLOR]', imdbpls = True, thumbnail=config.get_thumb('stack') ))
+
+    itemlist.append(item.clone( action='', title= '[B][I]CANALES CON UN ÚNICO SERVIDOR:[/I][/B]', folder=False, text_color='goldenrod' ))
+
+    itemlist.append(item.clone( action='show_channels_list', title= '    - Qué [COLOR gold][B]Canales[/COLOR] tienen [COLOR fuchsia]Solo un servidor[/B][/COLOR]', onlyone = True, thumbnail=config.get_thumb('stack') ))
+
     itemlist.append(item.clone( channel='actions', action = 'open_settings', title= '[COLOR chocolate][B]Ajustes[/B][/COLOR] preferencias (categorías [COLOR gold][B]Canales, Dominios y Cuentas[/B][/COLOR])', thumbnail=config.get_thumb('settings') ))
 
     return itemlist
@@ -1152,7 +1185,7 @@ def show_infos_canales(item):
 
     itemlist.append(item.clone( channel='actions', action='show_latest_domains', title= ' - [COLOR tomato][B]Últimos Cambios Dominios[/B][/COLOR]', thumbnail=config.get_thumb('news') ))
 
-    itemlist.append(item.clone( channel='submnuteam', action='resumen_canales', title= ' - Resumen y Distribución Canales' ))
+    itemlist.append(item.clone( channel='submnuteam', action='resumen_canales', title= ' - [COLOR gold][B]Resumen y Distribución Canales[/B][/COLOR]' ))
 
     if txt_status:
         if con_incidencias:
@@ -1203,7 +1236,7 @@ def show_help_bloqueos(item):
 
     txt += '[COLOR turquoise][B]VPN:[/B][/COLOR][CR]'
 
-    txt += '  [B][COLOR darkcyan]El Uso de una [/COLOR][COLOR yellowgreen]VPN[/COLOR][COLOR darkcyan] jamás se saltará el control del Canal por [/COLOR][COLOR red]CloudFlare[/COLOR][COLOR orangered] Protection[/B][/COLOR][CR][CR]'
+    txt += '  [B][COLOR darkcyan]El Uso de una [/COLOR][COLOR yellowgreen]VPN[/COLOR][COLOR darkcyan] podría saltarse el control del Canal por [/COLOR][COLOR red]CloudFlare[/COLOR][COLOR orangered] Protection[/B][/COLOR][CR][CR]'
 
     txt += '  [B][COLOR gold]Si puede acceder a través de un Navegador de Internet al Canal[/B][/COLOR][CR]'
     txt += '  y [COLOR plum][B]No obtiene resultados[/B][/COLOR] desde su Media Center[CR][CR]'
@@ -1218,7 +1251,9 @@ def show_help_bloqueos(item):
 
     txt += '  Si el acceso al Dominio del Canal, a través de un Navegador de Internet avisase con[CR]'
     txt += '  [COLOR orange][B]Verificando ...[/COLOR] [COLOR orangered]CLOUDFLARE[/B][/COLOR][CR]'
-    txt += '  necesitará obligatoriamente usar [COLOR red][B]Proxies[/B][/COLOR] en el canal.[CR][CR]'
+    txt += '  necesitará obligatoriamente usar [COLOR red][B]Proxies[/B][/COLOR] en el canal.[CR]'
+
+    txt += '  [B][COLOR darkcyan]El Uso de una [/COLOR][COLOR yellowgreen]VPN[/COLOR][COLOR darkcyan] podría saltarse el control del Canal por [/COLOR][COLOR red]CloudFlare[/COLOR][COLOR orangered] Protection[/B][/COLOR][CR][CR]'
 
     txt += '[B][COLOR yellow]Los Canales Habitualmente NO Requieren[/COLOR] [COLOR red]Proxies[/COLOR][/B].[CR][CR]'
 
@@ -1237,6 +1272,8 @@ def show_help_bloqueos(item):
     txt += '  Si el acceso al Dominio, a través de un Navegador de Internet avisase con[CR]'
     txt += '  [COLOR orange][B]Verificando ...[/COLOR] [COLOR orangered]CLOUDFLARE[/B][/COLOR][CR]'
     txt += '  necesitará obligatoriamente usar [COLOR red][B]Proxies[/B][/COLOR].[CR]'
+
+    txt += '[CR]  [B][COLOR darkcyan]El Uso de una [/COLOR][COLOR yellowgreen]VPN[/COLOR][COLOR darkcyan] podría saltarse el control del Canal por [/COLOR][COLOR red]CloudFlare[/COLOR][COLOR orangered] Protection[/B][/COLOR][CR]'
 
     txt += '[CR][B]Si el Canal NO dispone de la opción [COLOR goldenrod][B]Acciones[/COLOR] [COLOR plum](si no hay resultados)[/B][/COLOR]:[CR]'
     txt += '  - [B][COLOR cyan]NO puede solucionarlo y deberá comunicarlo en nuestro Telegram[/B][/COLOR].[CR]'
@@ -1351,13 +1388,15 @@ def submnu_cuentas(item):
 
         itemlist.append(item.clone( action='show_help_hdfull', title= ' - [COLOR aquamarine][B]Aviso[/COLOR] [COLOR green][B]Información[/B][/COLOR] canal', _mnu = True, thumbnail=config.get_thumb('hdfull', 'thumb', 'channels') ))
 
-        itemlist.append(item.clone( channel='hdfull', action='diagnosis_domain', title= ' - [COLOR darkgoldenrod][B]Diágnosis Acceso al canal[/B][/COLOR]', thumbnail=config.get_thumb('hdfull', 'thumb', 'channels') ))
+        itemlist.append(item.clone( channel='hdfull', action='diagnosis_domain', title= ' - [COLOR darkgoldenrod][B]Diágnosis Acceso canal[/B][/COLOR]', thumbnail=config.get_thumb('hdfull', 'thumb', 'channels') ))
 
-        itemlist.append(item.clone( channel='domains', action='operative_domains_hdfull', title= ' - [COLOR mediumaquamarine][B]Dominios Operativos Vigentes[/COLOR][COLOR dodgerblue] dominioshdfull.com[/B][/COLOR]', thumbnail=config.get_thumb('hdfull', 'thumb', 'channels') ))
+        itemlist.append(item.clone( channel='domains', action='hdfull_recomendados', title=' - [COLOR paleturquoise][B]Dominios Recomendados ...[/B][/COLOR]', desde_el_canal = True, thumbnail=config.get_thumb('hdfull', 'thumb', 'channels') ))
 
-        itemlist.append(item.clone( channel='domains', action='latest_domains_hdfull', title= ' - [COLOR yellowgreen][B]Último Dominio Vigente[/B][/COLOR]', thumbnail=config.get_thumb('hdfull', 'thumb', 'channels') ))
+        itemlist.append(item.clone( channel='domains', action='operative_domains_hdfull', title= ' - [COLOR mediumaquamarine][B]Dominios Operativos Vigentes[/COLOR] [COLOR dodgerblue]dominioshdfull.com[/B][/COLOR]', thumbnail=config.get_thumb('hdfull', 'thumb', 'channels') ))
 
-        itemlist.append(item.clone( channel='domains', action='last_domain_hdfull', title= ' - [COLOR goldenrod][B]Asociar[/B][/COLOR] último Dominio Vigente [COLOR dodgerblue][B]dominioshdfull.com[/B][/COLOR]', thumbnail=config.get_thumb('hdfull', 'thumb', 'channels') ))
+        itemlist.append(item.clone( channel='domains', action='latest_domains_hdfull', title= ' - [COLOR yellowgreen][B]Comprobar Dominio Vigente[/B][/COLOR]', thumbnail=config.get_thumb('hdfull', 'thumb', 'channels') ))
+
+        itemlist.append(item.clone( channel='domains', action='last_domain_hdfull', title= ' - [COLOR goldenrod][B]Asociar Dominio Vigente[/B][/COLOR]  [COLOR dodgerblue][B]dominioshdfull.com[/B][/COLOR]', thumbnail=config.get_thumb('hdfull', 'thumb', 'channels') ))
 
         cfg_user_channel = 'channel_hdfull_hdfull_username'
         cfg_pass_channel = 'channel_hdfull_hdfull_password'
@@ -1462,6 +1501,24 @@ def submnu_play(item):
 
     itemlist.append(item.clone( action = '', title= ' - [COLOR goldenrod][B]Youtube[/B][/COLOR]' + '[COLOR yellowgreen][B] ' + tex_yt + '[/B][/COLOR]', thumbnail=config.get_thumb('youtube') ))
 
+    presentar = False
+
+    if config.get_setting('servers_preferred', default=''): presentar= True
+    elif config.get_setting('servers_unfavored', default=''): presentar= True
+    elif config.get_setting('servers_discarded', default=''): presentar= True
+
+    if presentar:
+        itemlist.append(item.clone( action='', title= '[B][I]SERVIDORES PERSONALIZACIÓN:[/I][/B]', folder=False, text_color='orchid' ))
+
+        if config.get_setting('servers_preferred', default=''):
+            itemlist.append(item.clone( action='filtrar_servidores', title= ' - [COLOR gray][B]Qué servidores tiene [COLOR cyan](Preferidos)[/B][/COLOR]', filter_srv = 'servers_preferred', thumbnail=config.get_thumb('bolt') ))
+
+        if config.get_setting('servers_unfavored', default=''):
+            itemlist.append(item.clone( action='filtrar_servidores', title= ' - [COLOR gray][B]Qué servidores tiene [COLOR gold](como Última Opcoón)[/B][/COLOR]', filter_srv = 'servers_unfavored', thumbnail=config.get_thumb('bolt') ))
+
+        if config.get_setting('servers_discarded', default=''):
+            itemlist.append(item.clone( action='filtrar_servidores', title= ' - [COLOR gray][B]Qué servidores tiene [COLOR cyan](Descartados)[/B][/COLOR]', filter_srv = 'servers_discarded', thumbnail=config.get_thumb('bolt') ))
+
     itemlist.append(item.clone( action='', title= '[B][I]SERVIDORES SITUACIÓN:[/I][/B]', folder=False, text_color='orchid' ))
 
     if txt_status:
@@ -1478,6 +1535,10 @@ def submnu_play(item):
     itemlist.append(item.clone( action='', title= '[B][I]CANALES CON ENLACES STREAMING Y TORRENT:[/I][/B]', folder=False, text_color='orchid' ))
 
     itemlist.append(item.clone( action='show_channels_list', title= '    - Qué [COLOR gold][B]Canales[/COLOR] tienen enlaces [COLOR magenta]Streaming y Torrent[/B][/COLOR]', streaminytorrent = True, thumbnail=config.get_thumb('stack') ))
+
+    itemlist.append(item.clone( action='', title= '[B][I]CANALES CON PLAYERS EXTRAS:[/I][/B]', folder=False, text_color='orchid' ))
+
+    itemlist.append(item.clone( action='show_channels_list', title= '    - Qué [COLOR gold][B]Canales[/COLOR] Tratan de Obtener [COLOR deepskyblue][B]Players Extras[/B][/COLOR]', imdbpls = True, thumbnail=config.get_thumb('stack') ))
 
     itemlist.append(item.clone( action='', title= '[B][I]CANALES CON UN ÚNICO SERVIDOR:[/I][/B]', folder=False, text_color='orchid' ))
 
@@ -1571,9 +1632,13 @@ def submnu_avisinfo_servers(item):
 
     itemlist.append(item.clone( action='', title= '[B]AVISOS Imformación Servidores:[/B]', text_color='gold', folder=False, thumbnail=config.get_thumb('bolt') ))
 
+    itemlist.append(item.clone( action='show_help_clicknupload', title= ' - [COLOR green][B]Información[/B][/COLOR] servidor [COLOR darkorange][B]Clicknupload[/B][/COLOR]', thumbnail=config.get_thumb('clicknupload') ))
+
     itemlist.append(item.clone( action='show_help_gamovideo', title= ' - [COLOR green][B]Información[/B][/COLOR] servidor [COLOR darkorange][B]Gamovideo[/B][/COLOR]', thumbnail=config.get_thumb('gamovideo') ))
 
     itemlist.append(item.clone( action='show_help_mega', title= ' - [COLOR green][B]Información[/B][/COLOR] servidor [COLOR darkorange][B]Mega[/B][/COLOR]', thumbnail=config.get_thumb('mega') ))
+
+    itemlist.append(item.clone( action='show_help_megaup', title= ' - [COLOR green][B]Información[/B][/COLOR] servidor [COLOR darkorange][B]Megaup[/B][/COLOR]', thumbnail=config.get_thumb('megaup') ))
 
     itemlist.append(item.clone( action='show_help_uptobox', title= ' - [COLOR green][B]Información[/B][/COLOR] servidor [COLOR darkorange][B]Uptobox[/B][/COLOR]', thumbnail=config.get_thumb('uptobox') ))
 
@@ -1607,7 +1672,14 @@ def submnu_proxies(item):
     if existe:
         itemlist.append(item.clone( action='', title= '[B][I]LISTA-PROXIES.TXT:[/I][/B]', folder=False, text_color='red', thumbnail=config.get_thumb('flame') ))
 
-        itemlist.append(item.clone( action='show_yourlist', title= ' - [COLOR green][B]Información[/B][/COLOR] de su Fichero Personal [COLOR gold][B]Lista-proxies.txt[/B][/COLOR]', thumbnail=config.get_thumb('pencil') ))
+        if config.get_setting('proxies_list', default=False):
+            itemlist.append(item.clone( action='show_help_yourlist', title= ' - [COLOR goldenrod][B]Gestión[/B][/COLOR] Fichero Personalizado', thumbnail=config.get_thumb('news') ))
+
+            itemlist.append(item.clone( channel='actions', action='sel_yourlist', title= ' - [COLOR paleturquoise][B]Seleccionar[/B][/COLOR] Un Fichero Personalizado', thumbnail=config.get_thumb('news') ))
+        else:
+            itemlist.append(item.clone( action='', title= ' - [COLOR cyan][B]Active su Uso[/B][/COLOR] en [COLOR chocolate][B]Ajustes[/B][/COLOR], Categoria [COLOR gold][B]Proxies[/B][/COLOR], Apartado [COLOR gold][B]Lista Personalizada[/B][/COLOR]', thumbnail=config.get_thumb('settings') ))
+
+        itemlist.append(item.clone( action='show_yourlist', title= ' - [COLOR green][B]Contenido[/B][/COLOR] de su Fichero Personal [COLOR gold][B]Lista-proxies.txt[/B][/COLOR]', thumbnail=config.get_thumb('pencil') ))
 
         itemlist.append(item.clone( channel='actions', action='manto_yourlist', title= ' - [COLOR red][B]Eliminar[/B][/COLOR] su Fichero [COLOR gold][B]Lista-proxies.txt[/B][/COLOR]', thumbnail=config.get_thumb('keyboard') ))
 
@@ -1632,6 +1704,8 @@ def show_infos_proxies(item):
 
     itemlist.append(item.clone( action='', title='[COLOR fuchsia][B]PROXIES Cuestiones Preliminares:[/B][/COLOR]', thumbnail=config.get_thumb('news') ))
 
+    itemlist.append(item.clone( channel='submnuteam', action='resumen_proveedores', title=' - [COLOR paleturquoise]Resúmenes y Distribución Proveedores[/COLOR]' ))
+
     itemlist.append(item.clone( action='show_help_proxies', title= ' - [COLOR green][B]Información[/B][/COLOR] Uso de [COLOR red][B]Proxies[/B][/COLOR]', thumbnail=config.get_thumb('news') ))
 
     itemlist.append(item.clone( action='show_help_providers', title= ' - [COLOR green][B]Información[/B][/COLOR][COLOR magenta][B] Proveedores[/B][/COLOR] de proxies', thumbnail=config.get_thumb('news') ))
@@ -1643,13 +1717,11 @@ def show_infos_proxies(item):
         itemlist.append(item.clone( action='proxies_show_vias', title= ' - [COLOR green][B]Información[/B][/COLOR] Lista [COLOR aquamarine][B]Vías Alternativas[/B][/COLOR] de [COLOR magenta][B]Proveedores[/B][/COLOR] de proxies', thumbnail=config.get_thumb('news') ))
 
         if config.get_setting('developer_mode', default=False):
-            itemlist.append(item.clone( channel='submnuteam', action='test_tplus', title= ' - Asignar proveedor de proxies[COLOR goldenrod][B]TPlus[/B][/COLOR]', thumbnail=config.get_thumb('settings') ))
+            itemlist.append(item.clone( channel='submnuteam', action='test_tplus', title= ' - Asignar proveedor de proxies [COLOR goldenrod][B]TPlus[/B][/COLOR]', thumbnail=config.get_thumb('settings') ))
 
     itemlist.append(item.clone( action='show_help_recommended', title= ' - Qué [COLOR magenta][B]Proveedores[/B][/COLOR] de proxies están [COLOR lime][B]Recomendados[/B][/COLOR]', thumbnail=config.get_thumb('news') ))
 
     itemlist.append(item.clone( action='show_help_metodos', title= ' - [COLOR green][B]Información[/B][/COLOR] Métodos para [COLOR red][B]Quitar los Proxies[/B][/COLOR] en un canal', thumbnail=config.get_thumb('keyboard') ))
-
-    itemlist.append(item.clone( action='show_help_yourlist', title= ' - [COLOR green][B]Información[/B][/COLOR] [COLOR goldenrod][B]Gestión[/B][/COLOR] Fichero [COLOR gold][B]Lista-proxies.txt[/B][/COLOR]', thumbnail=config.get_thumb('news') ))
 
     return itemlist
 
@@ -1727,7 +1799,7 @@ def submnu_buscar(item):
     if config.get_setting('search_show_last', default=True):
         itemlist.append(item.clone( channel='actions', action = 'manto_textos', title= ' - Quitar los [COLOR coral][B]Textos[/COLOR][/B] Memorizados de las búsquedas', thumbnail=config.get_thumb('keyboard') ))
 
-    itemlist.append(item.clone( action='channels_no_actives', title= ' - Qué canales no intervienen en las búsquedas [COLOR gray][B]Desactivados[/B][/COLOR]', thumbnail=config.get_thumb('stack') ))
+    itemlist.append(item.clone( action='channels_no_actives', title= ' - Qué canales no intervienen [COLOR gray][B]Desactivados[/COLOR] [COLOR cyan](Descartados)[/B][/COLOR]', thumbnail=config.get_thumb('stack') ))
 
     itemlist.append(item.clone( channel='actions', action = 'global_proxies', title = ' - Configurar Proxies a usar [COLOR plum][B](en los canales que los Necesiten)[/B][/COLOR]', thumbnail=config.get_thumb('support') ))
 
@@ -1759,7 +1831,7 @@ def show_infos_buscar(item):
 
     itemlist.append(item.clone( action='', title='[COLOR fuchsia][B]BUSCAR Cuestiones Preliminares:[/B][/COLOR]', thumbnail=config.get_thumb('news') ))
 
-    itemlist.append(item.clone( channel='submnuteam', action='resumen_canales', title= ' - Resumen y Distribución Canales', thumbnail=config.get_thumb('stack') ))
+    itemlist.append(item.clone( channel='submnuteam', action='resumen_canales', title= ' - [COLOR gold][B]Resumen y Distribución Canales[/B][/COLOR]', thumbnail=config.get_thumb('stack') ))
 
     if txt_status:
         if con_incidencias:
@@ -2317,6 +2389,17 @@ def submnu_sistema(item):
     return itemlist
 
 
+def submnu_generos(item):
+    logger.info()
+    itemlist = []
+
+    itemlist.append(item.clone( action='', title='[B]GÉNEROS:[/B]', folder=False, text_color='thistle', thumbnail=config.get_thumb('genres') ))
+
+    itemlist.append(item.clone( channel='filters', action='show_channels_list', title= '¿ Qué canales tienen [COLOR thistle]Géneros[/COLOR] ?', with_genres = True, thumbnail=config.get_thumb('stack') ))
+
+    return itemlist
+
+
 def submnu_clean(item):
     logger.info()
     itemlist = []
@@ -2351,7 +2434,7 @@ def submnu_version(item):
 
     itemlist.append(item.clone( action='', title='[B][I]RESÚMENES:[/I][/B]', folder=False, text_color='violet', thumbnail=config.get_thumb('addon') ))
 
-    itemlist.append(item.clone( channel='submnuteam', action='resumen_canales', title= ' -  Resumen y Distribución [COLOR gold][B]Canales[/B][/COLOR]', thumbnail=config.get_thumb('stack') ))
+    itemlist.append(item.clone( channel='submnuteam', action='resumen_canales', title= ' -  [COLOR gold][B]Resumen y Distribución Canales[/B][/COLOR]', thumbnail=config.get_thumb('stack') ))
 
     if txt_status:
         if con_incidencias:
@@ -2363,7 +2446,7 @@ def submnu_version(item):
         if con_problemas:
             itemlist.append(item.clone( channel='submnuteam', action='resumen_con_problemas', title=' -  Canales[COLOR tomato][B] Con Problemas[/B][/COLOR]', thumbnail=config.get_thumb('stack') ))
 
-    itemlist.append(item.clone( channel='submnuteam', action='resumen_servidores', title= ' -  Resumen y Distribución [COLOR fuchsia][B]Servidores[/B][/COLOR]', thumbnail=config.get_thumb('bolt') ))
+    itemlist.append(item.clone( channel='submnuteam', action='resumen_servidores', title= ' -  [COLOR fuchsia][B]Resumen y Distribución Servidores[/B][/COLOR]', thumbnail=config.get_thumb('bolt') ))
 
     if txt_status:
         if srv_pending:
@@ -2469,6 +2552,20 @@ def show_channels_list_cca(item):
     logger.info()
 
     item. cta_register = True
+
+    filters.show_channels_list(item)
+
+def show_channels_imdbpls(item):
+    logger.info()
+
+    item.imdbpls = True
+
+    filters.show_channels_list(item)
+
+def show_channels_onlyone(item):
+    logger.info()
+
+    item.onlyone = True
 
     filters.show_channels_list(item)
 
@@ -2764,7 +2861,7 @@ def show_never_searchables(item):
     if config.get_setting('mnu_pelis', default=True): presentar = True
 
     if presentar:
-        txt += '[CR][COLOR deepskyblue][B]  Películas:[/B][/COLOR] CineDeAntes, CineLibreOnline, CineMatteFlix, SigloXX, Tráilers'
+        txt += '[CR][COLOR deepskyblue][B]  Películas:[/B][/COLOR] CineDeAntes, CineLibreOnline, CineMatteFlix, SigloXX, Tráilers, ZonaHindi'
 
     presentar = False
     if config.get_setting('mnu_documentales', default=True): presentar = True
@@ -2776,7 +2873,7 @@ def show_never_searchables(item):
     if config.get_setting('mnu_series', default=True): presentar = True
 
     if presentar:
-        txt += '[CR][COLOR hotpink][B]  Series:[/B][/COLOR] SeriesBiblicas, TvSeries'
+        txt += '[CR][COLOR hotpink][B]  Series:[/B][/COLOR] TvSeries'
 
     platformtools.dialog_textviewer('Canales qué Nunca intervendrán en las búsquedas', txt)
 
@@ -2802,7 +2899,7 @@ def show_help_register(item):
         datos = channeltools.get_channel_parameters('hdfull')
         if datos['active']:
             txt += '      [COLOR yellow][B]HdFull  [/COLOR][COLOR cyan]dominioshdfull.com[/B][/COLOR][CR]'
-            txt += '      [COLOR yellow][B]HdFull  [/COLOR][COLOR gold]X [/COLOR] [COLOR cyan]x.com/hdfulloficial[/COLOR][/B]'
+            txt += '      [COLOR yellow][B]HdFull  [/COLOR][COLOR gold]X [/COLOR] [COLOR cyan]x.com/HDFulloficial[/COLOR][/B]'
 
     txt += '[CR][CR]*) Los datos de [B][COLOR gold]Usuario y/ó Contraseña[/COLOR][/B] No pueden ser Solo Números..'
     txt += '[CR]     Imprescindible tomar buena Nota de vuestro [B][COLOR gold]Usuario y Contraseña[/COLOR][/B] para la web.'
@@ -2835,12 +2932,16 @@ def show_help_register(item):
     platformtools.dialog_textviewer(txt_channel, txt)
 
 
+def show_help_animejara(item):
+    item.notice = 'animejara'
+    show_help_canales(item)
+
 def show_help_animejl(item):
     item.notice = 'animejl'
     show_help_canales(item)
 
-def show_help_animeonline(item):
-    item.notice = 'animeonline'
+def show_help_asialive(item):
+    item.notice = 'asialive'
     show_help_canales(item)
 
 def show_help_cinecalidad(item):
@@ -2863,6 +2964,10 @@ def show_help_cuevana3pro(item):
     item.notice = 'cuevana3pro'
     show_help_canales(item)
 
+def show_help_doramaexpress(item):
+    item.notice = 'doramaexpress'
+    show_help_canales(item)
+
 def show_help_doramasyt(item):
     item.notice = 'doramasyt'
     show_help_canales(item)
@@ -2871,8 +2976,12 @@ def show_help_entrepeliculasyseries(item):
     item.notice = 'entrepeliculasyseries'
     show_help_canales(item)
 
-def show_help_hdcinema(item):
-    item.notice = 'hdcinema'
+def show_help_gatotv(item):
+    item.notice = 'gatotv'
+    show_help_canales(item)
+
+def show_help_gnulatv(item):
+    item.notice = 'gnulatv'
     show_help_canales(item)
 
 def show_help_hdfull(item):
@@ -2883,6 +2992,10 @@ def show_help_homecine(item):
     item.notice = 'homecine'
     show_help_canales(item)
 
+def show_help_ikucomics(item):
+    item.notice = 'ikucomics'
+    show_help_canales(item)
+
 def show_help_jkanime(item):
     item.notice = 'jkanime'
     show_help_canales(item)
@@ -2891,8 +3004,8 @@ def show_help_latanime(item):
     item.notice = 'latanime'
     show_help_canales(item)
 
-def show_help_megaserie(item):
-    item.notice = 'megaserie'
+def show_help_mejortorrentapp(item):
+    item.notice = 'mejortorrentapp'
     show_help_canales(item)
 
 def show_help_mundodonghua(item):
@@ -2901,6 +3014,10 @@ def show_help_mundodonghua(item):
 
 def show_help_mundodonghuaxyz(item):
     item.notice = 'mundodonghuaxyz'
+    show_help_canales(item)
+
+def show_help_peliculasonline(item):
+    item.notice = 'peliculasonline'
     show_help_canales(item)
 
 def show_help_peliculaspro(item):
@@ -2919,12 +3036,20 @@ def show_help_pelisyseries(item):
     item.notice = 'pelisyseries'
     show_help_canales(item)
 
+def show_help_seriesgato(item):
+    item.notice = 'seriesgato'
+    show_help_canales(item)
+
 def show_help_seriespapayato(item):
     item.notice = 'seriespapayato'
     show_help_canales(item)
 
 def show_help_seriesretro(item):
     item.notice = 'seriesretro'
+    show_help_canales(item)
+
+def show_help_sololatino(item):
+    item.notice = 'sololatino'
     show_help_canales(item)
 
 def show_help_srnovelas(item):
@@ -2937,6 +3062,10 @@ def show_help_subtorrents(item):
 
 def show_help_tiodonghua(item):
     item.notice = 'tiodonghua'
+    show_help_canales(item)
+
+def show_help_yandispoiler(item):
+    item.notice = 'yandispoiler'
     show_help_canales(item)
 
 def show_help_zonaleros(item):
@@ -3016,9 +3145,43 @@ def show_help_canales(item):
             platformtools.dialog_notification(config.__addon_name, '[B][COLOR %s]El canal está Inactivo[/B][/COLOR]' % color_avis)
             return
 
-    txt = '[COLOR turquoise][B]VPN:[/B][/COLOR][CR]'
+    txt = ''
 
-    txt += '  [B][COLOR darkcyan]El Uso de una [/COLOR][COLOR yellowgreen]VPN[/COLOR][COLOR darkcyan] jamás se saltará el control del Canal por [/COLOR][COLOR red]CloudFlare[/COLOR][COLOR orangered] Protection[/B][/COLOR][CR][CR]'
+    if item.notice == 'hdfull':
+        txt += '[B][COLOR chartreuse]Cuestión Preliminar:[/B][/COLOR][CR]'
+
+        txt += '  1) [COLOR cyan][B]El Canal Funciona Correctamente.[/COLOR][/B][CR][CR]'
+
+        txt += '  2) Con Nuestras Operadoras:[CR]'
+        txt += '        Entrando en la Opción [COLOR gold][B]Acciones[/B][/COLOR] [COLOR plum][B](si no hay resultados)[/B][/COLOR][CR]'
+        txt += '        Los dominios existentes en [COLOR paleturquoise][B]Dominios Recomendados ...[/B][/COLOR][CR]'
+        txt += '        Funcionan Correctamente[CR][CR]'
+
+        txt += '        No Tenemos Problemas[CR]'
+        txt += '        No Necesitamos Proxies[CR]'
+        txt += '        No Necesitamos VPN[CR]'
+        txt += '        No Tocamos las DNS[CR]'
+        txt += '        No Importa los Partidos de Fútbol[CR]'
+        txt += '        No Accedemos con TOR Browser[CR][CR]'
+
+        txt += '  3) [COLOR red][B]Si Teneís Problemas:[/COLOR][/B][CR]'
+        txt += '        Puede ser Bloqueo de Vuestra Operadora[CR]'
+        txt += '        Reclamar a la Operadora que No Cape el acceso a [COLOR gold][B]hdfull.???[/COLOR][/B][CR]'
+        txt += '        ó Quizás Necesiteis Instalar una [COLOR darkcyan][B]VPN[/COLOR][/B][CR][CR]'
+
+        txt += '  4) Respecto a las [COLOR hotpink][B]Series:[/COLOR][/B][CR]'
+        txt += '        Hay muchas Series que NO tienen[CR]'
+        txt += '        Catalogadas sus Temporadas correctamente,[CR]'
+        txt += '        lo Reportamos al Web Master del Canal[CR]'
+        txt += '        y simplemente Prescinde de Corregirlo.[CR][CR]'
+
+        txt += '        En el Add-On hacemos lo que podemos[CR]'
+        txt += '        para Intentar su Presentación[CR]'
+        txt += '        [COLOR tan][B]Temporadas Ocultas[/COLOR][/B][CR][CR]'
+
+    txt += '[COLOR turquoise][B]VPN:[/B][/COLOR][CR]'
+
+    txt += '  [B][COLOR darkcyan]El Uso de una [/COLOR][COLOR yellowgreen]VPN[/COLOR][COLOR darkcyan] podría saltarse el control del Canal por [/COLOR][COLOR red]CloudFlare[/COLOR][COLOR orangered] Protection[/B][/COLOR][CR][CR]'
 
     txt += '  [B][COLOR gold]Si puede acceder a través de un Navegador de Internet al Canal[/B][/COLOR][CR]'
     txt += '  y [COLOR plum][B]No obtiene resultados[/B][/COLOR] desde su Media Center[CR][CR]'
@@ -3033,7 +3196,9 @@ def show_help_canales(item):
 
     txt += '  Si el acceso al Dominio del Canal, a través de un Navegador de Internet avisase con[CR]'
     txt += '  [COLOR orange][B]Verificando ...[/COLOR] [COLOR orangered]CLOUDFLARE[/B][/COLOR][CR]'
-    txt += '  necesitará obligatoriamente usar [COLOR red][B]Proxies[/B][/COLOR] en el canal.[CR][CR]'
+    txt += '  necesitará obligatoriamente usar [COLOR red][B]Proxies[/B][/COLOR] en el canal.[CR]'
+
+    txt += '[CR][B][COLOR darkcyan]El Uso de una [/COLOR][COLOR yellowgreen]VPN[/COLOR][COLOR darkcyan] podría saltarse el control del Canal por [/COLOR][COLOR red]CloudFlare[/COLOR][COLOR orangered] Protection[/B][/COLOR][CR]'
 
     if not item.notice:
         txt += '[B][COLOR yellow]Los Canales Habitualmente NO Requieren[/COLOR] [COLOR red]Proxies[/COLOR][/B][CR][CR]'
@@ -3056,14 +3221,11 @@ def show_help_canales(item):
 
         txt += '[CR][COLOR yellow]  Para conocer el dominio actual acceder a través de un Navegador de Internet a[/COLOR] [B][COLOR greenyellow]dominioshdfull.com[/COLOR][/B][CR]'
 
-    elif item.notice == 'animejl':
-        if config.get_setting('channel_animejl_proxies', default=''):
-	        txt += '[CR][B][COLOR cyan]Actualmente Tiene[/COLOR] [COLOR red]Proxies Configurados[/COLOR][/B][CR]'
-
+    elif item.notice == 'animejara' or item.notine == 'asialive':
         txt += '[COLOR greenyellow][B][CR]También ha añadido un control contra robots [COLOR red]reCAPTCHA[/COLOR] oculto.[/COLOR][/B][CR]'
 
-    elif item.notice == 'animeonline':
-        if config.get_setting('channel_animeonline_proxies', default=''):
+    elif item.notice == 'animejl':
+        if config.get_setting('channel_animejl_proxies', default=''):
 	        txt += '[CR][B][COLOR cyan]Actualmente Tiene[/COLOR] [COLOR red]Proxies Configurados[/COLOR][/B][CR]'
 
         txt += '[COLOR greenyellow][B][CR]También ha añadido un control contra robots [COLOR red]reCAPTCHA[/COLOR] oculto.[/COLOR][/B][CR]'
@@ -3111,17 +3273,35 @@ def show_help_canales(item):
 
         txt += '[COLOR greenyellow][B][CR]También ha añadido un control contra robots [COLOR red]reCAPTCHA[/COLOR] oculto.[/COLOR][/B][CR]'
 
-    elif item.notice == 'hdcinema':
-        if config.get_setting('channel_hdcinema_proxies', default=''):
+    elif item.notice == 'gatotv':
+        if config.get_setting('channel_gatotv_proxies', default=''):
 	        txt += '[CR][B][COLOR cyan]Actualmente Tiene[/COLOR] [COLOR red]Proxies Configurados[/COLOR][/B][CR]'
 
         txt += '[COLOR greenyellow][B][CR]También ha añadido un control contra robots [COLOR red]reCAPTCHA[/COLOR] oculto.[/COLOR][/B][CR]'
+
+        txt += '[COLOR paleturquoise][B][CR]Las Búsquedas tienen [COLOR red][B]CloudFlare[COLOR orangered] Protection[/B][/COLOR][CR]'
+
+    elif item.notice == 'gnulatv':
+        if config.get_setting('channel_gnulatv_proxies', default=''):
+	        txt += '[CR][B][COLOR cyan]Actualmente Tiene[/COLOR] [COLOR red]Proxies Configurados[/COLOR][/B][CR]'
+
+        txt += '[COLOR greenyellow][B][CR]También ha añadido un control contra robots [COLOR red]reCAPTCHA[/COLOR] oculto.[/COLOR][/B][CR]'
+
+        txt += '[COLOR paleturquoise][B][CR]Las Búsquedas tienen [COLOR red][B]CloudFlare[COLOR orangered] Protection[/B][/COLOR][CR]'
 
     elif item.notice == 'homecine':
         if config.get_setting('channel_homecine_proxies', default=''):
 	        txt += '[CR][B][COLOR cyan]Actualmente Tiene[/COLOR] [COLOR red]Proxies Configurados[/COLOR][/B][CR]'
 
         txt += '[COLOR greenyellow][B][CR]También ha añadido un control contra robots [COLOR red]reCAPTCHA[/COLOR] oculto.[/COLOR][/B][CR]'
+
+    elif item.notice == 'ikucomics':
+        if config.get_setting('channel_ikucomics_proxies', default=''):
+	        txt += '[CR][B][COLOR cyan]Actualmente Tiene[/COLOR] [COLOR red]Proxies Configurados[/COLOR][/B][CR]'
+
+        txt += '[COLOR greenyellow][B][CR]También ha añadido un control contra robots [COLOR red]reCAPTCHA[/COLOR] oculto.[/COLOR][/B][CR]'
+
+        txt += '[COLOR paleturquoise][B][CR]Las Búsquedas tienen [COLOR red][B]CloudFlare[COLOR orangered] Protection[/B][/COLOR][CR]'
 
     elif item.notice == 'jkanime':
         if config.get_setting('channel_jkanime_proxies', default=''):
@@ -3135,8 +3315,8 @@ def show_help_canales(item):
 
         txt += '[COLOR greenyellow][B][CR]También ha añadido un control contra robots [COLOR red]reCAPTCHA[/COLOR] oculto.[/COLOR][/B][CR]'
 
-    elif item.notice == 'megaserie':
-        if config.get_setting('channel_megaserie_proxies', default=''):
+    elif item.notice == 'mejortorrentapp':
+        if config.get_setting('channel_mejortorrentapp_proxies', default=''):
 	        txt += '[CR][B][COLOR cyan]Actualmente Tiene[/COLOR] [COLOR red]Proxies Configurados[/COLOR][/B][CR]'
 
         txt += '[COLOR greenyellow][B][CR]También ha añadido un control contra robots [COLOR red]reCAPTCHA[/COLOR] oculto.[/COLOR][/B][CR]'
@@ -3146,6 +3326,9 @@ def show_help_canales(item):
 	        txt += '[CR][B][COLOR cyan]Actualmente Tiene[/COLOR] [COLOR red]Proxies Configurados[/COLOR][/B][CR]'
 
         txt += '[COLOR greenyellow][B][CR]También ha añadido un control contra robots [COLOR red]reCAPTCHA[/COLOR] oculto.[/COLOR][/B][CR]'
+
+    elif item.notice == 'peliculasonline':
+        txt += '[COLOR paleturquoise][B][CR]Las Búsquedas tienen [COLOR red][B]CloudFlare[COLOR orangered] Protection[/B][/COLOR][CR]'
 
     elif item.notice == 'peliculaspro':
         if config.get_setting('channel_peliculaspro_proxies', default=''):
@@ -3177,6 +3360,14 @@ def show_help_canales(item):
 
         txt += '[COLOR greenyellow][B][CR]También ha añadido un control contra robots [COLOR red]reCAPTCHA[/COLOR] oculto.[/COLOR][/B][CR]'
 
+    elif item.notice == 'seriesgato':
+        if config.get_setting('channel_seriesgato_proxies', default=''):
+	        txt += '[CR][B][COLOR cyan]Actualmente Tiene[/COLOR] [COLOR red]Proxies Configurados[/COLOR][/B][CR]'
+
+        txt += '[COLOR greenyellow][B][CR]También ha añadido un control contra robots [COLOR red]reCAPTCHA[/COLOR] oculto.[/COLOR][/B][CR]'
+
+        txt += '[COLOR paleturquoise][B][CR]Las Búsquedas tienen [COLOR red][B]CloudFlare[COLOR orangered] Protection[/B][/COLOR][CR]'
+
     elif item.notice == 'seriespapayato':
         if config.get_setting('channel_seriespapayato_proxies', default=''):
 	        txt += '[CR][B][COLOR cyan]Actualmente Tiene[/COLOR] [COLOR red]Proxies Configurados[/COLOR][/B][CR]'
@@ -3185,6 +3376,12 @@ def show_help_canales(item):
 
     elif item.notice == 'seriesretro':
         if config.get_setting('channel_seriesretro_proxies', default=''):
+	        txt += '[CR][B][COLOR cyan]Actualmente Tiene[/COLOR] [COLOR red]Proxies Configurados[/COLOR][/B][CR]'
+
+        txt += '[COLOR greenyellow][B][CR]También ha añadido un control contra robots [COLOR red]reCAPTCHA[/COLOR] oculto.[/COLOR][/B][CR]'
+
+    elif item.notice == 'sololationo':
+        if config.get_setting('channel_sololatino_proxies', default=''):
 	        txt += '[CR][B][COLOR cyan]Actualmente Tiene[/COLOR] [COLOR red]Proxies Configurados[/COLOR][/B][CR]'
 
         txt += '[COLOR greenyellow][B][CR]También ha añadido un control contra robots [COLOR red]reCAPTCHA[/COLOR] oculto.[/COLOR][/B][CR]'
@@ -3322,6 +3519,31 @@ def show_help_not_programed(item):
     platformtools.dialog_textviewer('Información Sin Enlaces Soportados', txt)
 
 
+def show_help_clicknupload(item):
+    logger.info()
+
+    if not servertools.is_server_available('clicknupload'):
+        platformtools.dialog_notification(config.__addon_name, '[B][COLOR %s]El servidor está Inactivo[/B][/COLOR]' % color_avis)
+        return
+
+    path_server = os.path.join(config.get_runtime_path(), 'servers', 'clicknupload.json')
+    data = filetools.read(path_server)
+    dict_server = jsontools.load(data)
+
+    try:
+       notes = dict_server['notes']
+    except: 
+       notes = ''
+
+    if "out of service" in notes.lower():
+        platformtools.dialog_notification(config.__addon_name, '[B][COLOR %s]Fuera de Servicio[/B][/COLOR]' % color_alert)
+        return
+
+    txt = '*) Requiere CloudFlare Human Verify para permitir su acceso.'
+
+    platformtools.dialog_textviewer('Información servidor Clicknupload', txt)
+
+
 def show_help_mega(item):
     logger.info()
 
@@ -3337,6 +3559,31 @@ def show_help_mega(item):
     txt += '*) Para cualquier plataforma de ejecución [COLOR gold][B](Windows, Android, Rasperri, etc.)[/COLOR][/B] deben existir Obligatoriamente los modulos necesarios de [COLOR yellow][B]Cryptografía[/COLOR][/B] ya integrados en su Equipo, si no existieran, puede fallar la Reproducción.'
 
     platformtools.dialog_textviewer('Información servidor Mega', txt)
+
+
+def show_help_megaup(item):
+    logger.info()
+
+    if not servertools.is_server_available('megaup'):
+        platformtools.dialog_notification(config.__addon_name, '[B][COLOR %s]El servidor está Inactivo[/B][/COLOR]' % color_avis)
+        return
+
+    path_server = os.path.join(config.get_runtime_path(), 'servers', 'megaup.json')
+    data = filetools.read(path_server)
+    dict_server = jsontools.load(data)
+
+    try:
+       notes = dict_server['notes']
+    except: 
+       notes = ''
+
+    if "out of service" in notes.lower():
+        platformtools.dialog_notification(config.__addon_name, '[B][COLOR %s]Fuera de Servicio[/B][/COLOR]' % color_alert)
+        return
+
+    txt = '*) Requiere CloudFlare Human Verify para permitir su acceso.'
+
+    platformtools.dialog_textviewer('Información servidor Megaup', txt)
 
 
 def show_help_uptobox(item):
@@ -3396,7 +3643,20 @@ def show_help_vidmoly(item):
 
     txt = '*) [COLOR palegreen][B]Vidmoly[/COLOR][/B][CR]'
 
-    txt += '    [COLOR goldenrod][B]En Horas Punta[/COLOR][/B],[CR]'
+    txt += '[CR]1) [COLOR cyan][B]El servidor Funciona Correctamente.[/COLOR][/B][CR]'
+
+    txt += '[CR]2) Con Nuestras Operadoras:'
+    txt += '[CR]    No Tenemos Problemas.'
+    txt += '[CR]    No Necesitamos VPN'
+    txt += '[CR]    No Tocamos las DNS'
+    txt += '[CR]    No Importa los Partidos de Fútbol[CR]'
+
+    txt += '[CR]3) [COLOR red][B]Si Teneís Problemas:[/COLOR][/B]'
+    txt += '[CR]   Puede ser Bloqueo de Vuestra Operadora'
+    txt += '[CR]   Reclamar a la Operadora que No Cape el acceso a [COLOR gold][B]vidmoly.???[/COLOR][/B]'
+    txt += '[CR]   ó Quizás Necesiteis Instalar una [COLOR darkcyan][B]VPN[/COLOR][/B][CR]'
+
+    txt += '[CR]4) [COLOR goldenrod][B]En Horas Punta[/COLOR][/B],[CR]'
     txt += '    al Reproducir Vídeos con este servidor,[CR]'
     txt += '    Activan [COLOR red][B]CloudFlare[/COLOR][/B] [COLOR yellow][B]CaptCha[/COLOR][/B] Oculto.[CR]'
     txt += '    y nos devuelve [COLOR gold][B]Cloudflare Challenge Check[/COLOR][/B].[CR][CR]'
@@ -3441,14 +3701,16 @@ def show_help_waaw(item):
 
     txt = '*) [COLOR palegreen][B]Waaw[/COLOR][/B]'
 
-    txt += '[CR]     1) Si la Pantalla Central está completamente en [COLOR seagreen][B]Negro[/COLOR][/B][CR]'
+    txt += '[CR]     1) 24/10/2026 [COLOR red][B][I] Este servidor parece estar en fase de Desaparición.[/B][/I][/COLOR][CR]'
+
+    txt += '[CR]     2) Si la Pantalla Central está completamente en [COLOR seagreen][B]Negro[/COLOR][/B][CR]'
     txt += '         y no apareciera el [COLOR goldenrod][B]Símbolo Play[/COLOR][/B][CR]'
     txt += '         para [COLOR springgreen][B]Ubicar y Entregar[/COLOR][/B] los Vídeos con este servidor,[CR]'
     txt += '         si al Acceder nos devuelve [COLOR gold][B]Captcha erróneo[/COLOR][/B] [COLOR cyan][B]Inténtelo de nuevo[/COLOR][/B].[CR][CR]'
 
     txt += '         Es muy probable que el [COLOR red][B]Archivo No Exista[/COLOR][/B][CR]'
 
-    txt += '[CR]     2) En el caso contrario:[CR]'
+    txt += '[CR]     3) En el caso contrario:[CR]'
     txt += '         Antes de reportarlo como un posible error,[CR]'
     txt += '         rogamos accedaís a traves de un navegador web,[CR]'
     txt += '         a ese canal en concreto y procedaís a comprobar[CR]'
@@ -4026,7 +4288,12 @@ def show_help_usb(item):
 def show_help_proxies(item):
     logger.info()
 
-    txt = '[COLOR gold][B]¿ Porqué en algunos canales hay una opción para configurar proxies ?[/B][/COLOR][CR]'
+    txt = ''
+
+    if config.get_setting('proxies_list_use', default=''):
+        txt += '[COLOR cyan][B]Lista Personalizada Actual en Uso:[/B][/COLOR][COLOR paleturquoise][B] ' + config.get_setting('proxies_list_use') + '[/B][/COLOR][CR][CR]'
+
+    txt += '[COLOR gold][B]¿ Porqué en algunos canales hay una opción para configurar proxies ?[/B][/COLOR][CR]'
     txt += 'Ciertos canales sufren bloqueos por parte de algunos países/operadoras que no permiten acceder a su contenido.'
     txt += ' Mediante el uso de proxies se puede evitar esa restricción.'
 
@@ -4036,7 +4303,7 @@ def show_help_proxies(item):
     txt += ' Aunque un canal tenga la opción de proxies no es obligatorio usarlos, hacerlo solamente si es necesario.'
 
     txt += '[CR][CR][COLOR gold][B]¿ Canales con CloudFlare Protection ?[/B][/COLOR][CR]'
-    txt += '[B][COLOR darkcyan]El Uso de una [/COLOR][COLOR limegreen]VPN[/COLOR][COLOR darkcyan] jamás se saltará el control del Canal por [/COLOR][COLOR red]CloudFlare[/COLOR][COLOR orangered] Protection[/B][/COLOR][CR][CR]'
+    txt += '[B][COLOR darkcyan]El Uso de una [/COLOR][COLOR limegreen]VPN[/COLOR][COLOR darkcyan] podría saltarse el control del Canal por [/COLOR][COLOR red]CloudFlare[/COLOR][COLOR orangered] Protection[/B][/COLOR][CR][CR]'
 
     txt += '[B][COLOR yellow]Si puede acceder a través de un Navegador de Internet al Canal[/B][/COLOR][CR]'
     txt += 'y [COLOR plum][B]No obtiene resultados[/B][/COLOR] desde su Media Center[CR][CR]'
@@ -4052,6 +4319,8 @@ def show_help_proxies(item):
     txt += '  Si el acceso al Dominio del Canal, a través de un Navegador de Internet avisase con[CR]'
     txt += '  [COLOR orange][B]Verificando ...[/COLOR] [COLOR orangered]CLOUDFLARE[/B][/COLOR][CR]'
     txt += '  necesitará obligatoriamente usar [COLOR red][B]Proxies[/B][/COLOR] en el canal.[CR]'
+
+    txt += '[CR]  [B][COLOR darkcyan]El Uso de una [/COLOR][COLOR yellowgreen]VPN[/COLOR][COLOR darkcyan] podría saltarse el control del Canal por [/COLOR][COLOR red]CloudFlare[/COLOR][COLOR orangered] Protection[/B][/COLOR][CR]'
 
     txt += '[CR][COLOR gold][B]¿ Se pueden descartar los canales que requieren proxies ?[/B][/COLOR][CR]'
     txt += 'Sí, desde la opción dentro de buscar [COLOR cyan][B]Excluir canales en las búsquedas[/B][/COLOR].'
@@ -4153,7 +4422,18 @@ def show_help_metodos(item):
 
 
 def show_channels_parameters(item):
-    txt = '[COLOR yellow][B]CANALES:[/B][/COLOR]'
+    logger.info()
+
+    txt = '[COLOR gold][B]CANALES CON GESTIÓN DE PLAYERS EXTRAS A TRAVÉS DE IMDB PLS:[/B][/COLOR]'
+
+    txt += '[CR]    - Tratar de Obtener [COLOR gold][B]Players Extras[/B][/COLOR] en Los Canales Previstos:'
+
+    if config.get_setting('finds_plslinks', default=True):
+        txt += '[COLOR yellow][B]  Activado[/B][/COLOR]'
+    else:
+        txt += '[COLOR yellow][B]  Des-Activado[/B][/COLOR]'
+
+    txt += '[CR][CR][COLOR yellow][B]CANALES PRESENTACIÓN:[/B][/COLOR]'
 
     todos = True
 
@@ -4552,6 +4832,18 @@ def show_prx_parameters(item):
 
     txt += '[CR][COLOR yellow][B]PROCESOS:[/B][/COLOR]'
 
+    path = os.path.join(config.get_data_path(), 'Lista-proxies.txt')
+
+    existe = filetools.exists(path)
+
+    if existe:
+        txt += '[CR][COLOR gold] - Búscar Exclusivamente (solo a través del Fichero Lista-Proxies.txt):[/COLOR]'
+        if config.get_setting('proxies_list', default=False): txt += '[CR]    - [COLOR cyan][B] Activado[/B][/COLOR][CR]'
+        else: txt += '[CR]    - NO [COLOR cyan][B] Habilitado[/B][/COLOR][CR] en sus Ajustes.'
+
+        if config.get_setting('proxies_list_use', default=''):
+            txt += '[CR]    - Lista Personalizada Actual en Uso: [COLOR cyan][B] ' + config.get_setting('proxies_list_use') + '[/B][/COLOR][CR]'
+
     txt += '[CR][COLOR gold] - Buscar Automáticamente (solo si Proveedor Habitual Todos/All-Providers):[/COLOR]'
 
     if config.get_setting('proxies_auto', default=True): txt += '[CR]    - [COLOR cyan][B] Activado[/B][/COLOR][CR]'
@@ -4657,6 +4949,8 @@ def _menu_parameters():
         txt_disableds += '   - No se presentará [COLOR gold]Jamás[/COLOR] la opción del Menú principal [B][COLOR seagreen]Descargas[/COLOR][/B][CR]'
         txt_disableds += '     Además no se mostrará en los [COLOR yellow][B]Menús Contextuales[/B][/COLOR] la opción [COLOR darkorange][B]Descargar Vídeo[/B][/COLOR][CR][CR]'
 
+        txt_disableds += '   - No se presentará [COLOR gold]Jamás[/COLOR]  [B][COLOR gold]Los Canales que sean clones[/COLOR][/B][CR][CR]'
+
         txt_disableds += '   - No se presentarán [COLOR gold][B]Nunca[/B][/COLOR] las opciones de:[CR]'
         txt_disableds += '      - [B][COLOR deepskyblue]Películas[/COLOR][/B][CR]'
         txt_disableds += '      - [B][COLOR hotpink]Series[/COLOR][/B][CR]'
@@ -4670,6 +4964,7 @@ def _menu_parameters():
         txt_disableds += '      - [B][COLOR springgreen]Animes[/COLOR][/B][CR]'
         txt_disableds += '      - [B][COLOR orange]Adultos[/COLOR][/B][CR]'
         txt_disableds += '      - [B][COLOR red]Proxies[/COLOR][/B][CR]'
+        txt_disableds += '      - [B][COLOR turquoise]Clones[/COLOR][/B][CR]'
         txt_disableds += '      - [B][COLOR darkgoldenrod]Problemáticos[/B][/COLOR][CR]'
         txt_disableds += '      - [B][COLOR gray]Desactivados[/COLOR][/B][CR][CR]'
 
@@ -4828,6 +5123,11 @@ def _menu_specials():
         txt_specials += ' - Tiene [COLOR plum][B]Habilitada[/B][/COLOR] la opción del Menú principal [B][COLOR plum]Favoritos[/COLOR][/B][CR][CR]'
     else:
         txt_specials += ' - [COLOR gold]Por Defecto[/COLOR] está [COLOR coral][B]Des-Habilitada[/B][/COLOR] la opción del Menú principal [B][COLOR plum]Favoritos[/COLOR][/B][CR][CR]'
+
+    if config.get_setting('sub_mnu_mas_players', default=False):
+        txt_specials += ' - Tiene [COLOR plum][B]Habilitada[/B][/COLOR] la opción del Menú principal [B][COLOR palegreen]Players Extras IMDB[/COLOR][/B][CR][CR]'
+    else:
+        txt_specials += ' - [COLOR gold]Por Defecto[/COLOR] está [COLOR coral][B]Des-Habilitada[/B][/COLOR] la opción del Menú principal [B][COLOR palegreen]Players Extras IMDB[/COLOR][/B][CR][CR]'
 
     if config.get_setting('search_extra_trailers', default=False):
         txt_specials += ' - Tiene [COLOR plum][B]Habilitada[/B][/COLOR] la opción del Menú principal y Sub-Menús [B][COLOR darkgoldenrod]Tráilers[/COLOR][/B][CR][CR]'
@@ -5066,49 +5366,62 @@ def show_help_providers2(item):
 def show_help_yourlist(item):
     logger.info()
 
-    txt = ' - [COLOR yellow][B]Cuestión Preliminar:[/B][/COLOR][CR]'
+    txt = ''
+
+    txt += '[COLOR lime][B]Se recomienda su gestión[/B][/COLOR], solo para [COLOR paleturquoise][B]Usuarios Avanzados[/B][/COLOR].[CR][CR]'
+
+    txt += ' - [COLOR yellow][B]Cuestión Preliminar:[/B][/COLOR][CR]'
 
     txt += '    [COLOR goldenrod][B]No necesita efectuar ninguna acción especial al respecto,[CR]'
-    txt += '    Porque, cada vez que haya una Revisión de esa Lista,[CR]'
-    txt += '    ya viene integrada, dentro del correspondiente Fix ó Versión del Add-On.[/B][/COLOR][CR]'
+    txt += '    Porque, cada vez que haya una Revisión de esas Listas,[CR]'
+    txt += '    ya vienen integradas, dentro del correspondiente Fix ó Versión del Add-On.[/B][/COLOR][CR]'
 
-    txt += '[CR] - [COLOR yellow][B]Acceso al Foro:[/B][/COLOR][CR]'
-    txt += '   ' + _foro + '[CR]'
+    txt += '[CR] - [COLOR yellow][B]Ajustes:[/B][/COLOR][CR]'
 
-    txt += '    [COLOR lime][B]Se recomienda su gestión, solo para Usuarios Avanzados.[/B][/COLOR][CR]'
-    txt += '    En el Foro, podreís compartir vuestras Listas.[CR]'
-    txt += '    Las listas deben revisarse y actualizarse con cierta peridiocidad.'
+    if config.get_setting('proxies_list', default=False):
+        txt += '   Está [COLOR lime]Activada[/COLOR] la Gestión de [COLOR paleturquoise][B]Listas Personalizadas[/B][/COLOR].'
+    else:
+        txt += '    Activar su Uso en [COLOR goldenrod][B]Ajustes[/B][/COLOR] de Balandro, Categoría [COLOR red][B]Proxies[/B][/COLOR], Apartado [COLOR chartreuse][B]Lista Personalizada[/B][/COLOR]'
 
-    txt += '[CR][CR] - [COLOR yellow][B]Requisitos:[/B][/COLOR][CR]'
+    txt += '[CR][CR] - [COLOR yellow][B]Seleccionar Una Lista:[/B][/COLOR][CR]'
+    txt += '    En la [COLOR chartreuse][B]Ayuda[/B][/COLOR] de Balandro, [COLOR red][B]Proxies[/B][/COLOR] [COLOR paleturquoise][B]Seleccionar[/B][/COLOR] Un Fichero Personalizado'
 
-    txt += '    Para gestionar una Lista Personalizada,[CR]'
-    txt += '    [COLOR darkcyan][B]Opcionalmente[/B][/COLOR] necesitará tener un [COLOR goldenrod][B]Programa Descompresor[/B][/COLOR] de archivos instalado en su equipo[CR]'
-    txt += '    y así podrá obtener el fichero descomprimido [COLOR gold][B]Lista-proxies.txt[/B][/COLOR][CR][CR]'
+    if not config.get_setting('proxies_list', default=False):
+        txt += '[CR][CR] - [COLOR palegreen][B]Obtención de Listas Manualmente:[/B][/COLOR]'
 
-    txt += '    [COLOR cyan][B]Si no obtiene el fichero Des-comprimido, durante el [/B][/COLOR][COLOR yellow][B]Procedimiento[/B][/COLOR][COLOR cyan][B], se le solicitará[CR]'
-    txt += '    la ubicacion de [/B][/COLOR][COLOR violet][B]Lista-proxies.zip[/B][/COLOR][COLOR cyan][B], para efectuar su Des-compresión[/B][/COLOR][CR][CR]'
+        txt += '[CR]    - [COLOR palegreen]Acceso al Foro:[/COLOR][CR]'
+        txt += '      ' + _foro + '[CR]'
 
-    txt += '    en la carpeta por defecto del Add-On [COLOR goldenrod][B].../kodi/userdata/addon_data/plugin.video.balandro/[/B][/COLOR][CR]'
+        txt += '       En el Foro, podreís compartir vuestras Listas.[CR]'
+        txt += '       Las listas deben revisarse y actualizarse con cierta peridiocidad.[CR]'
 
-    txt += '    [COLOR yellowgreen][B]opcionalmente puede ubicarlo allí, ó donde desee, mediante un explorador de archivos.[/B][/COLOR]'
+        txt += '       Si generaís vuestra lista personalizada, seguir la estructura de 1 proxy por línea,[CR]'
+        txt += '       Ver la composición en el fichero adjunto, una vez descomprimido.'
 
-    txt += '[CR][CR] - [COLOR yellow][B]Ajustes:[/B][/COLOR][CR]'
+        txt += '[CR][CR]    - [COLOR palegreen]Requisitos:[/COLOR][CR]'
 
-    txt += '    Activar su uso en los [COLOR goldenrod][B]Ajustes[/B][/COLOR] de Balandro, Categoría [COLOR red][B]Proxies[/B][/COLOR], Apartado [COLOR chartreuse][B]Lista Personalizada[/B][/COLOR]'
+        txt += '       Para gestionar una Lista Personalizada,[CR]'
+        txt += '       [COLOR darkcyan][B]Opcionalmente[/B][/COLOR] necesitará tener un [COLOR goldenrod][B]Programa Descompresor[/B][/COLOR] de archivos instalado en su equipo[CR]'
+        txt += '       y así podrá obtener el fichero descomprimido [COLOR gold][B]Lista-proxies-??.txt[/B][/COLOR][CR][CR]'
 
-    txt += '[CR][CR] - [COLOR yellow][B]Procedimiento:[/B][/COLOR][CR]'
-    txt += '    Descargar desde Adjuntos en el Foro [COLOR violet][B]Lista-proxies.zip[/B][/COLOR] y [COLOR darkcyan][B]Opcionalmente[/B][/COLOR] descomprimirlo donde le interese.[CR]'
+        txt += '       [COLOR cyan][B]Si no obtiene el fichero Des-comprimido, durante el [/B][/COLOR][COLOR yellow][B]Procedimiento[/B][/COLOR][COLOR cyan][B], se le solicitará[CR]'
+        txt += '       la ubicacion de [/B][/COLOR][COLOR violet][B]Lista-proxies-??.zip[/B][/COLOR][COLOR cyan][B], para efectuar su Des-compresión[/B][/COLOR][CR][CR]'
 
-    txt += '    Durante el proceso de obtención de Proxies, se solicitará, la ubicación del fichero[CR]'
-    txt += '    [COLOR gold][B]Lista-proxies.txt[/B][/COLOR] ó [COLOR violet][B]Lista-proxies.zip[/B][/COLOR]'
+        txt += '       en la carpeta por defecto del Add-On [COLOR goldenrod][B].../kodi/userdata/addon_data/plugin.video.balandro/[/B][/COLOR][CR]'
+
+        txt += '       [COLOR yellowgreen][B]opcionalmente puede ubicarlo allí, ó donde desee, mediante un explorador de archivos.[/B][/COLOR]'
+
+        txt += '[CR][CR]    - [COLOR palegreen]Procedimiento:[/COLOR][CR]'
+        txt += '       Descargar desde Adjuntos en el Foro [COLOR violet][B]Lista-proxies-??.zip[/B][/COLOR] y[CR]'
+        txt += '      [COLOR darkcyan][B]Opcionalmente[/B][/COLOR] descomprimirlo donde le interese.[CR]'
+
+        txt += '       Durante el proceso de obtención de Proxies, se solicitará, la ubicación del fichero[CR]'
+        txt += '       [COLOR gold][B]Lista-proxies-??.txt[/B][/COLOR] ó [COLOR violet][B]Lista-proxies-??.zip[/B][/COLOR]'
 
     txt += '[CR][CR] - [COLOR yellow][B]Información:[/B][/COLOR][CR]'
 
-    txt += '     Esta lista al parecer tiene mayor estabilidad y una caducidad más longeva,[CR]'
-    txt += '     es cuestión de ir probando, cuando no se obtengan proxies, por el método automático ó habitual.[CR]'
-
-    txt += '[CR]     Si generaís vuestra lista personalizada, seguir la estructura de 1 proxy por línea,[CR]'
-    txt += '     Ver la composición en el fichero adjunto, una vez descomprimido.'
+    txt += '     Esta listas al parecer tiene mayor estabilidad y una caducidad más longeva,[CR]'
+    txt += '     es cuestión de ir probando, cuando no se obtengan proxies, por el método automático ó habitual.'
 
     platformtools.dialog_textviewer('Información Gestión Fichero Lista-Proxies.txt', txt)
 
@@ -5648,7 +5961,8 @@ def show_msgfixed(item):
             ('19 - [COLOR yellow][B]ResolveUrl Dependencias[/B][/COLOR]'),
             ('20 - [COLOR yellow][B]Fuentes Especiales[/B][/COLOR]'),
             ('21 - [COLOR yellow][B]Contacto[/B][/COLOR]'),
-            ('22 - [COLOR yellow][B]Créditos[/B][/COLOR]')
+            ('22 - [COLOR yellow][B]Créditos[/B][/COLOR]'),
+            ('23 - [COLOR yellow][B]Información Canal HdFull[/B][/COLOR]')
             ]
 
     txt = ''
@@ -5773,7 +6087,14 @@ def show_log(item):
         return
 
     size = filetools.getsize(file)
-    if size > 999999: platformtools.dialog_notification(config.__addon_name, '[B][COLOR %s]Cargando fichero log[/COLOR][/B]' % color_infor)
+
+    if size > 999999:
+        platformtools.dialog_notification(config.__addon_name, '[B][COLOR %s]Fichero Log Demasiado Grande[/COLOR][/B]' % color_exec)
+        return
+
+    platformtools.dialog_notification(config.__addon_name + '  Tamaño Log: ' + str(size), '[B][COLOR %s]Cargando fichero log[/COLOR][/B]' % color_infor)
+
+    xbmc.sleep(2000)
 
     txt = ''
 
@@ -6035,15 +6356,16 @@ def show_help_domains(item):
 	            txt += '[CR]  [B][COLOR cyan]Actualmente Tiene[/COLOR] [COLOR red]Proxies Configurados[/COLOR][/B][CR]'
 
             txt += '[CR][COLOR chocolate][B]Para conocer el Dominio Vigente:[/COLOR][/B][CR]'
-            txt += '  Acceda a través de un Navegador de Internet a [B][COLOR greenyellow]donproxies.com[/B][/COLOR][CR]'
-            txt += '  ó bien acceda a su Telegram [B][COLOR greenyellow]t.me/DonTorrent[/COLOR][/B][CR][CR]'
+            txt += '  Acceda a través de un Navegador de Internet a [B][COLOR greenyellow]privtr.ee/@DonTorrent[/B][/COLOR][CR]'
+            txt += '  ó bien acceda a su X [B][COLOR greenyellow]x.com/DonTorrent[/COLOR][/B][CR][CR]'
 
         elif item.category == 'HdFull':
             if config.get_setting('channel_hdfull_proxies', default=''):
 	            txt += '[CR]  [B][COLOR cyan]Actualmente Tiene[/COLOR] [COLOR red]Proxies Configurados[/COLOR][/B][CR]'
  
             txt += '[CR][COLOR chocolate][B]Para conocer los Dominios Vigentes:[/COLOR][/B][CR]'
-            txt += '  Acceda a través de un Navegador de Internet a [B][COLOR greenyellow]dominioshdfull.com  ó  x.com/hdfulloficial[/COLOR][/B]'
+            txt += '  Acceda a través de un Navegador de Internet a [B][COLOR greenyellow]dominioshdfull.com[/B][/COLOR][CR]'
+            txt += '  ó bien acceda a su X [B][COLOR greenyellow]x.com/HDFulloficial[/COLOR][/B]'
 
             txt += '  [CR][CR]Dispone de varios Dominios en [B][COLOR yellowgreen]Configurar dominio a usar[/B][/COLOR] que son [B][COLOR goldenrod]Clones[/COLOR][/B]:[CR]'
             txt += '   [B][COLOR yellow]Puede Asociar Cualquiera[/COLOR][/B] de ellos,[CR]'
@@ -6086,7 +6408,9 @@ def show_help_domains(item):
 
         txt += '  Si el acceso al Dominio, a través de un Navegador de Internet avisase con[CR]'
         txt += '  [COLOR orange][B]Verificando ...[/COLOR] [COLOR orangered]CLOUDFLARE[/B][/COLOR][CR]'
-        txt += '  necesitará obligatoriamente usar [COLOR red][B]Proxies[/B][/COLOR] en el canal.'
+        txt += '  necesitará obligatoriamente usar [COLOR red][B]Proxies[/B][/COLOR] en el canal.[CR]'
+
+        txt += '[CR]  [B][COLOR darkcyan]El Uso de una [/COLOR][COLOR yellowgreen]VPN[/COLOR][COLOR darkcyan] podría saltarse el control del Canal por [/COLOR][COLOR red]CloudFlare[/COLOR][COLOR orangered] Protection[/B][/COLOR]'
 
     platformtools.dialog_textviewer('Gestión Dominios ' + item.category, txt)
 
@@ -6107,11 +6431,7 @@ def show_help_prales(item):
     if item.pral:
         txt += '[B][COLOR gold]Canal Principal del Clon [COLOR yellowgreen]' + item.category + '[/COLOR]:[/B][CR]'
 
-        if item.category == 'DivxATope' or item.category == 'DonTorrent21' or item.category == 'DonTorrentsIn' or item.category == 'EliteDivx' or item.category == 'MejorTorrentApp' or item.category == 'MejorTorrentIn' or item.category == 'ReinvenTorrent' or item.category == 'TomaDivx' or item.category == 'TodoTorrents': txt += '[B][COLOR yellow]DonTorrents[/COLOR][/B]'
-
-        elif item.category == 'DoramasFlixIn' or item.category == 'DoramasFlixIo': txt += '[B][COLOR yellow]DoramasFlix[/COLOR][/B]'
-
-        elif item.category == 'GatoTv': txt += '[B][COLOR yellow]SeriesGato[/COLOR][/B]'
+        if item.category == 'DoramasFlixIn' or item.category == 'DoramasFlixIo': txt += '[B][COLOR yellow]DoramasFlix[/COLOR][/B]'
 
         elif item.category == 'MegaDedeOficial': txt += '[B][COLOR yellow]EntrePeliculasySeries[/COLOR][/B]'
 
@@ -6131,42 +6451,15 @@ def show_help_prales(item):
                 if config.get_setting('channel_dontorrents_proxies', default=''):
 	                txt += '[CR]  [B][COLOR cyan]Actualmente Tiene[/COLOR] [COLOR red]Proxies Configurados[/COLOR][/B][CR][CR]'
 
-                datos = channeltools.get_channel_parameters('divxatope')
-                if datos['active']: txt += '   [B][COLOR yellow]DivxATope[/COLOR][/B][CR]'
-
-                datos = channeltools.get_channel_parameters('dontorrent21')
-                if datos['active']: txt += '   [B][COLOR yellow]DonTorrent21[/COLOR][/B][CR]'
-
-                datos = channeltools.get_channel_parameters('dontorrentsin')
-                if datos['active']: txt += '   [B][COLOR yellow]DonTorrentsIn[/COLOR][/B][CR]'
-
-                datos = channeltools.get_channel_parameters('elitedivx')
-                if datos['active']: txt += '   [B][COLOR yellow]EliteDivx[/COLOR][/B][CR]'
-
-                datos = channeltools.get_channel_parameters('mejortorrentapp')
-                if datos['active']: txt += '   [B][COLOR yellow]MejorTorrentApp[/COLOR][/B][CR]'
-
-                datos = channeltools.get_channel_parameters('mejortorrentin')
-                if datos['active']: txt += '   [B][COLOR yellow]MejorTorrentIn[/COLOR][/B][CR]'
-
-                datos = channeltools.get_channel_parameters('reinventorrent')
-                if datos['active']: txt += '   [B][COLOR yellow]ReinvenTorrent[/COLOR][/B][CR]'
-
-                datos = channeltools.get_channel_parameters('todotorrents')
-                if datos['active']: txt += '   [B][COLOR yellow]TodoTorrents[/COLOR][/B][CR]'
-
-                datos = channeltools.get_channel_parameters('tomadivx')
-                if datos['active']: txt += '   [B][COLOR yellow]TomaDivx[/COLOR][/B][CR]'
-
         elif item.category == 'DoramasFlix':
             datos = channeltools.get_channel_parameters(item.category.lower())
 
             if datos['active']:
                 datos = channeltools.get_channel_parameters('doramasflixin')
-                if datos['active']: txt += '   [B][COLOR yellow]DoramasFlixIn[/COLOR][/B][CR]'
+                if datos['active']: txt += '[B]   [COLOR yellow]DoramasFlixIn[/COLOR][/B][CR]'
 
                 datos = channeltools.get_channel_parameters('doramasflixio')
-                if datos['active']: txt += '   [B][COLOR yellow]DoramasFlixIo[/COLOR][/B][CR]'
+                if datos['active']: txt += '[B]   [COLOR yellow]DoramasFlixIo[/COLOR][/B][CR]'
 
         elif item.category == 'EntrePeliculasySeries':
             datos = channeltools.get_channel_parameters(item.category.lower())
@@ -6175,10 +6468,10 @@ def show_help_prales(item):
 	                txt += '[CR]  [B][COLOR cyan]Actualmente Tiene[/COLOR] [COLOR red]Proxies Configurados[/COLOR][/B][CR][CR]'
 
                 datos = channeltools.get_channel_parameters('megadedeoficial')
-                if datos['active']: txt += '   [B][COLOR yellow]MegaDedeOfical[/COLOR][/B][CR]'
+                if datos['active']: txt += '[B]   [COLOR yellow]MegaDedeOfical[/COLOR][/B][CR]'
 
                 datos = channeltools.get_channel_parameters('pelisgratishd')
-                if datos['active']: txt += '   [B][COLOR yellow]PelisGratisHd[/COLOR][/B][CR]'
+                if datos['active']: txt += '[B]   [COLOR yellow]PelisGratisHd[/COLOR][/B][CR]'
 
         elif item.category == 'HomeCine':
             datos = channeltools.get_channel_parameters(item.category.lower())
@@ -6187,10 +6480,10 @@ def show_help_prales(item):
 	                 txt += '[CR]  [B][COLOR cyan]Actualmente Tiene[/COLOR] [COLOR red]Proxies Configurados[/COLOR][/B][CR][CR]'
 
                 datos = channeltools.get_channel_parameters('pelispediais')
-                if datos['active']: txt += '   [B][COLOR yellow]PelisPediaIs[/COLOR][/B][CR]'
+                if datos['active']: txt += '[B]   [COLOR yellow]PelisPediaIs[/COLOR][/B][CR]'
 
                 datos = channeltools.get_channel_parameters('seriesmetron')
-                if datos['active']: txt += '   [B][COLOR yellow]SeriesMetroN[/COLOR][/B][CR]'
+                if datos['active']: txt += '[B]   [COLOR yellow]SeriesMetroN[/COLOR][/B][CR]'
 
         elif item.category == 'MundoDonghua':
             datos = channeltools.get_channel_parameters(item.category.lower())
@@ -6199,16 +6492,7 @@ def show_help_prales(item):
 	                txt += '[CR]  [B][COLOR cyan]Actualmente Tiene[/COLOR] [COLOR red]Proxies Configurados[/COLOR][/B][CR][CR]'
 
                 datos = channeltools.get_channel_parameters('mundodonghuaxyz')
-                if datos['active']: txt += '   [B][COLOR yellow]MundoDonghuaXyz[/COLOR][/B][CR]'
-
-        elif item.category == 'SeriesGato':
-            datos = channeltools.get_channel_parameters(item.category.lower())
-            if datos['active']:
-                if config.get_setting('channel_seriesgato_proxies', default=''):
-	                 txt += '[CR]  [B][COLOR cyan]Actualmente Tiene[/COLOR] [COLOR red]Proxies Configurados[/COLOR][/B][CR][CR]'
-
-                datos = channeltools.get_channel_parameters('gatotv')
-                if datos['active']: txt += '   [B][COLOR yellow]GatoTv[/COLOR][/B][CR]'
+                if datos['active']: txt += '[B]   [COLOR yellow]MundoDonghuaXyz[/COLOR][/B][CR]'
 
         elif item.category == 'SeriesKao':
             datos = channeltools.get_channel_parameters(item.category.lower())
@@ -6217,8 +6501,7 @@ def show_help_prales(item):
 	                txt += '[CR]  [B][COLOR cyan]Actualmente Tiene[/COLOR] [COLOR red]Proxies Configurados[/COLOR][/B][CR][CR]'
 
                 datos = channeltools.get_channel_parameters('pelisplushdnz')
-                if datos['active']: txt += '   [B][COLOR yellow]PelisPlusHdNz[/COLOR][/B][CR]'
-
+                if datos['active']: txt += '[B]   [COLOR yellow]PelisPlusHdNz[/COLOR][/B][CR]'
 
     if item.pral:
         if not txt:
@@ -6420,6 +6703,14 @@ def show_torrents_parameters(item):
 def show_help_search(item):
     txt = ''
 
+    if config.get_setting('search_plslinks', default=True):
+        txt += '[CR]Tiene la [B][COLOR yellow]Opción[/COLOR][/B] de búsquedas en [COLOR palegreen][B]Players Extras a Través de IMDB Pls:[/B][/COLOR]'
+
+        txt += '[COLOR yellow][B]  Activado[/B][/COLOR]'
+        txt += '  [CR]  Canales Que [COLOR red][B]NO[/B][/COLOR] Intervien: Los Exclusivos de [B][COLOR limegreen]Novelas[/COLOR][/B], [COLOR springgreen][B]Animes[/B][/COLOR] y [COLOR orange][B]Adultos[/B][/COLOR]'
+
+        txt += '[CR][CR]'
+
     if not config.get_setting('search_extra_main', default=False) and not config.get_setting('channels_link_pyse', default=False):
         txt += '[COLOR gold][B]Por Defecto[/B][/COLOR]:[CR]'
         txt += ' Está [COLOR coral][B]Des-Habilitada[/B][/COLOR] la opción del Menú principal y Sub-Menús [B][COLOR violet]Búsquedas Especiales (Listas TMDB, etc.)[/COLOR][/B][CR][CR]'
@@ -6451,11 +6742,21 @@ def show_help_parameters_search(item):
     if config.get_setting('mnu_simple', default=False):
         txt = '[CR] - Opera con el Menú [B][COLOR crimson]SIMPLIFICADO[/COLOR][/B][CR]'
         txt += '    - No Se Buscará en los canales [B][I][COLOR plum]Inestables[/COLOR][/I][/B][CR]'
-        txt += '    - No Se Buscará en los canales [B][I][COLOR darkgoldenrod]Problemáticos[/COLOR][/I][/B][CR][CR]'
+        txt += '    - No Se Buscará en los canales [B][I][COLOR darkgoldenrod]Problemáticos[/COLOR][/I][/B][CR]'
 
-    else: txt = 'Los canales que tenga marcados como [B][COLOR cyan]Desactivados[/COLOR][/B] nunca intervendrán en las búsquedas[CR][CR]'
+    else: txt = 'Los canales que tenga marcados como [B][COLOR cyan]Desactivados[/COLOR][/B] nunca intervendrán en las búsquedas[CR]'
 
-    txt += ' - [B][COLOR yellow]Opciones[/COLOR][/B] de busquedas en los Canales:[CR]'
+    txt += '[CR] - [B][COLOR yellow]Opción[/COLOR][/B] búsquedas de [COLOR palegreen][B]Players Extras a Través de IMDB Pls:[/B][/COLOR]'
+
+    if config.get_setting('search_plslinks', default=True):
+        txt += '[COLOR yellow][B]  Activado[/B][/COLOR]'
+    else:
+        txt += '[COLOR yellow][B]  Des-Activado[/B][/COLOR]'
+
+    if config.get_setting('search_plslinks', default=True):
+       txt += '  [CR]    Canales Que [COLOR red][B]NO[/B][/COLOR] Intervien: Los Exclusivos de [B][COLOR limegreen]Novelas[/COLOR][/B], [COLOR springgreen][B]Animes[/B][/COLOR] y [COLOR orange][B]Adultos[/B][/COLOR]'
+
+    txt += '[CR][CR] - [B][COLOR yellow]Opciones[/COLOR][/B] de búsquedas en los Canales:[CR]'
 
     if config.get_setting('channels_link_main', default=True):
         txt += '    - Tiene Activado Buscar Canales con [COLOR yellow][B]Películas y/ó Series[/B][/COLOR][CR]'
@@ -6499,6 +6800,8 @@ def show_help_parameters_search(item):
         else:
             txt += '    - Tiene [B][COLOR yellowgreen]Des-Activado[/B][/COLOR] buscar [COLOR orange][B]+18 Vídeo[/B][/COLOR][CR]'
 
+    txt += '[CR] - [B][COLOR yellow]Opciones[/COLOR][/B] de búsquedas Especiales:[CR]'
+
     if config.get_setting('search_extra_trailers', default=False):
         txt += '    - Tiene Activado en Sub-Menús buscar [COLOR darkgoldenrod][B]Tráiler[/B][/COLOR][CR]'
     else:
@@ -6523,7 +6826,7 @@ def show_help_parameters_search(item):
         else:
             txt += '    - Tiene [B][COLOR yellowgreen]Des-Activado[/B][/COLOR] las [COLOR greenyellow][B]Búsquedas Especiales[/B][/COLOR][CR]'
 
-    txt += '[CR] - [B][COLOR gold]Canales[/COLOR][/B] que [B][COLOR chartreuse]Nunca[/COLOR][/B] intervienen en las busquedas:'
+    txt += '[CR] - [B][COLOR gold]Canales[/COLOR][/B] que [B][COLOR chartreuse]Nunca[/COLOR][/B] intervienen en las búsquedas:'
 
     if con_incidencias:
         txt += '[CR][COLOR tan][B]    Hay Canales Con Incidencias[/COLOR] [COLOR darkorange]vea Últimos Cambios de Dominios en la Ayuda[/B][/COLOR][CR]'
@@ -6539,7 +6842,7 @@ def show_help_parameters_search(item):
     if config.get_setting('mnu_pelis', default=True): presentar = True
 
     if presentar:
-        txt += '[CR][COLOR deepskyblue][B]    Películas:[/B][/COLOR] CineDeAntes, CineLibreOnline, CineMatteFlix, SigloXX, Tráilers'
+        txt += '[CR][COLOR deepskyblue][B]    Películas:[/B][/COLOR] CineDeAntes, CineLibreOnline, CineMatteFlix, SigloXX, Tráilers, ZonaHindi'
 
     presentar = False
     if config.get_setting('mnu_documentales', default=True): presentar = True
@@ -6551,11 +6854,11 @@ def show_help_parameters_search(item):
     if config.get_setting('mnu_series', default=True): presentar = True
 
     if presentar:
-        txt += '[CR][COLOR hotpink][B]    Series:[/B][/COLOR] SeriesBiblicas, TvSeries'
+        txt += '[CR][COLOR hotpink][B]    Series:[/B][/COLOR] TvSeries'
 
-    if not config.get_setting('mnu_documentales', default=True): txt += '[CR][CR] - Los canales de [B][COLOR cyan]Documentales[/COLOR][/B] jamás intervendrán en las busquedas'
+    if not config.get_setting('mnu_documentales', default=True): txt += '[CR][CR] - Los canales de [B][COLOR cyan]Documentales[/COLOR][/B] jamás intervendrán en las búsquedas'
 
-    txt += '[CR][CR] - Qué canales [B][COLOR chartreuse]Nunca[/B][/COLOR] intervendrán en las busquedas de [COLOR gold][B]Peliculas, Series y/ó Documentales[/B][/COLOR]:'
+    txt += '[CR][CR] - Qué canales [B][COLOR chartreuse]Nunca[/B][/COLOR] intervendrán en las búsquedas de [COLOR gold][B]Peliculas, Series y/ó Documentales[/B][/COLOR]:'
 
     if not search_no_accesibles:
         if no_accesibles:
@@ -6828,10 +7131,10 @@ def show_help_ins_inputstream(item):
 
     txt = 'Los Add-Ons [COLOR fuchsia][B]InputStream Adaptive[/B][/COLOR] e [COLOR fuchsia][B]InputStream Ffmpegdirect[/B][/COLOR][CR]'
     txt += '  puede obtenerlos a través del Repositorio de su Media Center Kodi:[CR]'
-    txt += '  [COLOR cyan][B]Git-Hub Add-On Repository[/B][/COLOR][CR][CR]'
+    txt += '[B]  [COLOR cyan]Git-Hub Add-On Repository[/B][/COLOR][CR][CR]'
 
     txt += 'ó bien accediendo a los [COLOR chocolate][B]Ajustes[/B][/COLOR] de su [COLOR pink][B]Media Center Kodi[/B][/COLOR]:[CR]'
-    txt += '  [COLOR limegreen][B]Add-ons[/B][/COLOR] Tecleando en la opción [COLOR yellow][B]Buscar[/B][/COLOR]:  [COLOR goldenrod]inputstream[/COLOR][CR]'
+    txt += '[B]  [COLOR limegreen]Add-ons[/B][/COLOR] Tecleando en la opción [COLOR yellow][B]Buscar[/B][/COLOR]:  [COLOR goldenrod]inputstream[/COLOR][CR]'
 
     platformtools.dialog_textviewer('Dónde obtener los Add-Ons Inputstream Adaptive y/ó Inputstream Ffmpegdirect', txt)
 
@@ -6988,7 +7291,7 @@ def show_help_vias(item):
 
         if 'No instalado' in tex_mr:
             txt += 'Compruebe las [COLOR chartreuse][B]Dependencias[/B][/COLOR] de [COLOR fuchsia][B]ResolveUrl[/B][/COLOR] en:[CR]'
-            txt += '  [COLOR yellow][B]Su Media Center, Ajustes, Sistema, Add-Ons, Gestionar Dependencias,[/B][/COLOR] ResolveURL, DEPENDENCIAS'
+            txt += '[B]  [COLOR yellow]Su Media Center, Ajustes, Sistema, Add-Ons, Gestionar Dependencias,[/B][/COLOR] ResolveURL, DEPENDENCIAS'
 
             platformtools.dialog_textviewer('Script Elementum', txt)
             return
@@ -7008,6 +7311,10 @@ def show_help_vias(item):
         txt += ' - [COLOR fuchsia][B]Youtube[/B][/COLOR]' + '[COLOR yellowgreen][B] ' + tex_yt + '[/B][/COLOR][CR]'
 
         if not 'No instalado' in tex_yt:
+            txt += '[CR][COLOR yellow][B]Si los Vídeos se Paran y/ó el Audio Distorsiona:[/B][/COLOR]'
+            txt += '[CR]Acceder a los [COLOR goldenrod][B]Ajustes[/B][/COLOR] de Youtube, Categoría [COLOR gold][B]General[/B][/COLOR]'
+            txt += '[CR]Desactivar la Opción [COLOR cyan][B]MPEG-DASH[/B][/COLOR] para vídeos.[CR]'
+
             platformtools.dialog_textviewer('Add-On YouTube', txt)
             return
 
@@ -7125,7 +7432,7 @@ def show_help_elementum(item):
     txt = '*) Al ser su Media Center una versión posterior a [COLOR gold][B]18.x[/COLOR][/B] y si [COLOR yellow][B]NO[/B][/COLOR] opera bajo el sistema operativo [COLOR gold][B]Windows[/COLOR][/B], en determinadas ocasiones, puede fallar la Reproducción, a través de este Motor Torrent.'
 
     txt += '[CR][CR]*) Ejemplo: si esta operando bajo [COLOR yellow][B]Android[/B][/COLOR] y su versión de [COLOR gold][B]Kodi[/B][/COLOR] es superior a [COLOR gold][B]18.x[/B][/COLOR][CR]'
-    txt += '    Podría necesitar un [COLOR darkorange][B]Media Center Especial Modificado para ello.[/B][/COLOR]'
+    txt += '[B]    Podría necesitar un [COLOR darkorange]Media Center Especial Modificado para ello.[/B][/COLOR]'
 
     txt += '[CR][CR]*) Localize tutoriales en [COLOR cyan][B]YouTube[/B][/COLOR], para obtener información al respecto.'
 
@@ -7393,13 +7700,6 @@ def show_test(item):
 
     tex_dom = ''
 
-    datos = channeltools.get_channel_parameters('animeonline')
-    if datos['active']:
-        animeonline_dominio = config.get_setting('channel_animeonline_dominio', default='')
-        if animeonline_dominio:
-           if tex_dom: tex_dom = tex_dom + '   AnimeOnline: ' + animeonline_dominio + '[CR]'
-           else: tex_dom = '[CR]   AnimeOnline: ' + animeonline_dominio + '[CR]'
-
     datos = channeltools.get_channel_parameters('animeyt')
     if datos['active']:
         animeyt_dominio = config.get_setting('channel_animeyt_dominio', default='')
@@ -7442,13 +7742,6 @@ def show_test(item):
            if tex_dom: tex_dom = tex_dom + '   Cuevana3Pro: ' + cuevana3pro_dominio + '[CR]'
            else: tex_dom = '[CR]   CuevanaPro: ' + cuevana3pro_dominio + '[CR]'
 
-    datos = channeltools.get_channel_parameters('divxatope')
-    if datos['active']:
-        divxatope_dominio = config.get_setting('channel_divxatope_dominio', default='')
-        if divxatope_dominio:
-           if tex_dom: tex_dom = tex_dom + '   DivxATope: ' + divxatope_dominio + '[CR]'
-           else: tex_dom = '[CR]   DivxATope: ' + divxatope_dominio + '[CR]'
-
     datos = channeltools.get_channel_parameters('divxtotal')
     if datos['active']:
         divxtotal_dominio = config.get_setting('channel_divxtotal_dominio', default='')
@@ -7463,26 +7756,12 @@ def show_test(item):
            if tex_dom: tex_dom = tex_dom + '   DonTorrents: ' + dontorrents_dominio + '[CR]'
            else: tex_dom = '[CR]   DonTorrents: ' + dontorrents_dominio + '[CR]'
 
-    datos = channeltools.get_channel_parameters('dontorrentsin')
-    if datos['active']:
-        dontorrentsin_dominio = config.get_setting('channel_dontorrentsin_dominio', default='')
-        if dontorrentsin_dominio:
-           if tex_dom: tex_dom = tex_dom + '   DonTorrentsIn: ' + dontorrentsin_dominio + '[CR]'
-           else: tex_dom = '[CR]   DonTorrentsIn: ' + dontorrentsin_dominio + '[CR]'
-
     datos = channeltools.get_channel_parameters('elifilms')
     if datos['active']:
         elifilms_dominio = config.get_setting('channel_elifilms_dominio', default='')
         if elifilms_dominio:
            if tex_dom: tex_dom = tex_dom + '   EliFilms: ' + elifilms_dominio + '[CR]'
            else: tex_dom = '[CR]   EliFilms: ' + elifilms_dominio + '[CR]'
-
-    datos = channeltools.get_channel_parameters('elitedivx')
-    if datos['active']:
-        elitedivx_dominio = config.get_setting('channel_elitedivx_dominio', default='')
-        if elitedivx_dominio:
-           if tex_dom: tex_dom = tex_dom + '   EliteDivx: ' + elitedivx_dominio + '[CR]'
-           else: tex_dom = '[CR]   EliteDivx: ' + elitedivx_dominio + '[CR]'
 
     datos = channeltools.get_channel_parameters('elitetorrent')
     if datos['active']:
@@ -7553,6 +7832,13 @@ def show_test(item):
         if peliculaspro_dominio:
            if tex_dom: tex_dom = tex_dom + '   PeliculasPro: ' + peliculaspro_dominio + '[CR]'
            else: tex_dom = '[CR]   PeliculasPro: ' + peliculaspro_dominio + '[CR]'
+
+    datos = channeltools.get_channel_parameters('pelisflix')
+    if datos['active']:
+        pelisflix_dominio = config.get_setting('channel_pelisflix_dominio', default='')
+        if pelisflix_dominio:
+           if tex_dom: tex_dom = tex_dom + '   PelisFlix: ' + pelisflix_dominio + '[CR]'
+           else: tex_dom = '[CR]   PelisFlix: ' + pelisflix_dominio + '[CR]'
 
     datos = channeltools.get_channel_parameters('pelisforte')
     if datos['active']:
@@ -7630,13 +7916,6 @@ def show_test(item):
         if subtorrents_dominio:
            if tex_dom: tex_dom = tex_dom + '   SubTorrents: ' + subtorrents_dominio + '[CR]'
            else: tex_dom = '[CR]   SubTorrents: ' + subtorrents_dominio + '[CR]'
-
-    datos = channeltools.get_channel_parameters('todotorrents')
-    if datos['active']:
-        todotorrents_dominio = config.get_setting('channel_todotorrents_dominio', default='')
-        if todotorrents_dominio:
-           if tex_dom: tex_dom = tex_dom + '   TodoTorrents: ' + todotorrents_dominio + '[CR]'
-           else: tex_dom = '[CR]   TodoTorrents: ' + todotorrents_dominio + '[CR]'
 
     datos = channeltools.get_channel_parameters('zonaleros')
     if datos['active']:
@@ -8257,6 +8536,9 @@ def show_last_fix(item):
         except: pass
 
     if txt:
+        num_version = scrapertools.find_single_match(txt, '"addon_version": "(.*?)"')
+        num_fix = scrapertools.find_single_match(txt, '"fix_version":(.*?),').strip()
+
         tot_txt = re.sub(r'\n|\r|\t|\s{2}|&nbsp;', '', txt)
 
         blk_channels = scrapertools.find_single_match(tot_txt, '"channels":(.*?)]')
@@ -8286,19 +8568,19 @@ def show_last_fix(item):
         txt = txt.replace('{', '').replace('}', '').replace('[', '').replace(']', '').replace(',', '').replace('"', '').replace("'", '').strip()
 
         txt = txt.replace('addon_version:', '[COLOR cyan][B]Version:[/B][/COLOR]')
-        txt = txt.replace('files:', '[COLOR yellowgreen][B]Archivos:[/B][/COLOR]')
+        txt = txt.replace('files:', '[COLOR yellowgreen][B]  Archivos:[/B][/COLOR]')
 
-        txt = txt.replace('channels:', '[COLOR yellow][B]Canales:[/B][/COLOR]')
-        txt = txt.replace('core:', '[COLOR yellow][B]Core:[/B][/COLOR]')
-        txt = txt.replace('lib:', '[COLOR yellow][B]Lib:[/B][/COLOR]')
-        txt = txt.replace('modules:', '[COLOR yellow][B]Modules:[/B][/COLOR]')
-        txt = txt.replace('platformcode:', '[COLOR yellow][B]Platformcode:[/B][/COLOR]')
-        txt = txt.replace('resources:', '[COLOR yellow][B]Resources:[/B][/COLOR]')
-        txt = txt.replace('root dir:', '[COLOR yellow][B]Root:[/B][/COLOR]')
-        txt = txt.replace('servers:', '[COLOR yellow][B]Servidores:[/B][/COLOR]')
+        txt = txt.replace('channels:', '[COLOR yellow][B]    Canales:[/B][/COLOR]')
+        txt = txt.replace('core:', '[COLOR yellow][B]    Core:[/B][/COLOR]')
+        txt = txt.replace('lib:', '[COLOR yellow][B]    Lib:[/B][/COLOR]')
+        txt = txt.replace('modules:', '[COLOR yellow][B]    Modules:[/B][/COLOR]')
+        txt = txt.replace('platformcode:', '[COLOR yellow][B]    Platformcode:[/B][/COLOR]')
+        txt = txt.replace('resources:', '[COLOR yellow][B]    Resources:[/B][/COLOR]')
+        txt = txt.replace('root dir:', '[COLOR yellow][B]    Root:[/B][/COLOR]')
+        txt = txt.replace('servers:', '[COLOR yellow][B]    Servidores:[/B][/COLOR]')
 
-        txt = txt.replace('fix_version:', '[COLOR yellowgreen][B]Fichero Fix:[/B][/COLOR][CR]    [COLOR cyan][B]   Numero de Fix: [/B][/COLOR]')
-        txt = txt.replace('hash:', '[COLOR slateblue][B]   Control Hash:    [/B][/COLOR]')
+        txt = txt.replace('fix_version:', '[COLOR yellowgreen][B]  Fichero Fix:[/B][/COLOR][CR]    [COLOR cyan][B]    Numero de Fix: [/B][/COLOR]')
+        txt = txt.replace('hash:', '[COLOR slateblue][B]    Control Hash:    [/B][/COLOR]')
 
         tot_channels = len(tot_channels)
         tot_core = len(tot_core)
@@ -8313,7 +8595,7 @@ def show_last_fix(item):
 
         txt += '[CR][COLOR yellow][B]       Total Ficheros:  [/B][/COLOR]' + str(tot_files)
 
-        platformtools.dialog_textviewer('Información del último Fix instalado', txt)
+        platformtools.dialog_textviewer('Información del último Fix Instalado ' + str(num_version) + '-Fix' + str(num_fix), txt)
 
 
 def show_sets(item):
@@ -8746,3 +9028,54 @@ def folders_size(directory):
             except: pass
 
     return tot_dirs, tot_fils, tot_size
+
+
+def filtrar_servidores(item):
+    logger.info()
+
+    txt = ''
+
+    filter_srv = item.filter_srv
+
+    if not config.get_setting(filter_srv, default= ''):
+        platformtools.dialog_notification(config.__addon_name, '[B][COLOR %s]Sin servidores de este tipo[/B][/COLOR]' % color_adver)
+        return
+
+    servers_filters = config.get_setting(filter_srv, default= '').strip()
+
+    if not servers_filters.endswith(","): servers_filters = servers_filters + ','
+
+    servers = scrapertools.find_multiple_matches(servers_filters, "(.*?),")
+
+    for server in servers:
+        server_id = server.lower().strip()
+
+        server_json = server_id + '.json'
+        filename_json = os.path.join(config.get_runtime_path(), 'servers', server_json)
+
+        try:
+            data = filetools.read(filename_json)
+            dict_server = jsontools.load(data)
+        except:
+            continue
+
+        try:
+            if dict_server['active'] == False:
+                txt += '[COLOR gold][B]' + server_id + '[/COLOR]  ' + '[COLOR cyan][I]Servidor Desactivado[/B][/I][/COLOR][CR]'
+            else:
+                txt += '[COLOR gold][B]' + server_id + '[/B][/COLOR][CR]'
+        except:
+            txt += '[COLOR gold][B]' + server_id + '[/COLOR]  ' + '[COLOR red]Servidor Inexistente[/B][/COLOR][CR]'
+
+    try:
+        with open(os.path.join(file_sets), 'r') as f:txt=f.read(); f.close()
+    except:
+        try: txt = open(os.path.join(file_sets), encoding="utf8").read()
+        except: pass
+
+    cab = 'Servidores Descartados'
+
+    if filter_srv == 'servers_preferred': cab = 'Servidores Preferidos'
+    elif filter_srv == 'servers_unfavored': cab = 'Servidores como Última Opción'
+
+    if txt: platformtools.dialog_textviewer(cab, txt)

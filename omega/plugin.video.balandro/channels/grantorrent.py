@@ -9,7 +9,9 @@ import re, os
 
 from platformcode import config, logger, platformtools
 from core.item import Item
-from core import httptools, scrapertools, tmdb
+from core import httptools, scrapertools, servertools, tmdb
+
+from lib import serverpls
 
 from lib import decrypters
 
@@ -179,8 +181,8 @@ def mainlist_pelis(item):
 
     itemlist.append(item.clone( title = 'Catálogo', action = 'list_all', url = host + 'peliculas/', search_type = 'movie' ))
 
-    itemlist.append(item.clone( title = 'Por género', action = 'generos', search_type = 'movie' ))
     itemlist.append(item.clone( title = 'Por calidad', action = 'calidades', search_type = 'movie' ))
+    itemlist.append(item.clone( title = 'Por género', action = 'generos', search_type = 'movie' ))
 
     return itemlist
 
@@ -276,7 +278,7 @@ def list_all(item):
 
         qlty = scrapertools.find_single_match(match, ' text-center">.*?<span>(.*?)</span>')
 
-        title = title.replace('&#038;', '').strip()
+        title = title.replace('&#038;', '').replace('&#8217;s', "'s").strip()
 
         tipo = 'tvshow' if '/series/' in url else 'movie'
         sufijo = '' if item.search_type != 'all' else tipo
@@ -434,6 +436,32 @@ def findvideos(item):
     logger.info()
     itemlist = []
 
+    ses = 0
+
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
+
     if item.contentType == 'episode':
         itemlist.append(Item( channel = item.channel, action='play', title='', url=item.url, server='torrent',
                               language=item.languages, quality ='Hdtv', contentType='episode' ))
@@ -447,8 +475,15 @@ def findvideos(item):
         if not url.endswith('.torrent'):
             if not '/s.php' in url: continue
 
+        ses += 1
+
         itemlist.append(Item( channel = item.channel, action = 'play', title = '', url = url, server = 'torrent',
                               language = item.languages, quality = item.qualities, quality_num = puntuar_calidad(item.qualities) ))
+
+    if not itemlist:
+        if not ses == 0:
+            platformtools.dialog_notification(config.__addon_name, '[COLOR tan][B]Sin enlaces Soportados[/B][/COLOR]')
+            return
 
     return itemlist
 
@@ -490,6 +525,10 @@ def puntuar_calidad(txt):
 def play(item):
     logger.info()
     itemlist = []
+
+    if not item.server == 'torrent':
+        itemlist.append(item.clone( url = item.url, server = item.server ))
+        return itemlist
 
     if not item.url.endswith('.torrent'):
         host_torrent = host[:-1]

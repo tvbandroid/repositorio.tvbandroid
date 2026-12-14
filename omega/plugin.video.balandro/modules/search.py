@@ -156,6 +156,7 @@ def mainlist(item):
 
     thumb_filmaffinity = os.path.join(config.get_runtime_path(), 'resources', 'media', 'channels', 'thumb', 'filmaffinity.jpg')
     thumb_tmdb = os.path.join(config.get_runtime_path(), 'resources', 'media', 'channels', 'thumb', 'tmdb.jpg')
+    thumb_imdb = os.path.join(config.get_runtime_path(), 'resources', 'media', 'channels', 'thumb', 'imdb.jpg')
 
     item.category = 'Buscar'
 
@@ -182,6 +183,9 @@ def mainlist(item):
     if config.get_setting('mnu_generos', default=True):
         plot = 'Canales con géneros cinematográficos'
         itemlist.append(item.clone( channel='submnuctext', action='submnu_genres', title= '[B]Géneros[/B]', context=context_generos, plot=plot, thumbnail=config.get_thumb('genres'), fanart=fanart, mnupral = 'main', noopc_buscar = True, text_color='thistle' ))
+
+    if config.get_setting('search_plslinks', default=True):
+        itemlist.append(item.clone( channel='tmdblists', action='players_extras', title= '[B]Localizar Players Extras[/B] en [COLOR violet][B]IMDB Pls[/B][/COLOR]', thumbnail=thumb_imdb, plot = 'Buscar Películas y/ó Series en la base de datos de IMDB', text_color='palegreen' ))
 
     titulo = '[B]Búsquedas por Titulo:[/B]'
     if config.get_setting('search_extra_main', default=False) or config.get_setting('channels_link_pyse', default=False): titulo = '[B]Búsquedas por Título en los Canales:[/B]'
@@ -237,11 +241,11 @@ def mainlist(item):
         itemlist.append(item.clone( action='', title= '[B]Búsquedas Especiales:[/B]', folder=False, text_color='yellowgreen' ))
 
         if config.get_setting('search_youtube', default=True):
-            itemlist.append(item.clone( channel='youtubetrailers', action='search', title= ' - [COLOR darksalmon][B]Youtube[/B][/COLOR] ...', thumbnail=config.get_thumb('youtube'), search_special = 'youtube', search_type = 'all' ))
+            itemlist.append(item.clone( channel='youtubetrailers', action='search', title= ' - [COLOR darksalmon][B]Buscar Youtube[/B][/COLOR] ...', thumbnail=config.get_thumb('youtube'), search_special = 'youtube', search_type = 'all' ))
 
         if config.get_setting('mnu_pelis', default=True):
             if config.get_setting('search_extra_trailers', default=False) or config.get_setting('search_trailers', default=False):
-                 itemlist.append(item.clone( channel='trailers', action='search', title= ' - [COLOR darkgoldenrod][B]Tráiler[/B][/COLOR] ...', thumbnail=config.get_thumb('trailers'), plot = 'Indicar el Título de una película para buscar su Tráiler' ))
+                 itemlist.append(item.clone( channel='trailers', action='search', title= ' - [COLOR darkgoldenrod][B]Buscar Tráiler[/B][/COLOR] ...', thumbnail=config.get_thumb('trailers'), plot = 'Indicar el Título de una película para buscar su Tráiler' ))
 
     if not config.get_setting('mnu_simple', default=False):
         if config.get_setting('search_extra_main', default=False) or config.get_setting('channels_link_pyse', default=False):
@@ -272,7 +276,7 @@ def show_infos(item):
 
     itemlist.append(item.clone( channel='helper', action='show_help_bucle', title=' - Las Búsquedas hacen [COLOR yellow][B]Bucle [COLOR yellowgreen](piden de nuevo el texto a buscar)[/COLOR][/B]', thumbnail=config.get_thumb('news') ))
 
-    itemlist.append(item.clone( channel='submnuteam', action='resumen_canales', title= ' - Canales [COLOR gold][B]Resumen y Distribución[/B][/COLOR]', thumbnail=config.get_thumb('stack') ))
+    itemlist.append(item.clone( channel='submnuteam', action='resumen_canales', title= ' - [COLOR gold][B]Resumen y Distribución Canales[/B][/COLOR]', thumbnail=config.get_thumb('stack') ))
 
     itemlist.append(item.clone( channel='helper', action='channels_with_crypto', title= ' - Canales que requieren [COLOR darksalmon][B]Descifrar Enlaces[/B][/COLOR]' ))
 

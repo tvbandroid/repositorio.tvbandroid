@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+from core import urlparse as alfa_urlparse
 from core import httptools
 from core import scrapertools
 from platformcode import logger
@@ -8,11 +9,14 @@ from platformcode import logger
 
 host = "https://xiaoshenke.net/"
 
+kwargs = {'set_tls': True, 'set_tls_min': True, 'retries_cloudflare': 0, 'ignore_response_code': True, 
+          'timeout': 5, 'cf_assistant': False}
+
 def test_video_exists(page_url):
     logger.info("(page_url='%s')" % page_url)
-    global data
-    
-    data = httptools.downloadpage(page_url).data
+    global data, response
+    response = httptools.downloadpage(page_url, **kwargs)
+    data = response.data
     
     if "<h2>WE ARE SORRY</h2>" in data or 'Not Found' in data:
         return False, "[xiaoshenke] El fichero no existe o ha sido borrado"
@@ -37,7 +41,7 @@ def get_video_url(page_url, video_password):
     
     # matches = scrapertools.find_multiple_matches(data, 'res.push\((\d+)')
     for quality in matches:
-        url = "https://xiaoshenke.net/vid/%s/%s" %(id, quality)
-        url += "|Referer=%s" %host
+        url = alfa_urlparse.build_url('https://xiaoshenke.net', u'/vid/{}/{}'.format(id, quality))
+        url = alfa_urlparse.add_url_headers(url, {'Referer': u'{}'.format(host)})
         video_urls.append(["[xiaoshenke] %sp" % quality, url])
     return video_urls

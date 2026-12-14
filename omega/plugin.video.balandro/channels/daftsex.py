@@ -85,16 +85,17 @@ def list_all(item):
             if item.group == 'cats': text_color = 'moccasin'
             else: text_color = 'orange'
 
-            itemlist.append(item.clone( action = 'listas', url = url, title = titulo, thumbnail = thumb, text_color=text_color ))
+            itemlist.append(item.clone( action = 'listas', url=url, title=titulo, thumbnail=thumb, text_color=text_color ))
         else:
-            itemlist.append(item.clone( action = 'findvideos', url = url, title = titulo, thumbnail = thumb, contentType = 'movie', contentTitle = title, contentExtra='adults' ))
+            itemlist.append(item.clone( action = 'findvideos', url=url, title=titulo, thumbnail=thumb,
+                            contentType='movie', contentTitle=title, contentExtra='adults' ))
 
     if itemlist:
         next_page = scrapertools.find_single_match(data, '<div class="pagination">.*?<a class="current">.*?<a href="(.*?)".*?</div>')
 
         if next_page:
             if '/page/' in next_page:
-                itemlist.append(item.clone( title = 'Siguientes ...', url= next_page, action = 'list_all', text_color = 'coral' ))
+                itemlist.append(item.clone( title = 'Siguientes ...', url=next_page, action='list_all', text_color = 'coral' ))
 
     return itemlist
 
@@ -125,14 +126,15 @@ def listas(item):
 
         url = url.replace('/-/', '/video/')
 
-        itemlist.append(item.clone( action = 'findvideos', url = url, title = titulo, thumbnail = thumb, contentType = 'movie', contentTitle = title, contentExtra='adults' ))
+        itemlist.append(item.clone( action = 'findvideos', url=url, title=titulo, thumbnail=thumb,
+                                    contentType = 'movie', contentTitle=title, contentExtra='adults' ))
 
     if itemlist:
         next_page = scrapertools.find_single_match(data, '<div class="pagination">.*?<a class="current">.*?<a href="(.*?)".*?</div>')
 
         if next_page:
             if '/page/' in next_page:
-                itemlist.append(item.clone( title = 'Siguientes ...', url= next_page, action = 'listas', text_color = 'coral' ))
+                itemlist.append(item.clone( title = 'Siguientes ...', url=next_page, action='listas', text_color = 'coral' ))
 
     return itemlist
 
@@ -158,6 +160,11 @@ def findvideos(item):
     for url in matches:
         if 'php?q=' in url: url = url.split('php?q=')
 
+        elif '/embed.php?src=' in url:
+           url = scrapertools.find_single_match(url, '%2Fvideos%2F(.*?)&')
+
+           url = 'https://cloud.playenix.com/videos/' + url
+
         if url:
             if not '.mp4' in url:
                 url_decode = base64.b64decode(url[-1]).decode("utf8")
@@ -168,7 +175,7 @@ def findvideos(item):
             if url:
                 url = url.replace('&#038;', '&')
 
-                itemlist.append(Item( channel = item.channel, action = 'play', server = 'directo', url = url, language = 'Vo' ))
+                itemlist.append(Item( channel = item.channel, action='play', server='directo', url=url, language = 'Vo' ))
 
     return itemlist
 

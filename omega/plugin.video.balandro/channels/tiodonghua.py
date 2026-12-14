@@ -4,7 +4,7 @@ import re
 
 from platformcode import config, logger, platformtools
 from core.item import Item
-from core import httptools, scrapertools, servertools, tmdb
+from core import httptools, scrapertools, servertools, jsontools, tmdb
 
 
 host = 'https://tiodonghua.lat/'
@@ -122,19 +122,23 @@ def mainlist_animes(item):
 
     itemlist.append(item.clone( title = 'Buscar anime ...', action = 'search', search_type = 'all', text_color='springgreen' ))
 
-    itemlist.append(item.clone( title = 'Catálogo', action = 'list_all', url = host + 'donghua/', group = 'donghua', search_type = 'tvshow' )) 
+    itemlist.append(item.clone( title = 'Catálogo', action = 'list_all', url = host + 'explorar', search_type = 'tvshow' )) 
 
-    itemlist.append(item.clone( title = 'Últimos donghuas', action = 'list_last', url = host + 'genero/mundo-donghua/', search_type = 'tvshow', text_color = 'moccasin' ))
+    itemlist.append(item.clone( title = 'Últimos episodios', action = 'last_epis', url = host, search_type = 'tvshow', text_color = 'cyan' ))
 
-    itemlist.append(item.clone( title = 'Episodios', action = 'list_all', url = host + 'episodios/', group = 'last', search_type = 'tvshow' ))
+    itemlist.append(item.clone( title = 'En emisión', action = 'list_all', url = host + 'explorar?status=ongoing', search_type = 'tvshow' )) 
 
-    itemlist.append(item.clone( title = 'Animes', action = 'list_all', url = host + 'genero/animacion/', group = 'donghua', search_type = 'tvshow', text_color = 'springgreen' ))
+    itemlist.append(item.clone( title = 'Finalizados', action = 'list_all', url = host + 'explorar?status=completed', search_type = 'tvshow' )) 
 
-    itemlist.append(item.clone( title = 'Donghuas', action = 'list_all', url = host + 'genero/donghua/', group = 'donghua', search_type = 'tvshow' ))
+    itemlist.append(item.clone( title = 'Más vistos', action = 'list_all', url = host + 'explorar?sort=popular', search_type = 'tvshow' )) 
 
-    itemlist.append(item.clone( title = 'Películas', action = 'list_all', url = host + 'peliculas/', group = 'pelis', search_type = 'movie', text_color = 'deepskyblue' ))
+    itemlist.append(item.clone( title = 'Más valorados', action = 'list_all', url = host + 'explorar?sort=rating', search_type = 'tvshow' )) 
+
+    itemlist.append(item.clone( title = 'Películas', action = 'list_all', url = host + 'peliculas', group = 'pelis', search_type = 'movie', text_color = 'deepskyblue' ))
 
     itemlist.append(item.clone( title = 'Por género', action = 'generos',  search_type = 'tvshow' ))
+
+    itemlist.append(item.clone( title = 'Por año', action = 'anios', search_type = 'tvshow' ))
 
     return itemlist
 
@@ -143,28 +147,36 @@ def generos(item):
     logger.info()
     itemlist = []
 
-    opciones = [
-       ('accion', 'Acción'),
-       ('action-adventure', 'Accion y Aventura'),
-       ('animacion', 'Animación'),
-       ('anime-japones', 'Anime Japonés'),
-       ('artes-marciales', 'Artes Marciales'),
-       ('aventura', 'Aventura'),
-       ('ciencia-ficcion', 'Ciencia Ficción'),
-       ('comedia', 'Comedia'),
-       ('demonios', 'Demonios'),
-       ('drama', 'Drama'),
-       ('fantasia', 'Fantasía'),
-       ('misterio', 'Misterio'),
-       ('musica', 'Música'),
-       ('patreon', 'Patreon'),
-       ('romance', 'Romance'),
-       ('sci-fi-fantasy', 'Sci-Fi & Fantasy'),
-       ('terror', 'Terror')
-    ]
+    data = do_downloadpage(host + 'explorar')
+    data = re.sub(r'\n|\r|\t|\s{2}|&nbsp;', '', data)
 
-    for opc, tit in opciones:
-        itemlist.append(item.clone( title=tit, url = host + 'genero/' + opc + '/', action = 'list_all', group = 'donghua', text_color = 'springgreen' ))
+    bloque = scrapertools.find_single_match(data, '>Géneros(.*?)</div></div></div></div>')
+
+    matches = re.compile('<span>(.*?)</span>').findall(bloque)
+
+    for title in matches:
+        url = host + 'explorar?genres=' + title.lower()
+
+        itemlist.append(item.clone( title = title, action = 'list_all', url=url, text_color='springgreen' ))
+
+    return itemlist
+
+
+def anios(item):
+    logger.info()
+    itemlist = []
+
+    url_anio = host + 'explorar?year='
+
+    from datetime import datetime
+    current_year = int(datetime.today().year)
+
+    for x in range(current_year, 2021, -1):
+        url = url_anio + str(x)
+
+        itemlist.append(item.clone( title = str(x), url = url, action = 'list_all', text_color='springgreen' ))
+
+    itemlist.append(item.clone( title = 'Anteriores', url = host + 'explorar?year=before_2022', action = 'list_all', text_color='springgreen' ))
 
     return itemlist
 
@@ -178,26 +190,18 @@ def list_all(item):
     data = do_downloadpage(item.url)
     data = re.sub(r'\n|\r|\t|\s{2}|&nbsp;', '', data)
 
-    bloque = scrapertools.find_single_match(data, '>Recently added<(.*?)Top Cultivadores<')
-
-    if not bloque: bloque = scrapertools.find_single_match(data, '>Recently added<(.*?)>SALON DE LA FAMA<')
-
-    if not bloque: bloque = data
-
-    matches = scrapertools.find_multiple_matches(bloque, '<article(.*?)</article>')
+    matches = scrapertools.find_multiple_matches(data, '<a class="group flex flex-col cursor-pointer"(.*?)</div></div></a>')
 
     for match in matches:
-        url = scrapertools.find_single_match(match, '<a href="(.*?)"')
+        url = scrapertools.find_single_match(match, 'href="(.*?)"')
 
-        title = scrapertools.find_single_match(match, '<div class="title".*?">(.*?)<br>')
-
-        if not title:  title = scrapertools.find_single_match(match, 'alt="(.*?)"')
+        title = scrapertools.find_single_match(match, 'alt="(.*?)"')
 
         if not url or not title: continue
 
-        if '>Película<' in match: continue
+        thumb = scrapertools.find_single_match(match, 'src="(.*?)"')
 
-        thumb = scrapertools.find_single_match(match, 'data-src="(.*?)"')
+        title = title.replace('Ver', '').replace('Online', '').replace('en HD', '').strip()
 
         title = title.replace('&#8217;s', "'s").replace('&#8211;', '').replace('&#8217;', '').replace('&#8220;', '').replace('&#8221;', '').replace('&#038;', '').strip()
 
@@ -237,8 +241,10 @@ def list_all(item):
         elif 'Temporada 8' in match: season = 8
         elif 'Temporada 9' in match: season = 9
 
+        url = host[:-1] + url
+
         if item.group == 'pelis':
-            if not '/peliculas/' in url: continue
+            if not '/pelicula/' in url: continue
 
             titulo = title
 
@@ -247,45 +253,16 @@ def list_all(item):
             if '- Portada' in titulo: titulo = titulo.split("- Portada")[0]
 
             itemlist.append(item.clone( action = 'findvideos', url = url, title = title, thumbnail = thumb,
-                                            contentType = 'movie', contentTitle = titulo, infoLabels = {'year': year} ))
+                                        contentType = 'movie', contentTitle = titulo, infoLabels = {'year': year} ))
 
-            continue
-
-        elif item.group == 'donghua':
+        else:
             if not '/donghua/' in url: continue
-
-            if '- Portada Oficial' in title: title = title.split("- Portada Oficial")[0]
 
             title = title.replace('Season', '[COLOR tan]Temp.[/COLOR]').replace('Temporada', '[COLOR tan]Temp.[/COLOR]')
 
-            itemlist.append(item.clone( action = 'temporadas', url = url, title = title, thumbnail = thumb, infoLabels={'year': year},
+            itemlist.append(item.clone( action = 'temporadas', url = url, title = title, thumbnail = thumb,
+                                        infoLabels={'year': year},
                                         contentSerieName = SerieName, contentType = 'tvshow', contentSeason = season  ))
-
-            continue
-
-        elif item.group == 'last' or 'Episodio' in title or 'EPISODIO' in title:
-            epi = scrapertools.find_single_match(match, '>Episodio(.*?)</span>').strip()
-            if not epi: epi = scrapertools.find_single_match(match, '>Episodio(.*?)</a>').strip()
-
-            if not epi: epi = scrapertools.find_single_match(url, '-episodio-(.*?)-').strip()
-
-            if '</a>' in epi: epi = epi.split("</a>")[0]
-
-            if not epi: epi = 1
-
-            if epi:
-                SerieName = SerieName.replace(' ' + str(epi), '').strip()
-
-            if '- Portada Oficial' in title: title = title.split("- Portada Oficial")[0]
-
-            titulo = '[COLOR goldenrod]Epis. [/COLOR]' + str(season) + 'x' + str(epi) + ' ' + title
-
-            titulo = titulo.replace('Season', '[COLOR tan]Temp.[/COLOR]').replace('Temporada', '[COLOR tan]Temp.[/COLOR]')
-
-            itemlist.append(item.clone( action='findvideos', url = url, title = titulo, thumbnail = thumb,
-                                        contentSerieName = SerieName, contentType = 'episode', contentSeason = season, contentEpisodeNumber = epi ))
-
-            continue
 
     tmdb.set_infoLabels(itemlist)
 
@@ -293,158 +270,63 @@ def list_all(item):
         next_page = ''
 
         if '<div class="pagination">' in data:
-            next_page = scrapertools.find_single_match(data,'<div class="pagination">.*?<span class="current">.*?ref="(.*?)"')
+            next_page = scrapertools.find_single_match(data, '<div class="pagination">.*?<span class="current">.*?href="(.*?)"')
 
             if next_page:
+                next_page = next_page.replace('&amp;', '&').strip()
+
                 if '/page/' in next_page:
                     itemlist.append(item.clone( title = 'Siguientes ...', action = 'list_all', url = next_page, text_color = 'coral' ))
 
         elif '<div class="hpage">' in data:
             if 'Previous' in data:
-                next_page = scrapertools.find_single_match(data,'<div class="hpage">.*?Previous.*?ref="(.*?)"')
+                next_page = scrapertools.find_single_match(data, '<div class="hpage">.*?Previous.*?href="(.*?)"')
             else:
-                next_page = scrapertools.find_single_match(data,'<div class="hpage">.*?ref="(.*?)"')
+                next_page = scrapertools.find_single_match(data, '<div class="hpage">.*?href="(.*?)"')
 
             if next_page:
+                next_page = next_page.replace('&amp;', '&').strip()
+
                 if '/page/' in next_page:
                     itemlist.append(item.clone( title = 'Siguientes ...', action = 'list_all', url = next_page, text_color = 'coral' ))
 
-        if not next_page:
-            item.page = item.page + 1
+        elif '>Siguiente →<' in data:
+            bloque = scrapertools.find_single_match(data, '<span class="px-3.5 py-2(.*?)</main>')
 
-            data_nonce = do_downloadpage(item.url)
+            next_page = scrapertools.find_single_match(bloque, 'href="(.*?)"')
 
-            _nonce = scrapertools.find_single_match(data_nonce, "const nonce.*?'(.*?)'")
+            if next_page:
+                next_page = next_page.replace('&amp;', '&').strip()
 
-            if _nonce:
-                post = {'action': 'td_tvshows_loadmore', 'nonce': _nonce, 'status': 'completed', 'page': item.page, 'per_page': '12'}
+                if '&page=' in next_page:
+                    next_page = host[:-1] + next_page
 
-                headers = {'Referer': item.url}
-
-                data_more = do_downloadpage(host + 'wp-admin/admin-ajax.php', post = post, headers = headers)
-
-                if data_more:
-                    if '"success":true' in data_more:
-                        itemlist.append(item.clone( title = 'Siguientes ...', action = 'list_more', url = item.url, page = item.page,
-                                                    data_more = data_more, _nonce = _nonce, text_color = 'coral' ))
+                    itemlist.append(item.clone( title = 'Siguientes ...', action = 'list_all', url = next_page, text_color = 'coral' ))
 
     return itemlist
 
 
-def list_more(item):
-    logger.info()
-    itemlist = []
-
-    if not item.page: item.page = 0
-
-    bloque = item.data_more
-
-    bloque = bloque.replace('\\/', '/')
-
-    matches = scrapertools.find_multiple_matches(bloque, '<article(.*?)</article>')
-
-    for match in matches:
-        match = match.replace('=\\', '=').replace('\\"', '/"')
-
-        url = scrapertools.find_single_match(match, '<a href="(.*?)"')
-
-        title = scrapertools.find_single_match(match, '<div class="title".*?">(.*?)<br>')
-
-        if not title:  title = scrapertools.find_single_match(match, 'alt="(.*?)"')
-
-        if not url or not title: continue
-
-        if '>Película<' in match: continue
-
-        thumb = scrapertools.find_single_match(match, 'src="(.*?)"')
-
-        title = title.replace('&#8217;s', "'s").replace('&#8211;', '').replace('&#8217;', '').replace('&#8220;', '').replace('&#8221;', '').replace('&#038;', '').strip()
-
-        year = scrapertools.find_single_match(match, '</h3>.*?<span>.*?,(.*?)</span>')
-        if ',' in year: year = year.split(",")[1].strip()
-
-        if not year: year = '-'
-
-        SerieName = corregir_SerieName(title)
-
-        season = 1
-
-        if '>T2' in match: season = 2
-        elif '>T3' in match: season = 3
-        elif '>T4' in match: season = 4
-        elif '>T5' in match: season = 5
-        elif '>T6' in match: season = 6
-        elif '>T7' in match: season = 7
-        elif '>T8' in match: season = 8
-        elif '>T9' in match: season = 9
-
-        elif '>S2' in match: season = 2
-        elif '>S3' in match: season = 3
-        elif '>S4' in match: season = 4
-        elif '>S5' in match: season = 5
-        elif '>S6' in match: season = 6
-        elif '>S7' in match: season = 7
-        elif '>S8' in match: season = 8
-        elif '>S9' in match: season = 9
-
-        elif 'Temporada 2' in match: season = 2
-        elif 'Temporada 3' in match: season = 3
-        elif 'Temporada 4' in match: season = 4
-        elif 'Temporada 5' in match: season = 5
-        elif 'Temporada 6' in match: season = 6
-        elif 'Temporada 7' in match: season = 7
-        elif 'Temporada 8' in match: season = 8
-        elif 'Temporada 9' in match: season = 9
-
-        if 'Sub Espa' in title: title = title.split("Sub Espa")[0]
-        if 'Donghua Sub' in title: title = title.split("Donghua Sub")[0]
-
-        title = title.replace('Season', '[COLOR tan]Temp.[/COLOR]').replace('Temporada', '[COLOR tan]Temp.[/COLOR]')
-
-        itemlist.append(item.clone( action = 'temporadas', url = url, title = title, thumbnail = thumb, infoLabels={'year': year},
-                                        contentSerieName = SerieName, contentType = 'tvshow', contentSeason = season  ))
-
-        continue
-
-    tmdb.set_infoLabels(itemlist)
-
-    if itemlist:
-        item.page = item.page + 1
-
-        post = {'action': 'td_tvshows_loadmore', 'nonce': item._nonce, 'status': 'completed', 'page': item.page, 'per_page': '12'}
-
-        headers = {'Referer': item.url}
-
-        data_more = do_downloadpage(host + 'wp-admin/admin-ajax.php', post = post, headers = headers)
-
-        if data_more:
-            if '"success":true' in data_more:
-                itemlist.append(item.clone( title = 'Siguientes ...', action = 'list_more', url = item.url, page = item.page,
-                                            data_more = data_more, _nonce = item._nonce, text_color = 'coral' ))
-
-    return itemlist
-
-
-def list_last(item):
+def last_epis(item):
     logger.info()
     itemlist = []
 
     data = do_downloadpage(item.url)
     data = re.sub(r'\n|\r|\t|\s{2}|&nbsp;', '', data)
 
-    bloque = scrapertools.find_single_match(data, '>Recently added<(.*?)Top Cultivadores<')
+    bloque = scrapertools.find_single_match(data, '>ÚLTIMOS EPISODIOS<(.*?)>PELÍCULAS DONGHUA<')
 
-    if not bloque: bloque = scrapertools.find_single_match(data, '>Recently added<(.*?)>SALON DE LA FAMA<')
-
-    matches = scrapertools.find_multiple_matches(bloque, '<article(.*?)</article>')
+    matches = scrapertools.find_multiple_matches(bloque, '<a class="group flex flex-col cursor-pointer"(.*?)</div></div></a>')
 
     for match in matches:
-        url = scrapertools.find_single_match(match, '<a href="(.*?)"')
+        url = scrapertools.find_single_match(match, 'href="(.*?)"')
+
         title = scrapertools.find_single_match(match, 'alt="(.*?)"')
 
         if not url or not title: continue
 
-        if '- Portada Oficial' in title: title = title.split("- Portada Oficial")[0]
+        thumb = scrapertools.find_single_match(match, 'src="(.*?)"')
+
+        title = title.replace('Ver', '').replace('Online', '').replace('en HD', '').replace(' HD', '').strip()
 
         title = title.replace('&#8217;s', "'s").replace('&#8211;', '').replace('&#8217;', '').replace('&#8220;', '').replace('&#8221;', '').replace('&#038;', '').strip()
 
@@ -453,8 +335,6 @@ def list_last(item):
 
         if not year: year = '-'
 
-        thumb = scrapertools.find_single_match(match, 'data-src="(.*?)"')
-
         SerieName = corregir_SerieName(title)
 
         season = 1
@@ -486,18 +366,24 @@ def list_last(item):
         elif 'Temporada 8' in match: season = 8
         elif 'Temporada 9' in match: season = 9
 
+        epis = scrapertools.find_single_match(match, ">Capítulo(.*?)</div>")
+
+        epis = epis.replace('<!-- -->', '').strip()
+
+        if not epis: epis = 1
+
         title = title.replace('Season', '[COLOR tan]Temp.[/COLOR]').replace('season', '[COLOR tan]Temp.[/COLOR]')
 
-        itemlist.append(item.clone( action='temporadas', url=url, title=title, thumbnail=thumb,
-                                    contentType='tvshow', contentSerieName=SerieName, contentSeason = season, infoLabels={'year': year} ))
+        title = title.replace('Capítulo', '[COLOR goldenrod]Epis.[/COLOR]').replace('Capitulo', '[COLOR goldenrod]Epis.[/COLOR]')
 
-    if itemlist:
-        if '<div class="pagination">' in data:
-            next_page = scrapertools.find_single_match(data,'<div class="pagination">.*?<span class="current">.*?ref="(.*?)"')
+        title = '[COLOR goldenrod]Epis.[/COLOR] ' + str(season) + 'x' + str(epis) + '  ' + title
 
-            if next_page:
-                if '/page/' in next_page:
-                    itemlist.append(item.clone( title = 'Siguientes ...', action = 'list_last', url = next_page, text_color = 'coral' ))
+        url = host[:-1] + url
+
+        itemlist.append(item.clone( action = 'findvideos', url = url, title = title, thumbnail = thumb,
+                                    infoLabels={'year': year},
+                                    contentSerieName = SerieName, contentType = 'episode',
+                                    contentSeason = season, contentEpisodeNumber = epis  ))
 
     tmdb.set_infoLabels(itemlist)
 
@@ -509,15 +395,21 @@ def temporadas(item):
     itemlist = []
 
     data = do_downloadpage(item.url)
+    data = re.sub(r'\n|\r|\t|\s{2}|&nbsp;', '', data)
 
-    temporadas = re.compile("<span class='title'>Temporada(.*?)<", re.DOTALL).findall(data)
+    bloque = scrapertools.find_single_match(data, '>TEMPORADAS Y EPISODIOS<(.*?)$')
 
-    if not temporadas: temporadas = re.compile("<span class='title'>Season(.*?)<", re.DOTALL).findall(data)
+    temporadas = re.compile(">Temporada(.*?)<span", re.DOTALL).findall(bloque)
 
     for tempo in temporadas:
+        tempo = tempo.strip()
+
+        if '>Especiales' in tempo: continue
+        elif '</h3>' in tempo: continue
+
         if '&lt;' in tempo: tempo = tempo.split("&lt;")[0]
 
-        tempo = tempo.strip()
+        tempo = tempo.replace('<!-- -->', '').replace('</span>', '').strip()
 
         title = 'Temporada ' + tempo
 
@@ -531,7 +423,8 @@ def temporadas(item):
                 itemlist = episodios(item)
                 return itemlist
 
-        itemlist.append(item.clone( action = 'episodios', title = title, contentType = 'season', contentSeason = tempo, page = 0, text_color = 'tan' ))
+        itemlist.append(item.clone( action = 'episodios', title = title,
+                                    contentType = 'season', contentSeason = tempo, page = 0, text_color = 'tan' ))
 
     tmdb.set_infoLabels(itemlist)
 
@@ -546,33 +439,12 @@ def episodios(item):
     if not item.perpage: item.perpage = 50
 
     data = do_downloadpage(item.url)
+    data = re.sub(r'\n|\r|\t|\s{2}|&nbsp;', '', data)
 
-    epis = scrapertools.find_multiple_matches(data, "<li class='mark-.*?data-src='(.*?)'.*?<div class='numerando'>(.*?)</div>.*?<a href='(.*?)'>(.*?)</a>")
-    if not epis: epis = scrapertools.find_multiple_matches(data, "<li class='mark-.*?<img src='(.*?)'.*?<div class='numerando'>(.*?)</div>.*?<a href='(.*?)'>(.*?)</a>")
-    if not epis: epis = scrapertools.find_multiple_matches(data, '<li class="mark-.*?src="(.*?)".*?<div class="numerando">(.*?)</div>.*?<a href="(.*?)">(.*?)</a>')
-
-    if not epis:
-        bloque = scrapertools.find_single_match(data, '</a></div><div class="inepcx">(.*?)</a></li></ul>')
-
-        if '<div class="eplister">': bloque = scrapertools.find_single_match(bloque, '<div class="eplister">(.*?)$')
-
-        links = scrapertools.find_multiple_matches(bloque, '<a href="(.*?)"')
-
-        for url in links:
-            epi = scrapertools.find_single_match(bloque, '<a href="' + url + '".*?<div class="epl-num">(.*?)</div>').strip()
-
-            if not epi: epi = 1
-            item.contentSeason = 1
-
-            titulo = '%sx%s - %s' % (str(item.contentSeason), epi, item.contentSerieName)
-
-            itemlist.append(item.clone( action='findvideos', url = url, title = titulo,
-                                        contentType = 'episode', contentSeason = item.contentSeason, contentEpisodeNumber = epi ))
-
-        return itemlist
+    matches = scrapertools.find_multiple_matches(data, '>Capítulo(.*?)</svg></div>')
 
     if item.page == 0 and item.perpage == 50:
-        sum_parts = len(epis)
+        sum_parts = len(matches)
 
         try:
             tvdb_id = scrapertools.find_single_match(str(item), "'tvdb_id': '(.*?)'")
@@ -616,38 +488,26 @@ def episodios(item):
                     item.perpage = sum_parts
                 else: item.perpage = 50
 
-    for thumb, temp_epi, url, title in epis[item.page * item.perpage:]:
-        temp = scrapertools.find_single_match(temp_epi, '(.*?)-').strip()
+    for match in matches[item.page * item.perpage:]:
+        epis = scrapertools.find_single_match(match, "(.*?)</span>")
 
-        try:
-           temp = int(temp)
-        except:
-           pass
+        epis = epis.replace('<!-- -->', '').strip()
 
-        if temp:
-            if not str(temp) == str(item.contentSeason): continue
+        url = scrapertools.find_single_match(match, 'href="(.*?)"')
 
-        epi = scrapertools.find_single_match(temp_epi, '.*?-(.*?)$').strip()
+        url = host[:-1] + url
 
-        if item.contentSerieName:
-             if not item.contentSerieName in title:
-                 title = item.contentSerieName + ' ' + title
-             titulo = '%sx%s %s' % (str(item.contentSeason), epi, title)
-        else:
-             titulo = item.title
+        titulo = '[COLOR goldenrod]Epis.[/COLOR] %sx%s  %s' % (str(item.contentSeason), str(epis), item.contentSerieName.replace('&#038;', '&'))
 
-        titulo = titulo.replace('Episodio', '[COLOR goldenrod]Epis.[/COLOR]')
-
-        titulo = titulo.replace('Season', '[COLOR tan]Temp.[/COLOR]').replace('Temporada', '[COLOR tan]Temp.[/COLOR]').replace('Temproada', '[COLOR tan]Temp.[/COLOR]')
-
-        itemlist.append(item.clone( action='findvideos', url = url, title = titulo, thumbnail = thumb,
-                                    contentType = 'episode', contentSeason = item.contentSeason, contentEpisodeNumber = epi ))
+        itemlist.append(item.clone( action='findvideos', url = url, title = titulo,
+                                    contentType = 'episode', contentSeason = item.contentSeason,
+                                    contentEpisodeNumber = epis ))
 
         if len(itemlist) >= item.perpage:
             break
 
     if itemlist:
-        if len(epis) > ((item.page + 1) * item.perpage):
+        if len(matches) > ((item.page + 1) * item.perpage):
             itemlist.append(item.clone( title="Siguientes ...", action="episodios", page = item.page + 1, perpage = item.perpage, text_color='coral' ))
 
     return itemlist
@@ -659,146 +519,29 @@ def findvideos(item):
 
     data = do_downloadpage(item.url)
 
-    matches = scrapertools.find_multiple_matches(data, "<li id='player-option-(.*?)</span></li>")
-    if not matches: matches = scrapertools.find_multiple_matches(data, '<li id="player-option-(.*?)</span></li>')
+    data = data.replace('=\\', '="').replace('\\"', '"')
+
+    matches1 = scrapertools.find_multiple_matches(data, '"embed_url":"(.*?)"')
+
+    matches2 = scrapertools.find_multiple_matches(data, '"url":"(.*?)"')
+
+    matches = matches1 + matches2
 
     ses = 0
 
     for match in matches:
-        d_type = scrapertools.find_single_match(match, "data-type='(.*?)'")
-        if not d_type: d_type = scrapertools.find_single_match(match, 'data-type="(.*?)"')
-
-        d_post = scrapertools.find_single_match(match, "data-post='(.*?)'")
-        if not d_post: d_post = scrapertools.find_single_match(match, 'data-post="(.*?)"')
-
-        d_nume = scrapertools.find_single_match(match, "data-nume='(.*?)'")
-        if not d_nume: d_nume = scrapertools.find_single_match(match, 'data-nume="(.*?)"')
-
-        if not d_type or not d_post or not d_nume: continue
-
-        ses += 1
-
-        post = {'action': 'doo_player_ajax', 'post': d_post, 'nume': d_nume, 'type': d_type}
-
-        data = do_downloadpage(host + 'wp-admin/admin-ajax.php', post = post)
-
-        url = scrapertools.find_single_match(data, '"embed_url":.*?"(.*?)"')
-
-        if not 'http' in url:
-            if '<iframe' in data or '<IFRAME' in data:
-                 data = str(data).replace('=\\', '=').replace('\\"', '/"')
-
-                 url = scrapertools.find_single_match(str(data), '<iframe.*?src="(.*?)"')
-                 if not url: url = scrapertools.find_single_match(str(data), '<IFRAME.*?SRC="(.*?)"')
-
-        if '<iframe' in url or '<IFRAME' in url:
-             data = str(data).replace('=\\', '=').replace('\\"', '/"')
-
-             url = scrapertools.find_single_match(str(data), '<iframe.*?src="(.*?)"')
-             if not url: url = scrapertools.find_single_match(str(data), '<IFRAME.*?SRC="(.*?)"')
-
-        url = url.replace('\\/', '/')
-
-        # ~ Multiserver
-        if '/player.tiodonghua.' in url or '/tioplayer.' in url:
-            if url.startswith("//"): url = 'https:'
-
-            location = True
-            if '/tioplayer.' in url: location = False
-
-            data2 = do_downloadpage(url)
-
-            matches2 = scrapertools.find_multiple_matches(data2, "go_to_player.*?'(.*?)'")
-
-            url_post = url
-
-            for url in matches2:
-                ses += 1
-
-                if 'tioplayer.' in url: continue
-
-                elif 'tiodonghua.' in url:
-                   if not '.p2pstream.' in url: continue 
-
-                if location:
-                    new_url = ''
-
-                    headers = {'Referer': url_post, 'Connection': 'keep-alive'}
-
-                    if config.get_setting('channel_tiodonghua_proxies', default=''):
-                        resp = httptools.downloadpage_proxy('tiodonghua', url, headers = headers, follow_redirects=False, raise_weberror=False)
-                    else:
-                        resp = httptools.downloadpage(url, headers = headers, follow_redirects=False, raise_weberror=False)
-
-                    if 'location' in resp.headers:
-                        new_url = resp.headers['location']
-                    else:
-                        new_url = url
-
-                    if not new_url: continue
-
-                    url = new_url
-
-                    if 'tioplayer.' in url: continue
-
-                    elif 'tiodonghua.' in url:
-                       if not '.p2pstream.' in url: continue 
-
-                if 'http:' in url: url = url.replace('http:', 'https:')
-
-                if not 'https:' in url: url = 'https:' + url
-
-                if url.startswith("https://sb"): continue
-                elif 'fembed' in url or  'streamsb' in url or 'playersb' in url or 'fcom' in url or 'lvturbo' in url: continue
-
-                url = url.replace('/Smoothpre.', '/smoothpre.')
-
-                servidor = servertools.get_server_from_url(url)
-
-                if servertools.is_server_available(servidor):
-                    if not servertools.is_server_enabled(servidor): continue
-                else:
-                    if not config.get_setting('developer_mode', default=False): continue
-
-                other = servidor
-
-                if servidor == 'various': other = servertools.corregir_other(url)
-
-                if servidor == other:
-                    if servidor == 'zures':
-                        if '/videa.' in url: other = 'Videa'
-                        else:
-                           other = url.split("/")[2]
-                           other = other.replace('https:', '').strip()
-
-                    else: other = ''
-
-                elif not servidor == 'directo':
-                    if not servidor == 'various': other = ''
-
-                if servidor == 'directo':
-                    if 'tioplayer.' in url: continue
-
-                    elif 'tiodonghua.' in url:
-                       if not '.p2pstream.' in url: continue 
-
-                    elif '/csst.online' in url: continue
-
-                    if '/ok.ru' in url: servidor = 'okru'
-
-                    elif '/terabox.' in url:
-                       servidor = 'various'
-                       other = 'terabox'
-
-                    elif config.get_setting('developer_mode', default=False):
-                        other = url.split("/")[2]
-                        other = other.replace('https:', '').strip()
-
-                itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, url = url, language = 'Vos', other = other ))
-
-            continue
+        url = match.replace('\\/', '/')
 
         if not url: continue
+
+        elif host in url: continue
+
+        elif url == 'https://tiodonghua.lat': continue
+        elif url == 'https://tiodonghua.playe': continue
+        elif url == 'http': continue
+
+        # ~ Multiserver
+        ses += 1
 
         if '/nephobox.' in url: continue
         elif '.modagamers.' in url: continue
@@ -810,14 +553,14 @@ def findvideos(item):
         elif 'videopress.com' in url: continue
         elif 'tioplayer.' in url: continue
 
-        elif 'tiodonghua.' in url:
-             if not '.p2pstream.' in url: continue 
-
         elif 'likessb.com' in url: continue
         elif '.animefenix.' in url: continue
         elif '/odysee.' in url: continue
         elif '/csst.online' in url: continue
         elif '.mediadelivery.' in url: continue
+        elif '/csst.online' in url: continue
+
+        elif '/donghua/' in url: continue
 
         if 'http:' in url: url = url.replace('http:', 'https:')
 
@@ -826,17 +569,18 @@ def findvideos(item):
         if url.startswith("https://sb"): continue
         elif 'fembed' in url or  'streamsb' in url or 'playersb' in url or 'fcom' in url or 'lvturbo' in url: continue
 
-        if '-sub-espanol' in item.url: lang = 'Vose'
-        else:
-            lang = '?'
+        url = url.replace('/Smoothpre.', '/smoothpre.')
 
-            if 'es.png' in match: lang = 'Esp'
-            elif 'mx.png' in match: lang = 'Lat'
-            elif 'br.png' in match: lang = 'Pt'
-            elif 'en.png' in match: lang = 'Vo'
-            elif 'sub.png' in match: lang = 'Vose'
+        url = url.replace('/www.dailymotion.com/d/video/', '/geo.dailymotion.com/player.html?video=')
 
         servidor = servertools.get_server_from_url(url)
+
+        if '/ok.ru' in url: servidor = 'okru'
+        elif '/drive.' in url: servidor = 'gvideo'
+
+        elif '/terabox.' in url:
+            servidor = 'various'
+            other = 'terabox'
 
         if servertools.is_server_available(servidor):
             if not servertools.is_server_enabled(servidor): continue
@@ -846,40 +590,31 @@ def findvideos(item):
         other = servidor
 
         if servidor == 'various': other = servertools.corregir_other(url)
+        elif servidor == 'zures': other = servertools.corregir_zures(url)
 
         if servidor == other:
             if servidor == 'zures':
                 if '/videa.' in url: other = 'Videa'
                 else:
-                    other = url.split("/")[2]
+                    try: other = url.split("/")[2]
+                    except: pass
+
                     other = other.replace('https:', '').strip()
+                    other = other.replace('.to', '').replace('.cc', '').replace('.lol', '').replace('.online', '').replace('.site', '').replace('.biz', '').replace('.fit', '').replace('.art', '').replace('.com', '').strip()
             else: other = ''
 
         elif not servidor == 'directo':
-           if not servidor == 'various': other = ''
+           if not servidor in ['various', 'zures']: other = ''
 
         if servidor == 'directo':
             if config.get_setting('developer_mode', default=False):
-                other = url.split("/")[2]
+                try: other = url.split("/")[2]
+                except: pass
+
                 other = other.replace('https:', '').strip()
 
-        itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, url = url, language = lang, other = other ))
-
-    if '<strong>DL</strong>' in data:
-        url = scrapertools.find_single_match(data, '<strong>DL</strong>.*?<a href="(.*?)"')
-
-        if url.startswith("https://sb"): url = ''
-        elif 'fembed' in url or  'streamsb' in url or 'playersb' in url or 'fcom' in url or 'lvturbo' in url: url = ''
-
-        if 'tioplayer.' in url: url = ''
-        elif 'tiodonghua.' in url: url = ''
-
-        elif '/csst.online' in url: url = ''
-
-        if url:
-            servidor = servertools.get_server_from_url(url)
-
-            itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, url = url, language = 'Vose' ))
+        itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, url = url,
+                              language = 'Vose', other = other.capitalize() ))
 
     if not itemlist:
         if not ses == 0:
@@ -889,107 +624,37 @@ def findvideos(item):
     return itemlist
 
 
-def play(item):
-    logger.info()
-    itemlist = []
-
-    url_play = item.url
-
-    if 'tioplayer.' in url_play: url_play = ''
-
-    elif 'tiodonghua.' in url_play:
-       if not '.p2pstream.' in url_play: url_play = ''
-
-    elif '/csst.online' in url_play: url_play = ''
-
-    if url_play:
-        servidor = servertools.get_server_from_url(url_play)
-
-        url_play = servertools.normalize_url(servidor, url_play)
-
-        if servidor == 'directo':
-            new_server = servertools.corregir_other(url_play).lower()
-            if new_server.startswith("http"):
-                if not config.get_setting('developer_mode', default=False): return itemlist
-            servidor = new_server
-
-        if '/filelions.' in url_play:
-            url_play = url_play + '|Referer=' + host
-
-        itemlist.append(item.clone(url = url_play, server = servidor))
-
-    return itemlist
-
-
 def list_search(item): 
     logger.info()
     itemlist = []
 
     data = do_downloadpage(item.url)
-    data = re.sub(r'\n|\r|\t|\s{2}|&nbsp;', '', data)
+    jdata = jsontools.load(data)
 
-    bloque = scrapertools.find_single_match(data, '>Results found(.*?)Top Cultivadores<')
+    for vid in jdata["data"]:
+        url = vid["slug"]
+        title = vid["title"]
+        thumb = vid["poster_url"]
 
-    if not bloque: bloque = scrapertools.find_single_match(data, '>Results found(.*?)>SALON DE LA FAMA<')
+        year = vid["release_year"]
 
-    matches = scrapertools.find_multiple_matches(bloque, '<article(.*?)</article>')
+        url = host + 'donghua/' + url
 
-    for match in matches:
-        url = scrapertools.find_single_match(match, '<a href="(.*?)"')
-        title = scrapertools.find_single_match(match, 'alt="(.*?)"')
-
-        if not url or not title: continue
-
-        thumb = scrapertools.find_single_match(match, 'src="(.*?)"')
-
-        title = title.replace('&#8217;s', "'s").replace('&#8211;', '').replace('&#8217;', '').replace('&#8220;', '').replace('&#8221;', '').replace('&#038;', '').strip()
-
-        year = scrapertools.find_single_match(match, '<span class="year">(.*?)</span>')
- 
-        if not year: year = '-'
-
-        SerieName = corregir_SerieName(title)
-
-        season = 1
-
-        if '>T2' in match: season = 2
-        elif '>T3' in match: season = 3
-        elif '>T4' in match: season = 4
-        elif '>T5' in match: season = 5
-        elif '>T6' in match: season = 6
-        elif '>T7' in match: season = 7
-        elif '>T8' in match: season = 8
-        elif '>T9' in match: season = 9
-
-        elif '>S2' in match: season = 2
-        elif '>S3' in match: season = 3
-        elif '>S4' in match: season = 4
-        elif '>S5' in match: season = 5
-        elif '>S6' in match: season = 6
-        elif '>S7' in match: season = 7
-        elif '>S8' in match: season = 8
-        elif '>S9' in match: season = 9
-
-        elif 'Temporada 2' in match: season = 2
-        elif 'Temporada 3' in match: season = 3
-        elif 'Temporada 4' in match: season = 4
-        elif 'Temporada 5' in match: season = 5
-        elif 'Temporada 6' in match: season = 6
-        elif 'Temporada 7' in match: season = 7
-        elif 'Temporada 8' in match: season = 8
-        elif 'Temporada 9' in match: season = 9
-
-        tipo = 'movie' if '/peliculas/' in url else 'tvshow'
+        tipo = 'tvshow' if "'type': 'donghua'" in str(vid) else 'movie'
         sufijo = '' if item.search_type != 'all' else tipo
 
         if tipo == 'movie':
-            itemlist.append(item.clone( action = 'findvideos', url = url, title = title, thumbnail = thumb, fmt_sufijo=sufijo,
+            itemlist.append(item.clone( action = 'findvideos', url = url, title = title, thumbnail = thumb,
+                                        fmt_sufijo=sufijo,
                                         contentType = 'movie', contentTitle = title, infoLabels = {'year': year} ))
         else:
             title = title.replace('Season', '[COLOR tan]Temp.[/COLOR]').replace('Temporada', '[COLOR tan]Temp.[/COLOR]')
 
-            itemlist.append(item.clone( action = 'temporadas', url = url, title = title, thumbnail = thumb, fmt_sufijo=sufijo,
-                                        contentType = 'tvshow', contentSerieName = SerieName, contentSeason = season, infoLabels={'year': year} ))
+            itemlist.append(item.clone( action = 'temporadas', url = url, title = title, thumbnail = thumb,
+                                        fmt_sufijo=sufijo,
+                                        contentType = 'tvshow', contentSerieName = title,
+                                        infoLabels={'year': year} ))
+
 
     tmdb.set_infoLabels(itemlist)
 
@@ -1056,19 +721,19 @@ def corregir_SerieName(SerieName):
     return SerieName
 
 
-def _news(item):
+def _epis(item):
     logger.info()
 
-    item.url = host + 'genero/mundo-donghua/'
+    item.url = host
     item.search_type = 'tvshow'
 
-    return list_last(item)
+    return last_epis(item)
 
 
 def search(item, texto):
     logger.info()
     try:
-        item.url =  host + "?s=" + texto.replace(" ", "+")
+        item.url = 'https://tioplayer.cloudlatino.com/api/v1/search?q=' + texto.replace(" ", "+")
         return list_search(item)
     except:
         import sys

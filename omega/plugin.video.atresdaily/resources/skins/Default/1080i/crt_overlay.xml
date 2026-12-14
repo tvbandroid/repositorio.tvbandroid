@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<window>
+    <controls>
+        <control type="group">
+            <!-- Oculta el filtro mientras la barra de control / seek está activa,
+                 para no taparla. Vuelve al cerrarse. -->
+            <visible>!Window.IsActive(videoosd) + !Window.IsActive(seekbar)</visible>
+            <animation effect="fade" start="0" end="100" time="250">WindowOpen</animation>
+            <animation effect="fade" start="100" end="0" time="250">WindowClose</animation>
+            <animation effect="fade" start="0" end="100" time="200">Visible</animation>
+            <animation effect="fade" start="100" end="0" time="200">Hidden</animation>
+
+            <control type="image" id="101">
+                <left>0</left><top>0</top>
+                <width>1920</width><height>1080</height>
+                <visible>String.IsEqual(Window.Property(crt_sepia),true)</visible>
+                <aspectratio>stretch</aspectratio>
+                <texture>special://home/addons/plugin.video.atresdaily/resources/media/crt_sepia.png</texture>
+            </control>
+
+            <control type="multiimage" id="105">
+                <left>0</left><top>0</top>
+                <width>1920</width><height>1080</height>
+                <visible>String.IsEqual(Window.Property(crt_grain),true)</visible>
+                <aspectratio>stretch</aspectratio>
+                <imagepath>special://home/addons/plugin.video.atresdaily/resources/media/crt_grain/</imagepath>
+                <timeperimage>90</timeperimage>
+                <fadetime>0</fadetime>
+                <randomize>true</randomize>
+                <colordiffuse>22FFFFFF</colordiffuse>
+            </control>
+
+            <control type="image" id="106">
+                <left>0</left><top>0</top>
+                <width>1920</width><height>130</height>
+                <visible>String.IsEqual(Window.Property(crt_rollbar),true)</visible>
+                <aspectratio>stretch</aspectratio>
+                <texture>special://home/addons/plugin.video.atresdaily/resources/media/crt_rollbar.png</texture>
+                <animation effect="slide" start="0,-200" end="0,1080" time="7000" loop="true" condition="true">conditional</animation>
+            </control>
+
+            <control type="image" id="102">
+                <left>0</left><top>0</top>
+                <width>1920</width><height>1080</height>
+                <visible>String.IsEqual(Window.Property(crt_scanlines),true)</visible>
+                <aspectratio>stretch</aspectratio>
+                <texture>special://home/addons/plugin.video.atresdaily/resources/media/crt_scanlines.png</texture>
+            </control>
+
+            <control type="image" id="103">
+                <left>0</left><top>0</top>
+                <width>1920</width><height>1080</height>
+                <visible>String.IsEqual(Window.Property(crt_vignette),true)</visible>
+                <aspectratio>stretch</aspectratio>
+                <texture>special://home/addons/plugin.video.atresdaily/resources/media/crt_vignette.png</texture>
+            </control>
+
+            <control type="image" id="107">
+                <left>0</left><top>0</top>
+                <width>1920</width><height>1080</height>
+                <visible>String.IsEqual(Window.Property(crt_flicker),true)</visible>
+                <aspectratio>stretch</aspectratio>
+                <texture>special://home/addons/plugin.video.atresdaily/resources/media/white.png</texture>
+                <colordiffuse>33000000</colordiffuse>
+                <animation effect="fade" start="0" end="100" time="320" pulse="true" loop="true" condition="true">conditional</animation>
+            </control>
+
+            <control type="image" id="104">
+                <left>0</left><top>0</top>
+                <width>1920</width><height>1080</height>
+                <visible>String.IsEqual(Window.Property(crt_bezel),true)</visible>
+                <aspectratio>stretch</aspectratio>
+                <texture>special://home/addons/plugin.video.atresdaily/resources/media/crt_bezel.png</texture>
+            </control>
+        </control>
+    </controls>
+</window>

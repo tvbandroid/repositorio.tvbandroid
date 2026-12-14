@@ -11,6 +11,8 @@ from platformcode import config, logger, platformtools
 from core.item import Item
 from core import httptools, scrapertools, servertools, tmdb
 
+from lib import serverpls
+
 from lib import decrypters
 
 
@@ -393,6 +395,8 @@ def destacadas(item):
             year = scrapertools.find_single_match(match, '</p>.*?<p>(.*?)</p>')
             if not year: year = '-'
 
+        title = title.replace('&#8211;', '').replace('&#8217;', '').replace('&#038;', '&').replace('&amp;', '&')
+
         if item.search_type == 'movie':
             itemlist.append(item.clone( action = 'findvideos', url = url, title = title, thumbnail = thumb,
                                         contentType = 'movie', contentTitle = title, infoLabels = {'year': year} ))
@@ -530,6 +534,30 @@ def findvideos(item):
     data = re.sub(r'\n|\r|\t|\s{2}|&nbsp;', '', data)
 
     ses = 0
+
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
 
     if '>VER ONLINE<' in data:
         bloque = scrapertools.find_single_match(data, '>VER ONLINE<(.*?)>DESCARGAR<')
@@ -671,7 +699,9 @@ def findvideos(item):
 
             other = ''
 
-            if url == '#':
+            if '//s.php?' in url: continue
+
+            elif url == '#':
                 ses = ses - 1
                 continue
             elif not servidor:
@@ -748,7 +778,7 @@ def findvideos(item):
 
 
 def puntuar_calidad(txt):
-    orden = ['CAMRip', 'Dual 720p', '720', 'DVDRip', 'DVD Rip', 'WEBRip', 'Dual 1080p Ligero', 'Dual 1080p', 'WEB-DL 1080p', 'REMUX 1080p', '1080', 'HD', 'HDRip', 'BDRip 1080p', 'BRRip 1080p', 'WEBRip 1080p', 'WEB-DL 4k', 'WEB-DL 4k HDR', 'WEB-DL 4k DV HDR', 'REMUX 4k', '4K']
+    orden = ['CAMRip', 'cam', 'Dual 720p', 'dual 720p', 'Hd 720p', 'hd 720p', '720p', '720', 'DVDRip', 'dvdrip', 'DVD Rip', 'WEBRip', 'webrip', 'Webrip', 'Dual 1080p Ligero', 'Dual 1080p', 'dual 1080p', 'WEB-DL 1080p', 'REMUX 1080p', 'remux 1080p', '1080p', '1080', 'HD', 'HDRip', 'BDRip 1080p', 'BRRip 1080p', 'bdrip 1080p', 'brrip 1080p', 'WEBRip 1080p', 'web-dl 1080p', 'WEB-DL 4k', 'web-dl 4k hdr', 'WEB-DL 4k HDR', 'WEB-DL 4k DV HDR', 'REMUX 4k', '4K']
 
     txt = txt.strip()
     if txt not in orden: return 0

@@ -229,7 +229,7 @@ def alfabetico(item):
     itemlist = []
 
     for letra in 'abcdefghijklmnopqrstuvwxyz':
-        itemlist.append(item.clone ( title = letra.upper(), url = host + 'directorio?letra=' + letra, action = 'list_dir', text_color='springgreen' ))
+        itemlist.append(item.clone ( title = letra.upper(), url=host + 'directorio?letra=' + letra, action='list_dir', text_color='springgreen' ))
 
     return itemlist
 
@@ -243,7 +243,7 @@ def list_dir(item):
 
     matches = re.compile('{"id":(.*?)short_title"').findall(data)
     if not matches: matches = re.compile('{"id":(.*?)title"').findall(data)
- 
+
     for match in matches:
         url = scrapertools.find_single_match(match, '"slug":"(.*?)"')
 
@@ -292,7 +292,8 @@ def list_dir(item):
             title = title.replace('Season', '[COLOR tan]Temp.[/COLOR]').replace('season', '[COLOR tan]Temp.[/COLOR]')
 
             itemlist.append(item.clone( action='episodios', url=url, title=title, thumbnail=thumb, fmt_sufijo=sufijo,
-                                        contentType='tvshow', contentSerieName=SerieName, contentSeason = season, infoLabels={'year': year} ))
+                                        contentType='tvshow', contentSerieName=SerieName, contentSeason=season,
+                                        infoLabels={'year': year} ))
 
         if tipo == 'movie':
             if item.search_type != 'all':
@@ -312,7 +313,7 @@ def list_dir(item):
             if not next_page == '{slug}':
                 next_page = next_page.replace('&amp;', '&')
 
-                itemlist.append(item.clone( title = 'Siguientes ...', url = next_page, action = 'list_dir', text_color = 'coral' ))
+                itemlist.append(item.clone( title = 'Siguientes ...', url=next_page, action='list_dir', text_color='coral' ))
 
     return itemlist
 
@@ -374,7 +375,8 @@ def list_all(item):
             title = title.replace('Season', '[COLOR tan]Temp.[/COLOR]').replace('season', '[COLOR tan]Temp.[/COLOR]')
 
             itemlist.append(item.clone( action='episodios', url=url, title=title, thumbnail=thumb, fmt_sufijo=sufijo,
-                                        contentType='tvshow', contentSerieName=SerieName, contentSeason = season, infoLabels={'year': year} ))
+                                        contentType='tvshow', contentSerieName=SerieName, contentSeason=season,
+                                        infoLabels={'year': year} ))
 
         if tipo == 'movie':
             if item.search_type != 'all':
@@ -391,7 +393,7 @@ def list_all(item):
         next_page = scrapertools.find_single_match(data, '<a class="text nav-next".*?href="(.*?)".*?">Resultados')
 
         if next_page:
-            itemlist.append(item.clone( title = 'Siguientes ...', url = next_page, action = 'list_all', text_color = 'coral' ))
+            itemlist.append(item.clone( title = 'Siguientes ...', url=next_page, action='list_all', text_color='coral' ))
 
     return itemlist
 
@@ -439,7 +441,8 @@ def list_last(item):
             title = title.replace('Season', '[COLOR tan]Temp.[/COLOR]').replace('season', '[COLOR tan]Temp.[/COLOR]')
 
             itemlist.append(item.clone( action='episodios', url=url, title=title, thumbnail=thumb,
-                                        contentType='tvshow', contentSerieName=SerieName, contentSeason = season, infoLabels={'year': year} ))
+                                        contentType='tvshow', contentSerieName=SerieName, contentSeason=season,
+                                        infoLabels={'year': year} ))
 
         if tipo == 'movie':
             url = url + 'pelicula/'
@@ -496,8 +499,11 @@ def last_epis(item):
 
         title = title.replace('Season', '[COLOR tan]Temp.[/COLOR]').replace('season', '[COLOR tan]Temp.[/COLOR]')
 
+        title = str(season) + 'x' + str(epis) + '  ' + title
+
         itemlist.append(item.clone( action='findvideos', url = url, title = title, thumbnail=thumb,
-                                    contentSerieName=SerieName, contentType='episode', contentSeason = season, contentEpisodeNumber=epis ))
+                                    contentSerieName = SerieName, contentType = 'episode',
+                                    contentSeason = season, contentEpisodeNumber = epis ))
 
     tmdb.set_infoLabels(itemlist)
 
@@ -634,6 +640,8 @@ def findvideos(item):
 
     data = data.replace('src=https', 'src="https').replace('/ width="', '/" width="')
 
+    ses = 0
+
     # ~ Servers
     v_servers = scrapertools.find_single_match(data, 'var servers =(.*?);')
 
@@ -641,7 +649,11 @@ def findvideos(item):
         matches = re.compile('"remote":"(.*?)".*?"server":"(.*?)"', re.DOTALL).findall(str(v_servers))
 
         for remote, srv in matches:
+            ses += 1
+
             srv = srv.lower()
+
+            if srv == '1fichier': continue
 
             url = 'https://jkanime.net/c1.php?u=' + remote + '&s=' + srv
 
@@ -651,12 +663,12 @@ def findvideos(item):
     # ~ Iframe
     matches = re.compile('video\[\d+\] = \'<iframe.*?src="(.*?)".*?</iframe>', re.DOTALL).findall(data)
 
-    ses = 0
-
     for url in matches:
         if url == "/','src=": continue
 
         ses += 1
+
+        if '/jkplayer/jk?u=' in url or '/jkplayer/tengu?u=' in url: continue
 
         if 'jkanime.net/um2.php' in url: url = url.replace('jkanime.net/um2.php', 'jkanime.net/um.php')
         elif '/um2.php' in url: url = url.replace('/um2.php', '/um.php')
@@ -688,8 +700,10 @@ def findvideos(item):
                if "mixdrop" in url: servidor = 'mixdrop'
 
         if servidor == 'various': other = servertools.corregir_other(url)
+        elif servidor == 'zures': other = servertools.corregir_zures(url)
 
-        itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, title = '', url = url, language = 'Vose', other = other ))
+        itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, title = '', url = url,
+                                        language = 'Vose', other = other ))
 
     if not itemlist:
         if not ses == 0:
@@ -733,8 +747,10 @@ def play(item):
 
             url_play = url
 
-    elif "/c1.php?u=" in item.url:
-        item.url = item.url.replace(host, host + 'jkplayer/').replace('c1.php?', 'c1?')
+    elif "/c1.php?u=" in item.url or '/c1?u=' in item.url:
+        if not '/jkplayer/' in item.url: item.url = item.url.replace(host, host + 'jkplayer/')
+
+        item.url = item.url.replace('c1.php?', 'c1?')
 
         data = do_downloadpage(item.url)
 
@@ -742,16 +758,19 @@ def play(item):
         if not url_play: url_play = scrapertools.find_single_match(data, '<iframe.*?src="(.*?)"')
         if not url_play: url_play = scrapertools.find_single_match(data, "video: {.*?url:.*?'(.*?)'")
 
-        if host in url_play:
-            if not url_play.startswith(host):
-                url = httptools.downloadpage(url_play, follow_redirects=False, only_headers=True).headers.get("location", "")
-            else:
-                if config.get_setting('channel_jkanime_proxies', default=''):
-                    url = httptools.downloadpage_proxy('jkanime', url_play, follow_redirects=False, only_headers=True).headers.get("location", "")
-                else:
+        if '/c1?u=' in item.url:
+            if url_play: pass
+        else:
+            if host in url_play:
+                if not url_play.startswith(host):
                     url = httptools.downloadpage(url_play, follow_redirects=False, only_headers=True).headers.get("location", "")
+                else:
+                    if config.get_setting('channel_jkanime_proxies', default=''):
+                        url = httptools.downloadpage_proxy('jkanime', url_play, follow_redirects=False, only_headers=True).headers.get("location", "")
+                    else:
+                        url = httptools.downloadpage(url_play, follow_redirects=False, only_headers=True).headers.get("location", "")
 
-            url_play = url
+                url_play = url
 
     elif "okru" in item.url or "mixdrop" in item.url:
         data = do_downloadpage(item.url)

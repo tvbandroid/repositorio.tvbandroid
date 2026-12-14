@@ -66,9 +66,10 @@ def categorias(item):
 
         subcats = scrapertools.find_multiple_matches(bloque, '<li><a href=".*?>(.*?)</a>')
 
-        url =  host[:-1] + url
+        url = host[:-1] + url
 
-        itemlist.append(item.clone( action='subcategorias', title = title, url = url, subcats = subcats, plot=', '.join(subcats), text_color='cyan' ))
+        itemlist.append(item.clone( action='subcategorias', title = title, url = url, subcats = subcats,
+                                    plot=', '.join(subcats), text_color='cyan' ))
 
     return sorted(itemlist,key=lambda x: x.title)
 
@@ -106,7 +107,6 @@ def list_all(item):
     matches = scrapertools.find_multiple_matches(data, patron)
 
     for url, thumb, title, year, plot in matches:
-        thumb = host + thumb
         plot = scrapertools.htmlclean(plot).strip()
 
         if not year: year = '-'
@@ -114,10 +114,14 @@ def list_all(item):
         if 'player.php' not in url:
             titulo = '%s [COLOR gray](%s)[/COLOR]' % (title, year)
 
-            itemlist.append(item.clone( action='list_all', url = url, title = titulo, thumbnail=thumb, infoLabels={"year": year, "plot": plot} ))
+            itemlist.append(item.clone( action='list_all', url = url, title = titulo, thumbnail=thumb,
+                                        infoLabels={"year": year, "plot": plot} ))
         else:
-            itemlist.append(item.clone( action='findvideos', url= host + url, title = title, thumbnail = thumb,
-                                        infoLabels={"year": year, "plot": plot}, contentType='movie', contentTitle=title, contentExtra='documentary' ))
+            url = host[:-1] + url
+
+            itemlist.append(item.clone( action='findvideos', url=url, title = title, thumbnail = thumb,
+                                        infoLabels={"year": year, "plot": plot}, contentType='movie',
+                                        contentTitle=title, contentExtra='documentary' ))
 
     tmdb.set_infoLabels(itemlist)
 
@@ -128,7 +132,7 @@ def list_all(item):
              next_page = next_page.replace('&amp;', '&')
 
              if '?page=' in next_page or '/pagina/' in next_page:
-                 itemlist.append(item.clone( title='Siguientes ...', action='list_all', url = next_page, text_color='coral' ))
+                 itemlist.append(item.clone( title='Siguientes ...', action='list_all', url=next_page, text_color='coral' ))
 
     return itemlist
 
@@ -139,9 +143,11 @@ def findvideos(item):
 
     data = httptools.downloadpage(item.url).data
 
-    subs = scrapertools.find_multiple_matches(data, 'file: "(/webvtt[^"]+)".*?label: "([^"]+)"')
+    blk = scrapertools.find_single_match(data, 'tracks:(.*?)}],')
 
-    bloque = scrapertools.find_single_match(data, 'title.*?track')
+    subs = scrapertools.find_multiple_matches(blk, 'file:.*?"([^"]+)".*?label:.*?"([^"]+)"')
+
+    bloque = scrapertools.find_single_match(data, 'sources:(.*?)],')
 
     matches = scrapertools.find_multiple_matches(bloque, 'file:\s*"([^"]+).*?label:\s*"([^"]+)"')
 
@@ -160,7 +166,7 @@ def findvideos(item):
             else: lng = 'Sub ' + lng
 
             itemlist.append(Item( channel = item.channel, action = 'play', server='directo', title = '', url=url,
-                                  ref=item.url, language=lng, quality=qlty, subtitle=url_sub ))
+                                                          ref=item.url, language=lng, quality=qlty, subtitle=url_sub ))
 
     if not itemlist:
         if not i == 0:

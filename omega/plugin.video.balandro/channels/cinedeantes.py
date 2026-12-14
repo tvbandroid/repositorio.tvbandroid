@@ -26,8 +26,6 @@ def mainlist_pelis(item):
     itemlist.append(item.clone ( title = ' - Buscar película ...', action = 'search', grupo = 'alfab', search_type = 'movie', text_color = 'deepskyblue' ))
     itemlist.append(item.clone ( title = ' - Buscar en agrupación ...', action = 'search', grupo = 'agrupa', search_type = 'all', search_pop = 'pop', text_color='salmon' ))
 
-    itemlist.append(item.clone ( title = 'Novedades', action = 'news', text_color = 'cyan' ))
-
     itemlist.append(item.clone ( title = 'Joyas del cine', action = 'list_all', url = host + '/joyas-del-cine.html', text_color = 'dodgerblue' ))
 
     itemlist.append(item.clone ( title = 'Por agrupación (A - Z)', action = 'agrupa' , text_color='salmon'))
@@ -98,7 +96,7 @@ def alfab(item):
         if letra in '#abcdefghijk': url = host + '/iacutendice-de-peliacuteculas-a---k.html'
         else: url = host + '/iacutendice-de-peliacuteculas-l---z.html'
 
-        itemlist.append(item.clone ( title = letra.upper(), url = url, action = 'list_letra', filtro_search = letra, text_color = 'deepskyblue' ))
+        itemlist.append(item.clone ( title=letra.upper(), url=url, action='list_letra', filtro_search=letra, text_color='deepskyblue' ))
 
     return itemlist
 
@@ -108,131 +106,7 @@ def agrupa(item):
     itemlist = []
 
     for letra in '#abcdefghijklmnopqrstuvwxyz':
-        itemlist.append(item.clone ( title = letra.upper(), action = 'pelis', filtro_search = letra, text_color='salmon' ))
-
-    return itemlist
-
-
-def news(item):
-    logger.info()
-    itemlist = []
-
-    sort_news = []
-
-    if not item.page: item.page = 0
-
-    data = httptools.downloadpage(host).data
-
-    block_esp = scrapertools.find_single_match(data, '<h2 class="wsite-content-title"><font color=".*?especial(.*?)>NOVEDADES')
-    block_nov = scrapertools.find_single_match(data, '>NOVEDADES(.*?)>ENLACE AL GRUPO LA TAQUILLA EN FACEBOOK')
-
-    bloque = block_esp + block_nov
-
-    slides = scrapertools.find_multiple_matches(bloque, '<div><div style="height:20px;overflow:hidden"></div>(.*?)<div style="height:20px;overflow:hidden"></div>')
-
-    i = 0
-
-    for slide in slides:
-        matches = scrapertools.find_multiple_matches(str(slide), '{"url":(.*?)},')
-
-        for match in matches:
-            title = scrapertools.find_single_match(match, '"caption":"(.*?)"').strip()
-
-            if not title: continue
-
-            if 'novedades' in title.lower(): continue
-            elif 'cuarentena' in title.lower(): continue
-
-            if 'º' in title:
-               if 'comedia ' in title.lower(): title =  title.replace('COMEDIA ', 'COMEDIAS ').replace('Comedia ', 'Comedias ')
-            elif 'saga ' in title.lower():
-              if 'AÑOS' in title: pass
-              title =  title.replace('Saga ', '').replace('SAGA ', '')
-
-            name = title
-
-            title = title.replace('Á', 'á').replace('É', 'é').replace('Í', 'í').replace('Ó', 'ó').replace('Ú', 'ú').replace('Ñ', 'ñ')
-            title = title.lower()
-            title = title.capitalize()
-
-            thumb = scrapertools.find_single_match(match, '"(.*?)"')
-            thumb = host + '/uploads/' + thumb
-
-            i +=1
-
-            sort_news.append([thumb, title, name])
-
-    if not i == 0:
-       num_matches = i -1
-       desde = item.page * perpage
-       hasta = desde + perpage
-
-       sort_news = sorted(sort_news, key=lambda x: x[1])
-
-       for thumb, title, name in sort_news[desde:hasta]:
-           if name == 'SAGA': continue
-           elif name == 'S A G A  AÑOS 80-90': continue
-           elif 'V.O.S.E.' in name: continue
-           elif '/VOSE' in name: continue
-           elif 'CINE ASIÁTICO' in name: continue
-           elif 'CIENCIA-FUCCIÓN' in name: continue
-           elif 'CINE MUDO' in name: continue
-
-           accion = 'pelis'
-           url = host
-
-           title = title.replace('º', 'ª').replace(' - ', ' ').replace(' -', ' ')
-
-           if ' -' in name:
-               if not name.endswith('º'): name = name + 'º'
-
-               name = name.replace(' - ', ' ').replace(' -', ' ')
-
-           if 'º' in name:
-              grupo = 'temas'
-
-              name = name.split('º')[0]
-
-              if 'ACCIÓN' in name: name = name.replace('ACCIÓN', 'ACCI&Oacute;N')
-              elif '-FICCIÓN' in name: name = name.replace('-FICCIÓN', '-FICCI&Oacute;N')
-              elif 'BRITÁNICO' in name: name = name.replace('BRITÁNICO', 'BRIT&Aacute;NICO')
-              elif 'ESPAÑOL' in name: name = name.replace('ESPAÑOL', 'ESPA&Ntilde;OL')
-              elif 'FRANCÉS' in name: name = name.replace('FRANCÉS', 'FRANC&Eacute;S')
-              elif 'CLÁSICO' in name: name = name.replace('CLÁSICO', 'CL&Aacute;SICO')
-              elif 'BÉLICAS' in name: name = name.replace('BÉLICAS', 'B&Eacute;LICAS')
-              elif 'AÑOS' in name: name = name.replace('AÑOS', 'A&Ntilde;OS')
-              elif 'WESTERN SPAGHETTI 1' in name: name = name.replace('WESTERN SPAGHETTI 1', 'SPAGHETTI WESTERN 1')
-              elif 'WESTERN SPAGHETTI 2' in name: name = name.replace('WESTERN SPAGHETTI 2', 'SPAGHETTI WESTERN 2')
-
-           else:
-              grupo = ''
-
-              if name == 'AÑOS 80-90': name = name.replace('AÑOS 80-90', 'SAGAS A&Ntilde;OS 80 Y 90')
-              elif name == 'años 80-90': name = name.replace('años 80-90', 'SAGAS A&Ntilde;OS 80 Y 90')
-
-              elif name == 'Paco Martínez Soria': name = name.replace('Paco Martínez Soria', 'PACO MART&Iacute;NEZ SORIA')
-              elif name == 'Sissi': name = name.replace('Sissi', 'SISSI')
-              elif name == 'JOAN CROWFORD': name = name.replace('JOAN CROWFORD', 'JOAN CRAWFORD')
-              elif name == 'HUMOR BOB HOPE (Camino a la utopía)': name = name.replace('HUMOR BOB HOPE (Camino a la utopía)', 'BOB HOPE (1903-2003)')
-              elif name == 'HUMOR, BUSTER KEATON, CORTOS DEL AÑO 21': name = name.replace('HUMOR, BUSTER KEATON, CORTOS DEL AÑO 21', 'BUSTER KEATON')
-              elif name == 'HUMOR CANTINFLAS': name = name.replace('HUMOR CANTINFLAS', 'CANTINFLAS')
-              elif name == 'HUMOR LOUIS DE FUNES': name = name.replace('HUMOR LOUIS DE FUNES', 'LOUIS DE FUNES')
-              elif name == 'LUÍS BUÑUEL': name = name.replace('LUÍS BUÑUEL', 'LU&Iacute;S BU&Ntilde;UEL (1900-1983)')
-
-              elif name == 'CINE ALEMÁN':
-                    accion = 'list_all'
-                    url = host + '/cine-alemaacuten.html'
-              elif name == 'CINE EUROPA ORIENTAL':
-                    accion = 'list_all'
-                    url = host + '/cine-europa-oriental.html'
-
-           itemlist.append(item.clone( action = accion, title = title, url = url, thumbnail = thumb, grupo = grupo, filtro_search = name, page = 0 ))
-
-       if itemlist:
-           if i > perpage:
-               if num_matches > hasta:
-                  next_page = item.page + 1
-                  itemlist.append(item.clone( title = 'Siguientes ...', page = next_page, action = 'news', text_color='coral' ))
+        itemlist.append(item.clone ( title=letra.upper(), action='pelis', filtro_search=letra, text_color='salmon' ))
 
     return itemlist
 
@@ -284,10 +158,24 @@ def list_all(item):
             name = title
 
         if not title:
-           order += 1
-           title = '¿ Pelicula  ' + str(order) + ' ?'
-           if "The video has been blocked at the copyright owner's request" in data_thumb:
-               title = title + ' [COLOR red]Bloqueado[/COLOR]'
+            order += 1
+            title = '¿ Pelicula  ' + str(order) + ' ?'
+
+            problema = ''
+            if "copyrightsRestricted" in data_thumb or "COPYRIGHTS_RESTRICTED" in data_thumb or "copyrights_rstricted" in data_thumb or "limited_access" in data_thumb or "LIMITED_ACCESS" in data_thumb:
+                problema = 'Eliminado Violación Copyright'
+            elif 'author of this video has not been found or is blocked' in data_thumb:
+                problema = 'Autor del vídeo inexistente ó bloqueado'
+            elif 'Access to this video is restricted' in data_thumb:
+                problema = 'El acceso al vídeo está Restringido'
+            elif 'src="/captcha.asd.js?v=' in data_thumb:
+                problema = 'Requiere verificación reCAPTCHA'
+            elif "notFound" in data_thumb:
+                problema = 'Archivo inexistente ó eliminado'
+            elif "The video is blocked" in data_thumb:
+                problema = 'Archivo bloqueado'
+
+            if problema: title = title + '  [COLOR red]' + problema + '[/COLOR]'
         else:
            if title.endswith(") 0") == True: title = title.replace(' 0', '')
            elif title.endswith(") 1") == True: title = title.replace(' 1', '')
@@ -313,7 +201,7 @@ def list_all(item):
             if num_matches > hasta:
                 next_page = item.page + 1
 
-                itemlist.append(item.clone( title = 'Siguientes ...', page = next_page, action = 'list_all', text_color='coral' ))
+                itemlist.append(item.clone( title = 'Siguientes ...', page=next_page, action='list_all', text_color='coral' ))
 
     return itemlist
 
@@ -403,9 +291,7 @@ def list_letra(item):
 
         url = host + url
 
-        lang = 'Esp'
-
-        itemlist.append(item.clone( action='list_all', url = url, title = title, language = lang, filtro_search = '',
+        itemlist.append(item.clone( action='list_all', url = url, title = title, language = 'Esp', filtro_search = '',
                                     contentType = 'movie', contentTitle = title, infoLabels = {'year': '-'} ))
 
         if len(itemlist) == 20: break
@@ -610,13 +496,14 @@ def pelis(item):
            elif item.grupo == 'direc': text_color = 'tan'
            else: text_color = 'moccasin'
 
-           itemlist.append(item.clone( action = 'list_all', title = title, url = url, page = 0, text_color = text_color ))
+           itemlist.append(item.clone( action='list_all', title=title, url=url, page=0, text_color=text_color ))
 
        if itemlist:
            if i > perpage:
                if num_matches > hasta:
                    next_page = item.page + 1
-                   itemlist.append(item.clone( title = 'Siguientes ...', page = next_page, filtro_search = item.filtro_search, action = 'pelis',
+                   itemlist.append(item.clone( title = 'Siguientes ...', page = next_page,
+                                               filtro_search = item.filtro_search, action = 'pelis',
                                                grupo = item.grupo, text_color='coral' ))
 
     return itemlist
@@ -639,7 +526,7 @@ def findvideos(item):
     if servidor and servidor != 'directo':
        url = servertools.normalize_url(servidor, item.url)
 
-       itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, url = url, language = item.language ))
+       itemlist.append(Item( channel = item.channel, action='play', server=servidor, url=url, language=item.language ))
 
     return itemlist
 
@@ -691,9 +578,7 @@ def list_search(item):
 
         url = host + url
 
-        lang = 'Esp'
-
-        itemlist.append(item.clone( action='list_all', url = url, title = title, language = lang, filtro_search = '',
+        itemlist.append(item.clone( action='list_all', url=url, title=title, language='Esp', filtro_search='',
                                     contentType = 'movie', contentTitle = title, infoLabels = {'year': '-'} ))
 
         if len(itemlist) > 100: break

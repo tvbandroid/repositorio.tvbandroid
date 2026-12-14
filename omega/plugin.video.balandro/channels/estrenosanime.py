@@ -77,11 +77,13 @@ def last_epis(item):
     logger.info()
     itemlist = []
 
-    itemlist.append(item.clone( title = 'Últimos episodios', action = 'list_all', url = host + 'ultimo-episodios', group = 'lasts', search_type = 'tvshow' ))
+    itemlist.append(item.clone( title = 'EPISODIOS:', action = '', text_color = 'cyan' ))
 
-    itemlist.append(item.clone( title = 'Últimos en latino', action = 'list_all', url = host + 'ultimo-latino', group = 'lasts', search_type = 'tvshow' ))
+    itemlist.append(item.clone( title = ' - Últimos', action = 'list_all', url = host + 'ultimo-episodios', group = 'lasts', search_type = 'tvshow' ))
 
-    itemlist.append(item.clone( title = 'Últimos subtitulados', action = 'list_all', url = host + 'ultimo-subtitulado', group = 'lasts', search_type = 'tvshow' ))
+    itemlist.append(item.clone( title = ' - En latino', action = 'list_all', url = host + 'ultimo-latino', group = 'lasts', lng = 'Lat', search_type = 'tvshow' ))
+
+    itemlist.append(item.clone( title = ' - Subtitulados', action = 'list_all', url = host + 'ultimo-subtitulado', group = 'lasts', search_type = 'tvshow' ))
 
     return itemlist
 
@@ -219,11 +221,17 @@ def list_all(item):
                epis = scrapertools.find_single_match(match, '<div class="tick-item tick-eps amp-algn">(.*?)</div>').strip()
 
                if epis:
-                   epis = epis.replace('EP', '[COLOR goldenrod]Epis.[/COLOR]')
-                   title = epis + ' ' + title
+                   epis = epis.replace('EP', '')
+
+                   if '/' in epis: epis = epis.split("/")[0]
+
+                   epis = epis.strip()
+
+                   title = '[COLOR goldenrod]Epis. [/COLOR]' + str(season) + 'x' + str(epis) + '  ' + title
 
             itemlist.append(item.clone( action = action, url = url, title = title, thumbnail = thumb, fmt_sufijo=sufijo,
-                                        contentType = 'tvshow', contentSerieName = SerieName, contentSeason = season, infoLabels={'year': '-'} ))
+                                        contentType = 'tvshow', contentSerieName = SerieName, contentSeason = season,
+                                        infoLabels={'year': '-'} ))
 
         if tipo == 'movie':
             if item.search_type != 'all':
@@ -272,24 +280,11 @@ def episodios(item):
     if not item.page: item.page = 0
     if not item.perpage: item.perpage = 50
 
-    data = do_downloadpage(item.url)
-
-    da_id = scrapertools.find_single_match(data, 'data-anime-id="(.*?)"')
-
-    if not da_id: return itemlist
-
     item.url = item.url.replace('/anime/', '/ver/') + '/episodio-1'
 
-    headers = {'Referer': item.url, 'X-Requested-With': 'XMLHttpRequest'}
+    data = do_downloadpage(item.url)
 
-    data = do_downloadpage(host + 'ajax/v2/episode/list/' + da_id + '?order=asc', headers = headers)
-    data = re.sub(r'\n|\r|\t|\s{2}|&nbsp;', '', data)
-
-    data = data.replace('\\/', '/')
-
-    data = data.replace('=\\', '=').replace('\\"', '"')
-
-    episodes = scrapertools.find_multiple_matches(data, 'data-number="(.*?)".*?href="(.*?)"')
+    episodes = scrapertools.find_multiple_matches(data, 'title="Episodio(.*?)".*?href="(.*?)"')
 
     if item.page == 0 and item.perpage == 50:
         sum_parts = len(episodes)
@@ -337,6 +332,8 @@ def episodios(item):
                 else: item.perpage = 50
 
     for epis, url in episodes[item.page * item.perpage:]:
+        epis = epis.strip()
+
         if not epis: epis = 1
 
         if item.contentSerieName:
@@ -379,101 +376,97 @@ def findvideos(item):
 
         config.set_setting('ses_pin', True)
 
-    data = do_downloadpage(item.url)
-
-    depi_id = scrapertools.find_single_match(data, 'data-episode-id="(.*?)"')
-
-    if not depi_id: return itemlist
-
-    headers = {'Referer': item.url, 'X-Requested-With': 'XMLHttpRequest' }
-
-    data = do_downloadpage(host + 'ajax/v2/episode/servers?episodeId=' + depi_id, headers = headers)
-
-    data = data.replace('\\/', '/')
-
-    data = data.replace('=\\', '=').replace('\\"', '"')
-
-    d_id = scrapertools.find_single_match(data, 'data-id="(.*?)"')
-
-    if not d_id: return itemlist
-
-    data = do_downloadpage(host + 'ajax/v2/episode/sources?id=' + d_id, headers = headers)
-
-    new_url = scrapertools.find_single_match(data, '"link":.*?"(.*?)"')
-
-    if not new_url: return itemlist
-
-    data = do_downloadpage(new_url)
-
-    videos = scrapertools.find_multiple_matches(data, '<li onclick="go_to_player.*?' + "'(.*?)'.*?<span>(.*?)</span>.*?<p>(.*?)</p>.*?</li>")
-
     ses = 0
 
-    for url, srv, datos in videos:
+    data = do_downloadpage(item.url)
+
+    d_slug = scrapertools.find_single_match(data, 'data-slug="(.*?)"')
+
+    d_nume = scrapertools.find_single_match(data, 'data-num="(.*?)"')
+
+    if not d_slug or not d_nume: return itemlist
+
+    headers = {'Referer': item.url, 'X-Requested-With': 'XMLHttpRequest', 'slug': d_slug, 'num': d_nume}
+
+    data = do_downloadpage(host + 'ajax/episode/servers?slug=' + d_slug + '&num=' + d_nume, headers = headers)
+
+    matches = scrapertools.find_multiple_matches(str(data), '"id":(.*?),')
+
+    for _id in matches:
+        headers = {'Referer': item.url, 'X-Requested-With': 'XMLHttpRequest'}
+
+        datad = do_downloadpage(host + 'ajax/server/' + _id, headers = headers)
+
+        link = scrapertools.find_single_match(str(datad), '"link":.*?"(.*?)"')
+
+        if not link: continue
+
+        if '/multiserver.' in link:
+            datam = do_downloadpage(link)
+
+            matchesm = scrapertools.find_multiple_matches(str(datam), '<li onclick="go_to_player.*?' + "'(.*?)'")
+
+            for _url in matchesm:
+                ses += 1
+
+                datas = do_downloadpage('https://multiserver.sbs/embed/api/decrypt-stream', post = {'encrypted': _url} )
+
+                new_url = scrapertools.find_single_match(str(datas), '"url":.*?"(.*?)"')
+
+                if not new_url: continue
+
+                _url = new_url
+
+                if 'krakenfiles.' in _url: continue
+                elif '/1fichier.' in _url: continue
+                elif 'vikingfile' in _url: continue
+                elif 'transfer' in _url: continue
+
+                elif _url.startswith("https://sb"): continue
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+
+                if not servidor == 'directo':
+                    if servidor == 'various': other = servertools.corregir_other(_url)
+                    elif servidor == 'zures': other = servertools.corregir_zures(_url)
+                else: other = link
+
+                itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, url = _url,
+                                      language = 'Vose', other = other.capitalize() ))
+
+            continue
+
         ses += 1
 
-        if url:
-            if 'krakenfiles.' in srv: continue
+        if 'krakenfiles.' in link: continue
+        elif '/1fichier.' in link: continue
+        elif 'vikingfile' in link: continue
+        elif 'transfer' in link: continue
 
-            servidor = servertools.get_server_from_url(srv)
+        elif link.startswith("https://sb"): continue
 
-            link_other = srv
+        servidor = servertools.get_server_from_url(link)
 
-            link_other = link_other.replace('www.', '').replace('.com', '').replace('.net', '').replace('.org', '').replace('.top', '')
-            link_other = link_other.replace('.co', '').replace('.cc', '').replace('.sh', '').replace('.to', '').replace('.tv', '').replace('.ru', '').replace('.io', '')
-            link_other = link_other.replace('.eu', '').replace('.ws', '').replace('.sx', '').replace('.nz', '').replace('.io', '').replace('.pro', '')
+        other = ''
 
-            if servidor == 'directo': other = link_other
-            else: link_other = ''
+        if not servidor == 'directo':
+            if servidor == 'various': other = servertools.corregir_other(link)
+            elif servidor == 'zures': other = servertools.corregir_zures(link)
+        else: other = link
 
-            if servidor == 'various': link_other = servertools.corregir_other(srv)
-            elif servidor == 'zures': link_other = servertools.corregir_zures(srv)
+        lang = 'Vose'
+        if item.lng == 'Lat': lang = item.lng
+        elif '(Latino)' in item.title: lang = 'Lat'
 
-            lang = 'Vose'
-            if 'Español Latino' in datos: lang = 'Lat'
-
-            itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, url = url,
-                                  language = lang, other = link_other.capitalize() ))
+        itemlist.append(Item( channel = item.channel, action = 'play', server = servidor, url = link,
+                              language = lang, other = other.capitalize() ))
 
     if not itemlist:
         if not ses == 0:
             platformtools.dialog_notification(config.__addon_name, '[COLOR tan][B]Sin enlaces Soportados[/B][/COLOR]')
             return
-
-    return itemlist
-
-
-def play(item):
-    logger.info()
-    itemlist = []
-
-    servidor = item.server
-
-    url = item.url
-
-    if url:
-        data = do_downloadpage('https://multiserver.icu/embed/api/decrypt-stream', post = {'encrypted': url})
-
-        new_url = scrapertools.find_single_match(data, '"url":.*?"(.*?)"')
-
-        if new_url:
-            url = new_url
-
-            servidor = servertools.get_server_from_url(url)
-
-    if url:
-        if url.startswith("https://sb"):
-            return 'Servidor [COLOR goldenrod]Obsoleto[/COLOR]'
-
-        if servidor == 'directo':
-            new_server = servertools.corregir_other(url).lower()
-            if new_server.startswith("http"):
-                if not config.get_setting('developer_mode', default=False): return itemlist
-            servidor = new_server
-
-        url = servertools.normalize_url(servidor, url)
-
-        itemlist.append(item.clone(url = url, server = servidor))
 
     return itemlist
 

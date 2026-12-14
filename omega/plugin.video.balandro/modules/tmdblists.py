@@ -1,12 +1,17 @@
 # -*- coding: utf-8 -*-
 
+import os
+
 from platformcode import config, logger, platformtools
 
 from core.item import Item
 from core import tmdb
 
 
+# ~ 10/12/26  players_extras  No actuan en Ninguna Opcion de  MAINLIST
+
 thumbs = 'https://image.tmdb.org/'
+thumb_imdb = os.path.join(config.get_runtime_path(), 'resources', 'media', 'channels', 'thumb', 'imdb.jpg')
 
 
 def mainlist(item):
@@ -435,12 +440,62 @@ def search(item, texto):
 
             tmdb_id = result['id']
 
-            new_item = Item( channel='search', action='search', title=title, buscando=title, thumbnail=thumb, search_type=search_type, contentTitle=contentTitle, contentSerieName=contentSerieName, from_channel=item.channel, infoLabels = {'tmdb_id': tmdb_id} )
+            if not item.players_extras:
+                new_item = Item( channel='search', action='search', title=title, buscando=title, thumbnail=thumb, search_type=search_type, contentTitle=contentTitle, contentSerieName=contentSerieName, from_channel=item.channel, infoLabels = {'tmdb_id': tmdb_id} )
 
-            itemlist.append(new_item)
+                itemlist.append(new_item)
+            else:
+                if search_type == 'movie':
+                    itemlist.append(item.clone (channel='actions', action = 'players_extras',
+                                                title='[COLOR deepskyblue][B]pls[/B][/COLOR] ' + title,
+                                                search_type=search_type, contentTitle=title, contentType='movie',
+                                                infoLabels = {'tmdb_id': tmdb_id} ))
+                else:
+                    itemlist.append(item.clone (channel='actions', action = 'players_extras',
+                                                title='[COLOR deepskyblue][B]pls[/B][/COLOR] ' + title,
+                                                search_type=search_type, contentSerieName=title, contentType='tvshow',
+                                                infoLabels = {'tmdb_id': tmdb_id} ))
 
     if itemlist:
         tmdb.set_infoLabels(itemlist)
+
+    return itemlist
+
+
+def players_extras(item):
+    logger.info()
+    itemlist = []
+
+    if config.get_setting('search_plslinks', default=True):
+        item.players_extras = True
+
+        itemlist.append(item.clone( action='', title='[COLOR palegreen][B]Localizar Players Extras[/B] en [COLOR violet][B]IMDB Pls[/B][/COLOR]:', thumbnail=thumb_imdb ))
+
+        if not item.extra:
+            itemlist.append(item.clone( action='search', title=' - Buscar [COLOR deepskyblue]película[/COLOR] ...', search_type='movie', thumbnail=config.get_thumb('search'), plot = 'Indicar el título de una película' ))
+
+            itemlist.append(item.clone( action='search', title=' - Buscar [COLOR hotpink]serie[/COLOR] ...', search_type='tvshow', thumbnail=config.get_thumb('search'), plot = 'Indicar el título de una serie' ))
+        else:
+            if item.extra == 'movies':
+                itemlist.append(item.clone( action='search', title=' - Buscar [COLOR deepskyblue]película[/COLOR] ...', search_type='movie', thumbnail=config.get_thumb('search'), plot = 'Indicar el título de una película' ))
+
+            elif item.extra == 'tvshos':
+                itemlist.append(item.clone( action='search', title=' - Buscar [COLOR hotpink]serie[/COLOR] ...', search_type='tvshow', thumbnail=config.get_thumb('search'), plot = 'Indicar el título de una serie' ))
+
+            elif item.extra == 'documentaries':
+                itemlist.append(item.clone( action='search', title=' - Buscar [COLOR cyan]documental[/COLOR] ...', search_type='movie', thumbnail=config.get_thumb('search'), plot = 'Indicar el título de una película' ))
+
+            elif item.extra == 'infantil':
+                itemlist.append(item.clone( action='search', title=' - Buscar [COLOR deepskyblue]película[/COLOR] ...', search_type='movie', thumbnail=config.get_thumb('search'), plot = 'Indicar el título de una película' ))
+
+                itemlist.append(item.clone( action='search', title=' - Buscar [COLOR hotpink]serie[/COLOR] ...', search_type='tvshow', thumbnail=config.get_thumb('search'), plot = 'Indicar el título de una serie' ))
+
+            else:
+                itemlist.append(item.clone( action='search', title=' - Buscar [COLOR deepskyblue]película[/COLOR] ...', search_type='movie', thumbnail=config.get_thumb('search'), plot = 'Indicar el título de una película' ))
+
+                itemlist.append(item.clone( action='search', title=' - Buscar [COLOR hotpink]serie[/COLOR] ...', search_type='tvshow', thumbnail=config.get_thumb('search'), plot = 'Indicar el título de una serie' ))
+
+                itemlist.append(item.clone( action='search', title=' - Buscar [COLOR cyan]documental[/COLOR] ...', search_type='movie', thumbnail=config.get_thumb('search'), plot = 'Indicar el título de una película' ))
 
     return itemlist
 

@@ -9,7 +9,9 @@ import re, os
 
 from platformcode import config, logger, platformtools
 from core.item import Item
-from core import httptools, scrapertools, tmdb
+from core import httptools, scrapertools, servertools, tmdb
+
+from lib import serverpls
 
 from lib import decrypters
 
@@ -229,7 +231,7 @@ def list_all(item):
             datac = data
 
         patron = '<div class="w3l-movie-text">.*?<a href="(.*?)".*?title="(.*?)".*?' + "<img src='(.*?)'.*?</a></div>"
- 
+
         matches = re.compile(patron, re.DOTALL).findall(datac)
 
     if datac:
@@ -429,6 +431,32 @@ def findvideos(item):
     logger.info()
     itemlist = []
 
+    ses = 0
+
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
+
     if item.contentType == "movie":
         data = do_downloadpage(item.url)
         url_torrent = scrapertools.find_single_match(data, '<a target="_blank".*?href="(.*?)"')
@@ -436,10 +464,17 @@ def findvideos(item):
         url_torrent = item.url
 
     if url_torrent:
+        ses += 1
+
         langs = item.languages
         if item.language: langs = item.language
 
         itemlist.append(Item( channel = item.channel, action='play', title='', url=url_torrent, server='torrent', quality=item.qualities, language=langs))
+
+    if not itemlist:
+        if not ses == 0:
+            platformtools.dialog_notification(config.__addon_name, '[COLOR tan][B]Sin enlaces Soportados[/B][/COLOR]')
+            return
 
     return itemlist
 
@@ -452,6 +487,10 @@ def play(item):
     for ant in ant_hosts:
         item.url = item.url.replace(ant, host)
 
+    if not item.server == 'torrent':
+        itemlist.append(item.clone( url = item.url, server = item.server ))
+        return itemlist
+
     if not item.url.endswith('.torrent'):
         host_torrent = host[:-1]
         url_base64 = decrypters.decode_url_base64(item.url, host_torrent)
@@ -459,6 +498,10 @@ def play(item):
         if url_base64.endswith('.torrent'): item.url = url_base64
 
     if item.url.endswith('.torrent'):
+        # ~ por si viene de enlaces guardados
+        for ant in ant_hosts:
+            item.url = item.url.replace(ant, host)
+
         if config.get_setting('proxies', item.channel, default=''):
             if PY3:
                 from core import requeststools

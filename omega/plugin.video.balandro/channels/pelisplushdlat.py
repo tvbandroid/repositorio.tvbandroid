@@ -6,8 +6,10 @@ from platformcode import config, logger, platformtools
 from core.item import Item
 from core import httptools, scrapertools, servertools, tmdb
 
+from lib import serverpls
 
-host = 'https://www.pelisplushd.la/'
+
+host = 'https://ww6.pelisplushd.to/'
 
 
 # ~ por si viene de enlaces guardados
@@ -17,9 +19,9 @@ ant_hosts = ['https://pelisplushd.lat/', 'https://www1.pelisplushd.lat/', 'https
              'https://www18.pelisplushd.to/', 'https://www19.pelisplushd.to/', 'https://www20.pelisplushd.to/',
              'https://www23.pelisplushd.to/', 'https://www24.pelisplushd.to/', 'https://ww3.pelisplushd.to/',
              'https://ww4.pelisplushd.to/', 'https://ww5.pelisplushd.to/', 'https://www25.pelisplushd.to/',
-             'https://www26.pelisplushd.to/']
+             'https://www26.pelisplushd.to/', 'https://www.pelisplushd.la/', 'https://pelisplushd.to/',
+             'https://pelisplushd.la/']
              
-
 
 domain = config.get_setting('dominio', 'pelisplushdlat', default='')
 
@@ -513,6 +515,30 @@ def findvideos(item):
     matches = scrapertools.find_multiple_matches(data, '<span lid="(.*?)".*?url="(.*?)"')
 
     ses = 0
+
+    if config.get_setting('finds_plslinks', default=True):
+        plslinks = serverpls.findpls(item)
+
+        if plslinks:
+            for plslink in plslinks:
+                plslink = str(plslink).replace("['", 'url="').replace("']", '"')
+
+                _url = scrapertools.find_single_match(str(plslink), 'url="(.*?)"')
+
+                _lng = scrapertools.find_single_match(str(plslink), ".*?'(.*?)',")
+
+                if not _url: continue
+
+                ses += 1
+
+                servidor = servertools.get_server_from_url(_url)
+
+                other = ''
+                if servidor == 'various': other = servertools.corregir_other(_url)
+                elif servidor == 'zures': other = servertools.corregir_zures(_url)
+
+                itemlist.append(Item( channel = item.channel, action = 'play', title = '', server=servidor, url=_url,
+                                      language=_lng, other = other, age = 'pls'))
 
     for opt, url in matches:
         if not url: continue

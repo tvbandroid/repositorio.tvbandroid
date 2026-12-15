@@ -1,6 +1,6 @@
 # TVBANWIZAZRD #
-name="[B][COLOR yellowgreen]TVban matnexom [COLOR khaki]Octub.27 [COLOR white]Nuevo!![/COLOR][/B]"
-url="https://github.com/tvbandroid/tvbandroid.github.io/releases/download/1.1/P.TVban.MatnexomOctub27.zip"
+name="[B][COLOR yellowgreen]TVban matnexom [COLOR khaki]Dicie.15 [COLOR white]Nuevo!![/COLOR][/B]"
+url="https://github.com/tvbandroid/tvbandroid.github.io/releases/download/1.1/P.TVban.MatnexomDicie15.zip"
 icon="https://andtv.github.io/tvban/wizard/wizardFI/ICParche.jpg"
 fanart="https://andtv.github.io/tvban/wizard/wizardFI/FABuild.jpg"
 
